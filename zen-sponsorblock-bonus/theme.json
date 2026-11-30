@@ -1,5 +1,5 @@
 {
-  "id": "settings-style",
+  "id": "zen-sponsorblock-bonus",
   "name": "SponsorBlock Bonus: Style",
   "description": "SponsorBlock's settings page, toolbar popup and Skip button, restyled, with a better colour picker.",
   "author": "ITMERowe",
@@ -25,5 +25,7 @@
         "chrome://browser/content/browser.xhtml"
       ]
     }
-  }
+  },
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-sponsorblock-bonus",
+  "ai": "yes"
 }

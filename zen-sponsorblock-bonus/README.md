@@ -59,8 +59,9 @@ button, one in the same style appears and stays until you leave the segment. It 
 
 ## Install
 
-Needs [Sine](https://github.com/CosmoCreeper/Sine). With Zen closed, copy this folder to
-`<profile>\chrome\sine-mods\settings-style`, back up `mods.json`, add an entry under `"settings-style"`
+Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed
+(`sine.allow-unsafe-js`). With Zen closed, copy this folder to
+`<profile>\chrome\sine-mods\zen-sponsorblock-bonus`, back up `mods.json`, add an entry under `"zen-sponsorblock-bonus"`
 (the contents of `theme.json` plus `"enabled": true` and `"no-updates": true`), then start Zen.
 
 ## Maintain

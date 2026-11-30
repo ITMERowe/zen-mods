@@ -1,7 +1,7 @@
 // Adds the colour picker (picker-frame.js) to SponsorBlock's settings page, and to no other page.
 (() => {
   const ADDON = "sponsorBlocker@ajay.app";
-  const FRAME = "chrome://sine/content/settings-style/picker-frame.js";
+  const FRAME = "chrome://sine/content/zen-sponsorblock-bonus/picker-frame.js";
 
   const isSettingsPage = uri => {
     if (uri?.scheme !== "moz-extension" || !uri.filePath.endsWith("/options/options.html")) return false;

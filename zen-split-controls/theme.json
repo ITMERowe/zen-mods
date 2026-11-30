@@ -22,5 +22,6 @@
   "fork": [
     "zen"
   ],
-  "ai": "yes"
+  "ai": "yes",
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-split-controls"
 }

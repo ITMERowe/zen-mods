@@ -1,6 +1,6 @@
 // Loads ball-frame.js into YouTube pages, and into no other site.
 (() => {
-  const FRAME = "chrome://sine/content/settings-style/ball-frame.js";
+  const FRAME = "chrome://sine/content/zen-sponsorblock-bonus/ball-frame.js";
   const YOUTUBE = /(^|\.)(youtube\.com|youtube-nocookie\.com)$/;
 
   const inject = browser => {

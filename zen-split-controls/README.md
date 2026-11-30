@@ -38,3 +38,7 @@ Two split panes, each with its own control bar (back, forward, reload, address f
 - Zen's drag handle for rearranging panes is not replaced; drag a tab onto a pane edge instead.
 - An extension's toolbar icon shows the state of the selected tab, so a copy on another pane can show a
   stale icon until you select that pane.
+
+## Requirement
+
+This mod uses scripts, so Sine must allow unsafe JavaScript (`sine.allow-unsafe-js`).
