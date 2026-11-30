@@ -1,0 +1,260 @@
+/* Arc Find Bar: one row, as in Arc: field, match count, previous, next, close.
+   Based on Better Find Bar by RobotoSkunk (MIT, see LICENSE). */
+
+/* The bar floats inside its own pane, so it stays with the right page in split view. */
+.browserContainer {
+  position: relative;
+}
+
+.browserContainer > findbar {
+  /* Your space's accent colour, mixed into a dark or light card. */
+  --zfind-accent: var(--zen-primary-color, AccentColor);
+  --zfind-bg: light-dark(color-mix(in srgb, var(--zfind-accent) 10%, rgba(250, 250, 252, 0.94)),
+                         color-mix(in srgb, var(--zfind-accent) 20%, rgba(24, 23, 28, 0.92)));
+  --zfind-text: light-dark(rgb(24, 24, 27), rgb(244, 244, 246));
+  --zfind-hover: color-mix(in srgb, var(--zfind-text) 12%, transparent);
+
+  display: flex !important;
+  align-items: center !important;
+  grid-area: auto !important; /* the pane is a grid: position against the whole pane, not the findbar row */
+  position: absolute !important;
+  top: 10px;
+  right: 14px;
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 28px));
+  min-height: 0 !important;
+  height: 42px !important;
+  margin: 0 !important;
+  padding: 0 6px !important;
+  overflow: visible !important;
+  z-index: 20;
+
+  color: var(--zfind-text) !important;
+  background: var(--zfind-bg) !important;
+  border: 1px solid color-mix(in srgb, var(--zfind-accent) 75%, transparent) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(24px) saturate(1.4);
+  font: menu;
+  font-size: 13px;
+
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-30px -30px -30px -30px round 10px);
+}
+
+/* Closed: kept in the layout so it can animate, but invisible and out of the tab order. */
+.browserContainer > findbar[hidden] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  clip-path: inset(0 0 100% 0 round 10px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .browserContainer > findbar:not([noanim]) {
+    transition:
+      transform 180ms cubic-bezier(0, 0, 0, 1),
+      clip-path 180ms cubic-bezier(0, 0, 0, 1),
+      opacity 90ms ease-out,
+      visibility 180ms !important;
+  }
+}
+
+.browserContainer > findbar > .findbar-container {
+  flex: 1 !important;
+  align-items: center;
+  min-width: 0;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.browserContainer > findbar .findbar-container > hbox:first-child {
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+}
+
+/* As in Arc, only the first row exists: no option buttons and no status line. */
+.browserContainer > findbar .findbar-container > :not(hbox:first-child) {
+  display: none !important;
+}
+
+.browserContainer > findbar .findbar-textbox {
+  flex: 1;
+  width: auto !important;
+  min-width: 0;
+  height: 30px;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  font: inherit;
+  font-size: 14px;
+  color: inherit !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Match count, or NOT FOUND. findbar.uc.js puts the label right after the field and writes both. */
+.browserContainer > findbar .found-matches {
+  margin: 0 6px !important;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.browserContainer > findbar .found-matches[hidden] {
+  display: none;
+}
+
+.browserContainer > findbar[zfind-notfound] .found-matches {
+  margin-inline-end: 10px !important;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.browserContainer > findbar[zfind-notfound] :is(.findbar-find-previous, .findbar-find-next) {
+  display: none !important;
+}
+
+.browserContainer > findbar :is(.findbar-find-previous, .findbar-find-next, .findbar-closebutton) {
+  appearance: none;
+  box-sizing: border-box;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: inherit !important;
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+}
+
+.browserContainer > findbar :is(.findbar-find-previous, .findbar-find-next, .findbar-closebutton):hover:not([disabled]) {
+  background: var(--zfind-hover) !important;
+}
+
+.browserContainer > findbar :is(.findbar-find-previous, .findbar-find-next)[disabled] {
+  opacity: 0.35;
+}
+
+.browserContainer > findbar :is(.findbar-find-previous, .findbar-find-next, .findbar-closebutton) > .toolbarbutton-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Left and right chevrons, turned to point up and down. */
+.browserContainer > findbar .findbar-find-previous > .toolbarbutton-icon {
+  rotate: 90deg;
+}
+
+.browserContainer > findbar .findbar-find-next > .toolbarbutton-icon {
+  rotate: 90deg;
+}
+
+.browserContainer > findbar .findbar-find-previous {
+  list-style-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 3.5L5.5 8l4.5 4.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+.browserContainer > findbar .findbar-find-next {
+  list-style-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 3.5L10.5 8 6 12.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+.browserContainer > findbar > .findbar-closebutton {
+  list-style-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  flex: none;
+}
+
+@media (forced-colors) {
+  .browserContainer > findbar {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border-color: CanvasText !important;
+    backdrop-filter: none;
+  }
+}
+
+/* --- Preferences ----------------------------------------------------------------------------- */
+@media -moz-pref("zfind.bottom") {
+  .browserContainer > findbar {
+    top: auto;
+    bottom: 14px;
+  }
+  .browserContainer > findbar[hidden] {
+    transform: translateY(8px);
+    clip-path: inset(100% 0 0 0 round 10px);
+  }
+}
+
+@media -moz-pref("zfind.center") {
+  .browserContainer > findbar {
+    right: 0;
+    left: 0;
+    margin-inline: auto !important;
+  }
+}
+
+@media -moz-pref("zfind.solid") {
+  .browserContainer > findbar {
+    --zfind-bg: light-dark(color-mix(in srgb, var(--zfind-accent) 10%, rgb(250, 250, 252)),
+                           color-mix(in srgb, var(--zfind-accent) 20%, rgb(24, 23, 28)));
+    backdrop-filter: none;
+  }
+}
+
+/* Count and NOT FOUND sit on the field's centre line (the wrapper stretches its children). */
+.browserContainer > findbar .found-matches:not([hidden]) {
+  display: flex;
+  align-self: center;
+  align-items: center;
+}
+
+/* Lift the accent towards the text colour, so a dark space colour still gives a visible outline. */
+.browserContainer > findbar {
+  border-color: color-mix(in srgb, var(--zfind-accent) 65%, var(--zfind-text)) !important;
+}
+
+/* --- Same surface as the right-click menus (Arc Tab Menu): neutral frosted card, hairline edge,
+   10px corners, 5px padding, 13px text, 30px rows with a faint hover. --------------------------- */
+.browserContainer > findbar {
+  --zfind-bg: light-dark(rgba(249, 249, 249, 0.78), rgba(28, 28, 30, 0.74));
+  --zfind-text: light-dark(rgb(21, 20, 26), rgb(251, 251, 254));
+  --zfind-hover: color-mix(in srgb, var(--zfind-text) 10%, transparent);
+  border-color: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.12)) !important;
+  height: 42px !important;
+  padding: 0 5px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+}
+
+.browserContainer > findbar .findbar-textbox {
+  font-size: 13px;
+  padding-inline: 12px 8px !important;
+}
+
+.browserContainer > findbar .found-matches {
+  font-weight: normal;
+  opacity: 0.5;
+}
+
+.browserContainer > findbar :is(.findbar-find-previous, .findbar-find-next, .findbar-closebutton) {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 7px !important;
+}
+
+@media -moz-pref("zfind.solid") {
+  .browserContainer > findbar {
+    --zfind-bg: light-dark(rgb(249, 249, 249), rgb(31, 31, 31));
+  }
+}

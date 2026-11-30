@@ -1,0 +1,25 @@
+{
+  "id": "zen-findbar",
+  "name": "Arc Find Bar",
+  "description": "A compact floating find bar for Zen, matching Arc Tab Menu. Based on Better Find Bar by RobotoSkunk.",
+  "author": "ITMERowe",
+  "version": "0.1.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "findbar.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "readme": "README.md",
+  "tags": [
+    "findbar"
+  ],
+  "fork": [
+    "zen"
+  ]
+}

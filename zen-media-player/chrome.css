@@ -1,0 +1,1177 @@
+/* Taken from Natsumi Browser by Green (@greeeen-dev), https://github.com/greeeen-dev/natsumi-browser
+   License: GPLv3 (see LICENSE). Changed to run on its own in Zen. */
+
+/* from natsumi/modules/preload.css */
+:is(#natsumi-miniplayer-container, #natsumi-miniplayer-container *) {
+  /* Colors */
+  --natsumi-accent-color: var(--zen-primary-color);
+  --natsumi-primary-color: var(--natsumi-custom-primary-color, var(--natsumi-accent-color, #a0d490));
+  --natsumi-colors-primary: color-mix(in srgb, var(--natsumi-primary-color) 50%, black 50%);
+  --natsumi-colors-secondary: color-mix(in srgb, var(--natsumi-colors-primary) 20%, white 80%);
+  --natsumi-colors-secondary-alt: color-mix(in srgb, var(--natsumi-primary-color) 40%, white 60%);
+  --natsumi-colors-tertiary: color-mix(in srgb, var(--natsumi-primary-color) 2%, white 98%);
+  --natsumi-colors-border: color-mix(in srgb, var(--natsumi-colors-secondary) 97%, black 3%);
+  --natsumi-colors-border-alt: color-mix(in srgb, var(--natsumi-colors-secondary-alt) 90%, black 10%);
+  --natsumi-colors-primary-foreground: color-mix(in srgb, var(--natsumi-primary-color) 80%, white 20%);
+  --natsumi-colors-urlbar-background: color-mix(in srgb, var(--natsumi-primary-color) 10%, white 80%);
+  --natsumi-ff-background-color: color-mix(in srgb, var(--natsumi-primary-color) 25%, white);
+  --natsumi-browser-border-color: rgba(0, 0, 0, 0.1);
+
+  @media (prefers-color-scheme: dark) {
+    --natsumi-colors-primary: color-mix(in srgb, var(--natsumi-primary-color) 20%, #1d1d1d 80%);
+    --natsumi-colors-secondary: color-mix(in srgb, var(--natsumi-primary-color) 30%, #1d1d1d 70%);
+    --natsumi-colors-secondary-alt: var(--natsumi-colors-secondary);
+    --natsumi-colors-tertiary: color-mix(in srgb, var(--natsumi-primary-color) 1%, #1d1d1d 99%);
+    --natsumi-colors-border: color-mix(in srgb, var(--natsumi-colors-secondary) 20%, rgb(79, 79, 79) 80%);
+    --natsumi-colors-border-alt: var(--natsumi-colors-border);
+    --natsumi-colors-primary-foreground: color-mix(in srgb, var(--natsumi-primary-color) 80%, white 20%);
+    --natsumi-colors-urlbar-background: transparent;
+    --natsumi-ff-background-color: color-mix(in srgb, var(--natsumi-primary-color) 15%, black);
+    --natsumi-browser-border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  --natsumi-ff-background: color-mix(in srgb, var(--natsumi-ff-background-color) 40%, transparent);
+
+  --natsumi-browser-separation: 6px;
+  --natsumi-actual-browser-separation: var(--natsumi-browser-separation);
+  --natsumi-browser-base-border-radius: 8px;
+  --natsumi-border-width: 1px;
+  --natsumi-tab-border-radius: 8px;
+
+  @media (-moz-platform: macos) or (-moz-platform: linux) {
+    --natsumi-tab-border-radius: 12px;
+  }
+
+  /* macOS 26 border radius */
+  @media (-moz-mac-tahoe-theme) {
+    --natsumi-browser-base-border-radius: 12px;
+  }
+
+  --natsumi-browser-border-radius: max(calc(var(--natsumi-browser-base-border-radius) - calc(var(--natsumi-browser-separation) - 6px)), 8px);
+}
+
+/* from natsumi/global/sdl/materials/haze.css */
+:is(#natsumi-miniplayer-container, #natsumi-miniplayer-container *) {
+  --natsumi-mat-hz-background: rgba(255, 255, 255, 0.8);
+  --natsumi-mat-hz-backdrop: saturate(3) contrast(2) blur(100px);
+  --natsumi-mat-hz-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  --natsumi-mat-hz-border: 2px solid rgba(20, 20, 20, 0.1);
+  --natsumi-mat-hz-border-thin: 1px solid rgba(20, 20, 20, 0.1);
+
+  @media (prefers-color-scheme: dark) {
+    --natsumi-mat-hz-background: rgba(0, 0, 0, 0.8);
+    --natsumi-mat-hz-border: 2px solid rgba(235, 235, 235, 0.1);
+    --natsumi-mat-hz-border-thin: 1px solid rgba(235, 235, 235, 0.1);
+  }
+}
+
+/* from natsumi/global/sdl/materials/tinted-haze.css */
+:is(#natsumi-miniplayer-container, #natsumi-miniplayer-container *) {
+  --natsumi-mat-th-background: color-mix(in srgb, var(--natsumi-primary-color) 20%, rgba(255, 255, 255, 0.8));
+  --natsumi-mat-th-backdrop: saturate(3) contrast(2) blur(100px);
+  --natsumi-mat-th-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  --natsumi-mat-th-border: 2px solid rgba(20, 20, 20, 0.1);
+  --natsumi-mat-th-border-thin: 1px solid rgba(20, 20, 20, 0.1);
+
+  @media (prefers-color-scheme: dark) {
+    --natsumi-mat-th-background: color-mix(in srgb, var(--natsumi-colors-secondary) 30%, rgba(0, 0, 0, 0.8));
+    --natsumi-mat-th-border: 2px solid rgba(235, 235, 235, 0.1);
+    --natsumi-mat-th-border-thin: 1px solid rgba(235, 235, 235, 0.1);
+  }
+}
+
+/* from natsumi/global/sdl/materials/solid.css */
+:is(#natsumi-miniplayer-container, #natsumi-miniplayer-container *) {
+  --natsumi-mat-sd-background: color-mix(in srgb, var(--natsumi-primary-color) 10%, white 90%);
+  --natsumi-mat-sd-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+  --natsumi-mat-sd-border: 1px solid rgba(20, 20, 20, 0.4);
+
+  @media (prefers-color-scheme: dark) {
+    --natsumi-mat-sd-background: color-mix(in srgb, var(--natsumi-colors-secondary) 20%, #0f0f0f 80%);
+    --natsumi-mat-sd-border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* from natsumi/global/sdl/components/buttons.css */
+:is(#natsumi-miniplayer-container, #natsumi-miniplayer-container *) {
+  /* SDL button colors */
+  --natsumi-button-hover-color: rgba(0, 0, 0, 0.1);
+  --natsumi-button-active-color: var(--natsumi-colors-secondary);
+  --natsumi-button-active-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+  --natsumi-button-hover-color-dark: rgba(255, 255, 255, 0.1);
+  --natsumi-button-active-color-dark: color-mix(in srgb, var(--natsumi-primary-color) 70%, black);
+
+  @media (prefers-color-scheme: dark) {
+    --natsumi-button-hover-color: rgba(255, 255, 255, 0.1);
+    --natsumi-button-active-color: color-mix(in srgb, var(--natsumi-primary-color) 70%, black);
+  }
+}
+
+/* from natsumi/global/sdl2/components/buttons.css */
+:is(#natsumi-miniplayer-container, #natsumi-miniplayer-container *) {
+  --natsumi-sdl2-button-idle-color: var(--natsumi-button-idle-color);
+  --natsumi-sdl2-button-hover-color: light-dark(color-mix(in srgb, var(--natsumi-colors-primary) 80%, black), color-mix(in srgb, var(--natsumi-primary-color) 80%, white));
+  --natsumi-sdl2-button-active-color: light-dark(color-mix(in srgb, var(--natsumi-colors-primary) 70%, black), color-mix(in srgb, var(--natsumi-primary-color) 70%, white));
+  --natsumi-sdl2-button-idle-text-color: light-dark(black, white);
+  --natsumi-sdl2-button-hover-text-color: light-dark(white, black);
+  --natsumi-sdl2-button-active-text-color: light-dark(white, black);
+
+  /* Highlighted button */
+  --natsumi-sdl2-button-highlight-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+
+  /* Borders */
+  --natsumi-sdl2-button-idle-border: 1px solid var(--natsumi-sdl2-button-highlight-color);
+  --natsumi-sdl2-button-hover-border: 1px solid var(--natsumi-sdl2-button-hover-color);
+  --natsumi-sdl2-button-active-border: 1px solid var(--natsumi-sdl2-button-active-color);
+
+  /* Shadow (some buttons may only have this for active state) */
+  --natsumi-sdl2-button-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
+
+  /* Haze button colors */
+  --natsumi-sdl2-haze-button-idle-color: color-mix(in srgb, var(--natsumi-sdl2-haze-button-context-color, white) 50%, transparent);
+  --natsumi-sdl2-haze-button-idle-shadow: inset 0 0 2px rgba(0, 0, 0, 0.1), 0 0 2px rgba(0, 0, 0, 0.3);
+  --natsumi-sdl2-haze-button-hover-color: rgba(0, 0, 0, 0.1);
+  --natsumi-sdl2-haze-button-active-color: var(--natsumi-primary-color);
+
+  @media (prefers-color-scheme: dark) {
+    --natsumi-sdl2-haze-button-idle-color: color-mix(in srgb, var(--natsumi-sdl2-haze-button-context-color, rgba(255, 255, 255, 0.25)) 40%, transparent);
+    --natsumi-sdl2-haze-button-idle-shadow: inset 0 0 2px rgba(255, 255, 255, 0.2), 0 0 2px rgba(0, 0, 0, 0.3);
+    --natsumi-sdl2-haze-button-hover-color: rgba(255, 255, 255, 0.2) !important;
+    --natsumi-sdl2-haze-button-active-color: var(--natsumi-sdl2-button-active-color);
+  }
+}
+
+/*
+
+Natsumi Browser - Welcome to your personal internet.
+
+Copyright (c) 2024-present Green (@greeeen-dev)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+
+/* ==== Natsumi Miniplayer ==== */
+
+@keyframes miniplayer-appear {
+  from {
+    translate: 0 10px;
+    opacity: 0;
+  }
+
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes miniplayer-appear-horizontal {
+  from {
+    translate: 10px 0;
+    opacity: 0;
+  }
+
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes miniplayer-scroll {
+  from {
+    translate: 0;
+  }
+
+  to {
+    translate: calc(var(--natsumi-animation-width) * -1);
+  }
+}
+
+@keyframes miniplayer-scrubber-pulse {
+  0% {
+    background-color: var(--natsumi-pulse-initial-color);
+  }
+
+  50% {
+    background-color: var(--natsumi-pulse-filled-color);
+  }
+
+  100% {
+    background-color: var(--natsumi-pulse-initial-color);
+  }
+}
+
+
+#natsumi-miniplayer-container {
+  -moz-window-dragging: no-drag;
+  flex-direction: row;
+
+  @media -moz-pref("natsumi.miniplayer.disabled") {
+    display: none !important;
+  }
+
+  &:not([hide-margin]) {
+    margin: var(--tab-block-margin, 2px) var(--space-medium) !important;
+  }
+
+  @media all {
+    order: 1;
+    flex-direction: column;
+  }
+
+  @media -moz-pref("natsumi.miniplayer.scroll-view") {
+    display: inline-flex !important;
+    overflow-x: scroll;
+    flex-direction: row;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 10px;
+
+    &:not([hide-margin]) {
+      margin-top: calc(var(--tab-block-margin, 2px) + 1px) !important;
+    }
+  }
+
+  @media not -moz-pref("natsumi.sidebar.disable-bottom-toolbar") {
+    &:not([hide-margin]) {
+      margin-bottom: var(--natsumi-browser-separation) !important;
+    }
+  }
+}
+
+@media -moz-pref("natsumi.miniplayer.scroll-view") {
+  #sidebar-main, #sidebar-container {
+    &[sidebar-launcher-expanded] {
+      #natsumi-miniplayer-container:not([hide-margin]) {
+        margin: calc(var(--tab-block-margin, 2px) + 1px) calc(var(--tab-inner-inline-margin) - 4px) calc(var(--tab-block-margin, 2px) - 4px) !important;
+        padding: 4px !important;
+      }
+    }
+
+    &:not([sidebar-launcher-expanded]) {
+      #natsumi-miniplayer-container:not([hide-margin]) {
+        margin: calc(var(--tab-block-margin, 2px) + 1px) calc(var(--tab-inner-inline-margin) - 4px) calc(var(--tab-block-margin, 2px) - 4px) !important;
+        padding: 4px !important;
+      }
+    }
+  }
+}
+
+@media not -moz-pref("natsumi.sidebar.disable-bottom-toolbar") {
+  @media -moz-pref("natsumi.sidebar.autohide-bottom-toolbar") {
+    body[natsumi-bottom-toolbar-empty] {
+      #sidebar-container, #sidebar-main {
+        #natsumi-miniplayer-container:not([hide-margin]) {
+          margin-bottom: var(--natsumi-browser-separation) !important;
+        }
+      }
+    }
+
+    body:not([natsumi-bottom-toolbar-empty]) {
+      #natsumi-miniplayer-container:not([hide-margin]) {
+        margin-bottom: 0 !important;
+      }
+    }
+  }
+
+  @media not -moz-pref("natsumi.sidebar.autohide-bottom-toolbar") {
+    #natsumi-miniplayer-container:not([hide-margin]) {
+      margin-bottom: 0 !important;
+    }
+  }
+}
+
+.natsumi-miniplayer {
+  --animation-duration: 0.2s;
+  border-radius: var(--natsumi-tab-border-radius);
+  background: var(--natsumi-mat-hz-background);
+  backdrop-filter: var(--natsumi-mat-hz-backdrop);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+  min-width: 100%;
+  min-height: var(--natsumi-miniplayer-min-height);
+  transition: min-height var(--animation-duration) ease, max-width var(--animation-duration) ease;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: 5px !important;
+
+  @media -moz-pref("natsumi.miniplayer.scroll-view") {
+    margin-top: auto !important;
+    scroll-snap-align: center;
+  }
+
+  @media not -moz-pref("natsumi.miniplayer.disable-dynamic-accent") {
+    &[miniplayer-has-custom-color][miniplayer-has-artwork] {
+      .natsumi-miniplayer-controls-container > *, .natsumi-miniplayer-scrubber-container > *, .natsumi-miniplayer-site-container, .natsumi-miniplayer-pin-button {
+        --natsumi-primary-color: oklch(from var(--natsumi-miniplayer-artwork-color) 0.825 0.1 h) !important;
+      }
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        --natsumi-primary-color: oklch(from var(--natsumi-miniplayer-artwork-color) 0.825 0.1 h) !important;
+        transition: background 0.5s ease, min-height var(--animation-duration) ease;
+        background: var(--natsumi-mat-th-background);
+      }
+
+      &:not([miniplayer-has-artwork]) {
+        --natsumi-primary-color: oklch(from var(--natsumi-miniplayer-artwork-color) 0.825 0.1 h) !important;
+        transition: background 0.5s ease, min-height var(--animation-duration) ease;
+        background: var(--natsumi-mat-th-background);
+      }
+    }
+  }
+
+  &:not([hidden=true]) {
+    animation: miniplayer-appear 0.2s ease;
+
+    @media not all {
+      animation: miniplayer-appear-horizontal 0.2s ease;
+    }
+  }
+
+  &::before {
+    content: "";
+    width: calc(var(--natsumi-miniplayer-max-width, 100%) + 10px);
+    height: calc(var(--natsumi-miniplayer-max-height, 100%) + 10px);
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    background-image: var(--natsumi-miniplayer-artwork);
+    background-size: cover;
+    background-position: center;
+    z-index: -1;
+    filter: blur(2px) brightness(0.6);
+    transition: width var(--animation-duration) ease, height var(--animation-duration) ease,
+                top var(--animation-duration) ease, left var(--animation-duration) ease;
+
+    @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+      display: none;
+    }
+  }
+
+  &:hover, &[pinned] {
+    @media all {
+      min-height: var(--natsumi-miniplayer-max-height);
+    }
+
+    @media not all {
+      max-width: var(--natsumi-miniplayer-max-width) !important;
+    }
+
+    &[natsumi-no-scrubber] {
+      .natsumi-miniplayer-scrubber-container {
+        display: none !important;
+      }
+    }
+  }
+
+  &:not(:hover):not([pinned]) {
+    &::before {
+      width: calc(var(--natsumi-miniplayer-max-width, 100%) + 30px);
+      height: calc(var(--natsumi-miniplayer-max-height, 100%) + 30px);
+      left: -15px;
+      top: calc(calc(var(--natsumi-miniplayer-max-height, 100%) + 30px - var(--natsumi-miniplayer-min-height)) / -2);
+    }
+
+    .natsumi-miniplayer-info-container {
+      opacity: 0;
+      margin-bottom: -100% !important;
+    }
+
+    .natsumi-miniplayer-pip-button {
+      opacity: 1 !important;
+
+      &::before {
+        background-image: var(--natsumi-miniplayer-site-icon) !important;
+      }
+
+      &::after {
+        --natsumi-progress-color: var(--natsumi-primary-color);
+        content: "";
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        box-sizing: border-box;
+        border-radius: 14px;
+        border: 2px solid var(--natsumi-progress-color);
+        mask-image: conic-gradient(black var(--natsumi-scrubber-position), transparent var(--natsumi-scrubber-position));
+        z-index: -1;
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          --natsumi-progress-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+        }
+      }
+    }
+  }
+
+  .natsumi-miniplayer-info-container {
+    flex-direction: column;
+    transition: margin var(--animation-duration) ease, opacity var(--animation-duration) ease;
+    padding: 4px !important;
+  }
+
+  .natsumi-miniplayer-top-container {
+    gap: 4px;
+  }
+
+  .natsumi-miniplayer-site-container {
+    padding: 4px !important;
+    border-radius: 8px !important;
+    transition: background-color var(--animation-duration) ease, box-shadow var(--animation-duration) ease;
+    flex: 1;
+
+    .natsumi-miniplayer-site-icon {
+      width: 16px;
+      height: 16px;
+      background-image: var(--natsumi-miniplayer-site-icon);
+      background-size: 16px;
+    }
+
+    .natsumi-miniplayer-site-name {
+      margin: auto 0 !important;
+      margin-left: 4px !important;
+      font-size: 10px;
+      color: white;
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        color: light-dark(black, white);
+      }
+    }
+
+    &:hover {
+      background-color: var(--natsumi-button-hover-color-dark);
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        background-color: var(--natsumi-button-hover-color);
+      }
+    }
+
+    &:active {
+      background-color: var(--natsumi-button-active-color-dark);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        background-color: var(--natsumi-button-active-color);
+      }
+    }
+  }
+
+  .natsumi-miniplayer-pin-button {
+    min-width: 24px;
+    height: 24px;
+    padding: 5px !important;
+    border-radius: 8px !important;
+    transition: background-color var(--animation-duration) ease, box-shadow var(--animation-duration) ease,
+                opacity var(--animation-duration) ease;
+    -moz-context-properties: stroke, fill;
+    stroke: white;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-pin-icon lucide-pin%22%3E%3Cpath d=%22M12 17v5%22/%3E%3Cpath d=%22M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z%22/%3E%3C/svg%3E");
+    background-size: 14px;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+      stroke: light-dark(black, white);
+    }
+
+    &:hover {
+      background-color: var(--natsumi-button-hover-color-dark);
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        background-color: var(--natsumi-button-hover-color);
+      }
+    }
+
+    &:active {
+      background-color: var(--natsumi-button-active-color-dark);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        background-color: var(--natsumi-button-active-color);
+      }
+    }
+  }
+
+  &[pinned] {
+    .natsumi-miniplayer-pin-button, .natsumi-miniplayer-pin-button:hover {
+      background-color: var(--natsumi-button-active-color-dark);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        background-color: var(--natsumi-button-active-color);
+      }
+    }
+  }
+
+  .natsumi-miniplayer-title-container {
+    padding-inline: 4px !important;
+    overflow: hidden;
+
+    .natsumi-miniplayer-title-scrollable {
+      gap: 150px;
+
+      &[animate-overflow] {
+        animation: miniplayer-scroll var(--natsumi-animation-duration) linear;
+      }
+    }
+
+    .natsumi-miniplayer-title {
+      display: inline-block !important;
+      min-width: fit-content;
+      text-wrap: nowrap;
+      font-size: large;
+      font-weight: bold;
+      color: white;
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        color: light-dark(black, white);
+      }
+    }
+  }
+
+  &[natsumi-title-overflow] {
+    .natsumi-miniplayer-title-container {
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), black 4px, black calc(100% - 4px), rgba(0, 0, 0, 0));
+    }
+  }
+
+  &:not([natsumi-title-overflow]) {
+    .natsumi-miniplayer-title[duplicate] {
+      display: none !important;
+    }
+  }
+
+  .natsumi-miniplayer-author-container {
+    padding-inline: 4px !important;
+    opacity: 0.7;
+    overflow: hidden;
+
+    .natsumi-miniplayer-artist {
+      display: inline-block !important;
+      font-size: 12px;
+      color: white;
+      text-wrap: nowrap;
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        color: light-dark(black, white);
+      }
+    }
+
+    .natsumi-miniplayer-author-scrollable {
+      gap: 150px;
+
+      &[animate-overflow] {
+        animation: miniplayer-scroll var(--natsumi-animation-duration) linear;
+      }
+    }
+  }
+
+  .natsumi-miniplayer-scrubber-container {
+    padding-inline: 4px !important;
+    margin-top: 6px;
+    min-height: 12px;
+    color: white;
+
+    @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+      color: light-dark(black, white);
+    }
+
+    .natsumi-miniplayer-position, .natsumi-miniplayer-duration {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .natsumi-miniplayer-scrubber {
+      display: grid;
+      width: -moz-available;
+      height: 6px;
+      margin: auto 8px;
+      border-radius: 3px;
+      background-color: rgba(255, 255, 255, 0.3);
+      grid-template-columns: 1fr;
+      --natsumi-pulse-initial-color: rgba(255, 255, 255, 0.3);
+      --natsumi-pulse-filled-color: var(--natsumi-primary-color);
+
+      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+        background-color: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+        --natsumi-pulse-initial-color: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+        --natsumi-pulse-filled-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+      }
+
+      &[pulsing] {
+        animation: miniplayer-scrubber-pulse 2s ease 5;
+
+        &::before, &::after {
+          opacity: 0 !important;
+        }
+      }
+
+      &:not([pulsing]) {
+        transition: background-color 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+      }
+
+      &[natsumi-scrubber-scroll]:hover {
+        height: 12px;
+        border-radius: 6px;
+        cursor: none;
+
+        &::before {
+          height: 12px;
+          border-radius: 6px;
+          min-width: 12px;
+        }
+
+        &::after {
+          margin-top: 0;
+          scale: 1 !important;
+          opacity: 0;
+        }
+      }
+
+      &:hover:not([natsumi-scrubber-scroll]), &:active:not([natsumi-scrubber-scroll]) {
+        &::after {
+          scale: 1.2;
+        }
+
+        background-color: rgba(255, 255, 255, 0.5);
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          background-color: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
+        }
+      }
+
+      &::before {
+        content: "";
+        width: var(--natsumi-scrubber-position);
+        height: 6px;
+        border-radius: 3px;
+        grid-row-start: 1;
+        grid-column-start: 1;
+        background-color: var(--natsumi-primary-color);
+        transition: height 0.2s ease, border-radius 0.2s ease;
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          background-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+        }
+      }
+
+      &::after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        margin-top: -3px;
+        margin-left: var(--natsumi-scrubber-position);
+        border-radius: 6px;
+        translate: -6px;
+        grid-row-start: 1;
+        grid-column-start: 1;
+        background-color: var(--natsumi-primary-color);
+        transition: scale 0.2s ease, margin-top 0.2s ease, opacity 0.2s ease;
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          background-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+        }
+      }
+    }
+  }
+
+  &[scrubber-hidden] {
+    .natsumi-miniplayer-scrubber-container {
+      display: none;
+    }
+
+    .natsumi-miniplayer-pip-button::after {
+      display: none;
+    }
+  }
+
+  &[natsumi-author-overflow] {
+    .natsumi-miniplayer-author-container {
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0), black 4px, black calc(100% - 4px), rgba(0, 0, 0, 0));
+    }
+  }
+
+  &:not([natsumi-author-overflow]) {
+    .natsumi-miniplayer-artist[duplicate] {
+      display: none !important;
+    }
+  }
+
+  &[animations-disabled] {
+    .natsumi-miniplayer-title-scrollable, .natsumi-miniplayer-author-scrollable {
+      animation: none !important;
+      max-width: -moz-available;
+    }
+
+    .natsumi-miniplayer-title, .natsumi-miniplayer-artist {
+      min-width: -moz-available !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .natsumi-miniplayer-title[duplicate], .natsumi-miniplayer-artist[duplicate] {
+      display: none !important;
+    }
+  }
+
+  .natsumi-miniplayer-controls-container {
+    margin-top: auto !important;
+    width: 100%;
+    padding: 4px !important;
+    justify-content: space-between;
+
+    .natsumi-miniplayer-pin-button {
+      background-image: none !important;
+    }
+
+    & > * {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+
+      &[disabled="true"] {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      &:hover {
+        background-color: var(--natsumi-button-hover-color-dark);
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          background-color: var(--natsumi-button-hover-color);
+        }
+      }
+
+      &:active, &:hover:active {
+        background-color: var(--natsumi-button-active-color-dark);
+        box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          background-color: var(--natsumi-button-active-color);
+        }
+      }
+
+      &::before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        background-size: 16px !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        pointer-events: none;
+        margin: auto !important;
+        -moz-context-properties: stroke, stroke-opacity;
+        stroke: white;
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          stroke: light-dark(black, white);
+        }
+      }
+    }
+
+    .natsumi-miniplayer-pin-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-pin-icon lucide-pin%22%3E%3Cpath d=%22M12 17v5%22/%3E%3Cpath d=%22M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z%22/%3E%3C/svg%3E");
+    }
+
+    .natsumi-miniplayer-pip-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-picture-in-picture-icon lucide-picture-in-picture%22%3E%3Cpath d=%22M2 10h6V4%22/%3E%3Cpath d=%22m2 4 6 6%22/%3E%3Cpath d=%22M21 10V7a2 2 0 0 0-2-2h-7%22/%3E%3Cpath d=%22M3 14v2a2 2 0 0 0 2 2h3%22/%3E%3Crect x=%2212%22 y=%2214%22 width=%2210%22 height=%227%22 rx=%221%22/%3E%3C/svg%3E");
+    }
+
+    .natsumi-miniplayer-prevtrack-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-skip-back-icon lucide-skip-back%22%3E%3Cpath d=%22M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z%22/%3E%3Cpath d=%22M3 20V4%22/%3E%3C/svg%3E");
+    }
+
+    .natsumi-miniplayer-pauseplay-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-pause-icon lucide-pause%22%3E%3Crect x=%2214%22 y=%224%22 width=%224%22 height=%2216%22 rx=%221%22/%3E%3Crect x=%226%22 y=%224%22 width=%224%22 height=%2216%22 rx=%221%22/%3E%3C/svg%3E");
+    }
+
+    .natsumi-miniplayer-nexttrack-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-skip-forward-icon lucide-skip-forward%22%3E%3Cpath d=%22M21 4v16%22/%3E%3Cpath d=%22M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z%22/%3E%3C/svg%3E");
+    }
+
+    .natsumi-miniplayer-mute-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-volume2-icon lucide-volume-2%22%3E%3Cpath d=%22M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z%22/%3E%3Cpath d=%22M16 9a5 5 0 0 1 0 6%22/%3E%3Cpath d=%22M19.364 18.364a9 9 0 0 0 0-12.728%22/%3E%3C/svg%3E");
+    }
+  }
+
+  &[alternate-buttons="true"] {
+    .natsumi-miniplayer-prevtrack-button, .natsumi-miniplayer-nexttrack-button {
+      display: grid !important;
+      grid-template-columns: 1fr;
+
+      &::before {
+        grid-row-start: 1;
+        grid-column-start: 1;
+      }
+
+      &::after {
+        content: "5";
+        margin: auto !important;
+        grid-row-start: 1;
+        grid-column-start: 1;
+        color: white;
+        font-size: 8px;
+
+        @media -moz-pref("natsumi.miniplayer.disable-artwork") {
+          color: light-dark(black, white);
+        }
+      }
+    }
+
+    .natsumi-miniplayer-prevtrack-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-rotate-ccw-icon lucide-rotate-ccw%22%3E%3Cpath d=%22M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8%22/%3E%3Cpath d=%22M3 3v5h5%22/%3E%3C/svg%3E");
+    }
+
+    .natsumi-miniplayer-nexttrack-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-rotate-cw-icon lucide-rotate-cw%22%3E%3Cpath d=%22M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8%22/%3E%3Cpath d=%22M21 3v5h-5%22/%3E%3C/svg%3E");
+    }
+  }
+
+  &[playing="false"] {
+    .natsumi-miniplayer-pauseplay-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-play-icon lucide-play%22%3E%3Cpolygon points=%226 3 20 12 6 21 6 3%22/%3E%3C/svg%3E");
+    }
+  }
+
+  &[muted="true"] {
+    .natsumi-miniplayer-mute-button::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-volume-off-icon lucide-volume-off%22%3E%3Cpath d=%22M16 9a5 5 0 0 1 .95 2.293%22/%3E%3Cpath d=%22M19.364 5.636a9 9 0 0 1 1.889 9.96%22/%3E%3Cpath d=%22m2 2 20 20%22/%3E%3Cpath d=%22m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11%22/%3E%3Cpath d=%22M9.828 4.172A.686.686 0 0 1 11 4.657v.686%22/%3E%3C/svg%3E");
+    }
+  }
+
+  &:not([miniplayer-has-artwork]) {
+    &::before {
+      background-image: none !important;
+    }
+
+    .natsumi-miniplayer-site-container {
+      .natsumi-miniplayer-site-name {
+        color: light-dark(black, white);
+      }
+
+      &:hover {
+        background-color: var(--natsumi-button-hover-color);
+      }
+
+      &:active {
+        background-color: var(--natsumi-button-active-color);
+      }
+    }
+
+    .natsumi-miniplayer-pin-button {
+      stroke: light-dark(black, white);
+
+      &:hover {
+        background-color: var(--natsumi-button-hover-color);
+      }
+
+      &:active {
+        background-color: var(--natsumi-button-active-color);
+      }
+    }
+
+    &[pinned] .natsumi-miniplayer-pin-button {
+      background-color: var(--natsumi-button-active-color);
+    }
+
+    .natsumi-miniplayer-title-container {
+      .natsumi-miniplayer-title {
+        color: light-dark(black, white);
+      }
+    }
+
+    .natsumi-miniplayer-author-container {
+      .natsumi-miniplayer-artist {
+        color: light-dark(black, white);
+      }
+    }
+
+    .natsumi-miniplayer-scrubber-container {
+      color: light-dark(black, white);
+
+      .natsumi-miniplayer-scrubber {
+        background-color: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+        --natsumi-pulse-initial-color: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
+        --natsumi-pulse-filled-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+
+        &:hover, &:active {
+          background-color: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.5));
+        }
+
+        &::before {
+          background-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+        }
+
+        &::after {
+          background-color: light-dark(var(--natsumi-colors-primary), var(--natsumi-primary-color));
+        }
+      }
+    }
+
+    .natsumi-miniplayer-controls-container {
+      & > * {
+        &:hover {
+          background-color: var(--natsumi-button-hover-color);
+        }
+
+        &:active {
+          background-color: var(--natsumi-button-active-color);
+        }
+
+        &::before {
+          stroke: light-dark(black, white);
+        }
+      }
+
+      .natsumi-miniplayer-prevtrack-button, .natsumi-miniplayer-nexttrack-button {
+        &::before {
+          stroke: light-dark(black, white);
+        }
+
+        &::after {
+          color: light-dark(black, white);
+        }
+      }
+    }
+  }
+}
+
+#sidebar-container[sidebar-launcher-expanded], #sidebar-main[sidebar-launcher-expanded] {
+  .natsumi-miniplayer {
+    .natsumi-miniplayer-controls-container .natsumi-miniplayer-pin-button {
+      display: none;
+    }
+  }
+}
+
+#sidebar-container:not([sidebar-launcher-expanded]), #sidebar-main:not([sidebar-launcher-expanded]), #nav-bar {
+  #natsumi-miniplayer-container {
+    @media all {
+      max-width: var(--tab-collapsed-background-width) !important;
+    }
+
+    @media (not all) and (not -moz-pref("natsumi.miniplayer.disabled")) {
+      display: flex !important;
+      margin: 0 6px !important;
+      flex-align: row !important;
+      align-items: center;
+      gap: 4px;
+
+      &:not(:has(.natsumi-miniplayer:not([hidden]))) {
+        margin-inline: 0 !important;
+      }
+    }
+
+    .natsumi-miniplayer-scrubber-container {
+      display: none !important;
+    }
+  }
+
+  .natsumi-miniplayer {
+    @media not all {
+      min-width: 32px !important;
+      height: 32px !important;
+      margin-top: 0 !important;
+    }
+
+    .natsumi-miniplayer-info-container {
+      display: none;
+    }
+
+    .natsumi-miniplayer-controls-container {
+      padding: calc(calc(var(--tab-collapsed-background-width) - 28px) / 2) !important;
+
+      @media all {
+        flex-direction: column;
+      }
+
+      @media not all {
+        margin-top: 0 !important;
+        padding-block: 2px !important;
+      }
+
+      & > * {
+        border-radius: calc(var(--natsumi-tab-border-radius) - 2px) !important;
+      }
+    }
+
+    .natsumi-miniplayer-prevtrack-button, .natsumi-miniplayer-pauseplay-button, .natsumi-miniplayer-nexttrack-button,
+    .natsumi-miniplayer-mute-button, .natsumi-miniplayer-pin-button {
+      transition: margin var(--animation-duration) ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity var(--animation-duration) ease;
+    }
+
+    &:not(:hover):not([pinned]) {
+      @media all {
+        min-height: var(--tab-collapsed-background-width) !important;
+
+        &::before {
+          height: calc(var(--natsumi-miniplayer-min-height, 100%) + 30px) !important;
+          top: -15px !important;
+        }
+
+        .natsumi-miniplayer-prevtrack-button, .natsumi-miniplayer-pauseplay-button, .natsumi-miniplayer-nexttrack-button, .natsumi-miniplayer-mute-button {
+          margin-bottom: -100% !important;
+          opacity: 0;
+        }
+
+        .natsumi-miniplayer-pin-button {
+          margin-top: calc(-100% - 6px) !important;
+          opacity: 0;
+        }
+      }
+
+      @media not all {
+        max-width: 32px !important;
+
+        .natsumi-miniplayer-prevtrack-button, .natsumi-miniplayer-pauseplay-button, .natsumi-miniplayer-nexttrack-button, .natsumi-miniplayer-mute-button {
+          margin-right: -100% !important;
+          opacity: 0;
+        }
+
+        .natsumi-miniplayer-pin-button {
+          margin-left: -100% !important;
+          opacity: 0;
+        }
+      }
+    }
+  }
+}
+
+@media all {
+  #sidebar-container[sidebar-launcher-expanded], #sidebar-main[sidebar-launcher-expanded] {
+    .natsumi-miniplayer {
+      --natsumi-miniplayer-min-height: 36px;
+      --natsumi-miniplayer-max-height: 128px;
+
+      &[natsumi-no-scrubber] {
+        --natsumi-miniplayer-max-height: 110px;
+      }
+    }
+  }
+
+  #sidebar-container:not([sidebar-launcher-expanded]), #sidebar-main:not([sidebar-launcher-expanded]) {
+    --natsumi-miniplayer-max-height: 172px;
+    --natsumi-miniplayer-min-height: 32px;
+  }
+}
+
+@media not all {
+  .natsumi-miniplayer {
+    --natsumi-miniplayer-max-width: 176px;
+    --natsumi-miniplayer-min-height: 32px;
+  }
+}
+
+#natsumi-miniplayer-counter-container {
+  display: none;
+  order: 2;
+
+  @media -moz-pref("natsumi.miniplayer.scroll-view") {
+    display: flex;
+    margin: 0 auto !important;
+    gap: 4px;
+  }
+
+  .natsumi-miniplayer-counter-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background: light-dark(black, white);
+    opacity: 0.5;
+
+    &[active] {
+      opacity: 1;
+    }
+  }
+}
+
+/* --- Zen --------------------------------------------------------------------------------------- */
+/* One player is enough: hide Zen's own. */
+#zen-media-controls-toolbar {
+  display: none !important;
+}
+
+/* Without artwork, a light theme needs dark icons. */
+@media -moz-pref("natsumi.miniplayer.disable-artwork") and (prefers-color-scheme: light) {
+  .natsumi-miniplayer :is([class$="-button"])::before {
+    filter: invert(1);
+  }
+}
+
+/* Above Zen's bottom buttons, in line with the tabs. */
+#natsumi-miniplayer-container {
+  display: flex;
+  order: 0 !important;
+  margin: 4px 0 !important;
+  padding-inline: 8px;
+}
+
+/* Natsumi sizes the player inside Firefox's sidebar elements, which Zen does not have. */
+.natsumi-miniplayer {
+  --natsumi-miniplayer-min-height: 36px;
+  --natsumi-miniplayer-max-height: 128px;
+}
+
+.natsumi-miniplayer[natsumi-no-scrubber] {
+  --natsumi-miniplayer-max-height: 110px;
+}
+
+:root:not([zen-sidebar-expanded="true"]) .natsumi-miniplayer {
+  --natsumi-miniplayer-min-height: 32px;
+  --natsumi-miniplayer-max-height: 172px;
+}
+
+/* No site (platform) icon: not beside the site name, and the collapsed player shows the PiP icon. */
+.natsumi-miniplayer .natsumi-miniplayer-site-icon {
+  display: none !important;
+}
+
+.natsumi-miniplayer.natsumi-miniplayer.natsumi-miniplayer:not(:hover):not([pinned]) .natsumi-miniplayer-pip-button::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-picture-in-picture-icon lucide-picture-in-picture%22%3E%3Cpath d=%22M2 10h6V4%22/%3E%3Cpath d=%22m2 4 6 6%22/%3E%3Cpath d=%22M21 10V7a2 2 0 0 0-2-2h-7%22/%3E%3Cpath d=%22M3 14v2a2 2 0 0 0 2 2h3%22/%3E%3Crect x=%2212%22 y=%2214%22 width=%2210%22 height=%227%22 rx=%221%22/%3E%3C/svg%3E") !important;
+}
+
+/* The top-right pin is enough; without the second one all five media buttons fit, mute included. */
+.natsumi-miniplayer .natsumi-miniplayer-controls-container .natsumi-miniplayer-pin-button.natsumi-miniplayer-pin-button {
+  display: none !important;
+}
+
+/* No pin or picture-in-picture buttons. */
+.natsumi-miniplayer.natsumi-miniplayer :is(.natsumi-miniplayer-pin-button, .natsumi-miniplayer-pip-button) {
+  display: none !important;
+}
+
+/* Width: the card lines up with the tabs. Natsumi's own side margins are for Firefox's sidebar.
+   The parent already starts 5px in; 2px more matches the tabs' edges. */
+#natsumi-miniplayer-container#natsumi-miniplayer-container {
+  margin: 4px 0 !important;
+  padding-inline: 2px;
+  align-self: stretch;
+  min-width: 0;
+}
+
+#natsumi-miniplayer-container .natsumi-miniplayer {
+  width: 100%;
+  min-width: 0;
+}
+
+/* The buttons share the row and shrink together, so none is cut off in a narrow sidebar. */
+.natsumi-miniplayer .natsumi-miniplayer-controls-container > * {
+  flex: 1 1 0;
+  min-width: 0 !important;
+  max-width: 32px;
+}

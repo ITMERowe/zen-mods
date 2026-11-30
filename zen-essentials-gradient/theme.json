@@ -1,0 +1,17 @@
+{
+  "id": "zen-essentials-gradient",
+  "name": "Essentials Gradients",
+  "description": "Better colour gradients for Zen Essentials, from Arc 2.0.",
+  "author": "ITMERowe (from Arc 2.0 by YashjitPal)",
+  "version": "0.1.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "readme": "README.md",
+  "tags": [
+    "essentials"
+  ],
+  "fork": [
+    "zen"
+  ]
+}

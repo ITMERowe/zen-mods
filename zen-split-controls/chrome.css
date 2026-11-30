@@ -1,0 +1,202 @@
+/* Split Controls. Selectors come from Zen 1.24.3b; a later Zen may rename them. */
+
+/* Zen's own split-pane overlay (drag handle and unsplit button): each pane has its own bar instead. */
+.zen-view-splitter-header-container {
+  display: none !important;
+}
+
+/* Toolbar button icon. (The menu icons are painted by the script, in the menu's real text colour.) */
+#zen-split-menu-button {
+  list-style-image: url("chrome://browser/skin/zen-icons/split.svg");
+  -moz-context-properties: fill, stroke;
+  fill: currentColor;
+}
+
+/* Control bar on every split pane. It is an overlay (position: absolute), so the page is pushed down by
+   its height below; Zen itself moves .browserContainer with margin-top elsewhere. */
+:root {
+  --zsc-bar-h: 34px;
+}
+.zsc-bar {
+  --zsc-h: 22px; /* pill, copy button and address field all share this height */
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--zsc-bar-h);
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  /* Both follow the space's light/dark scheme (spaces can have different themes), so text and bar
+     always contrast. --toolbar-bgcolor is not defined by Zen, so it is not used. */
+  background: light-dark(#f2f2f5, #222);
+  color: light-dark(#1b1b1f, #fbfbfe); /* full-strength text; icons take this colour */
+}
+.browserSidebarContainer:has(> .zsc-bar) > .browserContainer {
+  margin-top: var(--zsc-bar-h);
+}
+
+/* Buttons are plain divs: the icon is a background image that takes the text colour. */
+.zsc-bar {
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zsc-bar {
+    transition: none;
+  }
+}
+
+div.zsc-btn {
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+  flex: none;
+  width: var(--zsc-h);
+  height: var(--zsc-h);
+  box-sizing: border-box;
+  border-radius: 6px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px;
+  cursor: pointer;
+}
+div.zsc-btn[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+div.zsc-btn:not([disabled]):hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+div.zsc-btn:focus-visible {
+  outline: 2px solid var(--zen-primary-color, currentColor);
+  outline-offset: -2px;
+}
+div.zsc-pip {
+  margin-inline-end: 7px; /* with the bar's own 4px gap: the same 11px as between the extension icons */
+}
+div.zsc-ext {
+  background-size: 16px; /* extension icons are drawn for 16px */
+}
+.zsc-exts {
+  display: flex;
+  gap: 11px; /* icon centres 33px apart */
+  margin-inline-start: 6px;
+  margin-inline-end: 7px; /* with the bar's own 4px gap: the same 11px before the close button */
+}
+
+/* Centred address pill, only as wide as its text; the copy-link button sits outside it, to its left. */
+.zsc-center {
+  flex: 0 1 auto;
+  max-width: 640px;
+  min-width: 0;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px; /* 28px between the icon and the address */
+}
+.zsc-pill {
+  position: relative;
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: var(--zsc-h);
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  gap: 18px; /* same as .zsc-center, so the address sits evenly between the two icons */
+}
+/* The border shows only while the address is being used. */
+.zsc-pill:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
+}
+/* Firefox styles HTML inputs itself (1px border, padding, min-height) and a normal rule here loses to
+   it; only !important wins. This makes the field fit the 22px pill with no border of its own. */
+.zsc-pill input.zsc-label {
+  flex: 0 1 auto;
+  field-sizing: content; /* as wide as the text; shrinks with the pane */
+  width: auto !important;
+  min-width: 3ch;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  height: var(--zsc-h) !important;
+  padding: 0 6px !important;
+  box-sizing: border-box !important;
+  appearance: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+.zsc-pill input.zsc-label:focus {
+  text-align: left;
+}
+
+/* Loading line along the bottom of a pane's address pill while its page loads. */
+.zsc-pill[loading]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  /* accent colour pushed away from the bar colour (lighter on a dark bar, darker on a light one) */
+  --zsc-load: color-mix(in srgb, var(--zen-primary-color, #8ab4f8) 60%, light-dark(#000, #fff));
+  background: linear-gradient(90deg, transparent, var(--zsc-load) 25%, var(--zsc-load) 75%, transparent) no-repeat;
+  background-size: 50% 100%;
+  animation: zsc-loading 1s linear infinite;
+}
+@keyframes zsc-loading {
+  from { background-position: -60% 0; }
+  to { background-position: 160% 0; }
+}
+
+/* While a split is active, Zen's own top controls are replaced by the panes' bars. They keep their
+   space (opacity/visibility, not display) so the rest of the toolbar does not shift. */
+:root[zsc-split] :is(#back-button, #forward-button, #stop-reload-button) {
+  visibility: hidden;
+}
+/* Pinned extension buttons: opacity, not visibility, because an extension popup will not open from an
+   anchor that is visibility:hidden. */
+:root[zsc-split] #nav-bar-customization-target > .unified-extensions-item {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Zen's top address bar, except while Zen needs it (the tab picker, or the user focused it). */
+:root[zsc-split] #urlbar-container:not(:has(#urlbar[zen-newtab], #urlbar[focused], #urlbar[open])) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* ...and then its container still paints a faint grey strip at the top: clear just that colour. */
+:root[zsc-split] #urlbar-container:has(#urlbar[zen-newtab], #urlbar[focused], #urlbar[open]) {
+  background: transparent !important;
+}
+/* Zen's own loading pill at the top centre: each pane shows its own loading line instead. */
+:root[zsc-split] #zen-loading-progress-bar {
+  display: none !important;
+}
+
+/* Focused: one soft box around the address and its settings button, like a menu row. The input's own
+   focus outline is off; the pill's fill and hairline show where focus is. */
+.zsc-pill input.zsc-label:focus,
+.zsc-pill input.zsc-label:focus-visible {
+  outline: none !important;
+}
+.zsc-pill:focus-within {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent);
+  height: calc(var(--zsc-h) + 6px);
+  padding-inline: 6px 3px;
+  border-radius: 8px;
+}
+.zsc-pill input.zsc-label::selection {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  color: inherit;
+}
+
+/* In a split every pane has its own PiP button, so the toolbar one is hidden. */
+:root[zsc-split] #zen-pip-button {
+  display: none !important;
+}

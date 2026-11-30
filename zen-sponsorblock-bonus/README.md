@@ -1,0 +1,70 @@
+# SponsorBlock Bonus: Style
+
+SponsorBlock's settings page in its original greys and red, made easier to use: the original rounded
+header (shorter), categories and every other section
+as **cards** in up to **three columns** (two or one in narrower windows), switches on the right, and a **better colour picker** with a hex code box.
+
+**Colour picker:** click a colour circle for a colour square, hue slider, hex code box, one-click
+SponsorBlock colours, and Undo. Click the left half of the preview to return to the starting colour.
+Escape undoes and closes; clicking outside keeps the colour. Arrow keys move in the square (Shift for
+bigger steps). It writes into SponsorBlock's own colour field, so saving works as before.
+
+The picker is `color-picker.uc.js` plus `picker-frame.js`, so Sine must allow unsafe JavaScript. The
+frame script runs with browser privileges, only on SponsorBlock's own settings page.
+
+Apart from the picker, it changes looks and layout only.
+
+## Toolbar popup
+
+Same original greys and red: a one-line header with refresh in the corner, two matching tiles for
+skipping and Options, a full-width submit button, clearer "Your Work" figures and an even grid of
+links. It also applies to the same panel when SponsorBlock shows it on a video.
+
+## Skip button
+
+SponsorBlock's skip popup becomes one YouTube-style button at the bottom right of the video. On hover,
+SponsorBlock's default colour for the category fills it from the left; a custom colour shows green. The label stays
+"Skip (Enter)" because CSS cannot edit text.
+
+## Progress ball
+
+On the bar, only the segment itself is coloured. The colour is painted inside each piece of YouTube's
+bar, so it keeps the bar's thickness when idle, hovered, or when one chapter is enlarged.
+SponsorBlock's own marks are hidden (its highlight of a selected segment is hidden with them).
+
+While playback is inside a SponsorBlock segment, YouTube's red progress ball takes that segment's
+colour, including your own category colours. `youtube-ball.uc.js` loads `ball-frame.js` into YouTube
+pages only; it reads the video position and SponsorBlock's progress-bar marks, nothing else.
+
+## Sponsor chapters
+
+If a video has its own sponsor chapter (titles starting like "Sponsor", "Sponsor break", "Ad read",
+"Ad break", "Sponsored by", "A word from our sponsor" or "Paid promotion") that shares at least half
+of a SponsorBlock *sponsor* segment, the chapter wins:
+
+- the green progress-bar mark covers the whole chapter;
+- SponsorBlock's skip (button, key or auto skip) lands at the chapter's end.
+
+The Skip popup still appears when SponsorBlock's own segment starts. Sponsor chapters longer than 6
+minutes are ignored. Other videos and other categories are unchanged. Nothing is sent to the
+SponsorBlock database. A skip is recognised as a jump from inside the segment to its end, so dragging
+the playhead that exact way also moves to the chapter's end.
+
+## Unskip and jumping into a segment
+
+The popup SponsorBlock shows after a skip (Unskip / Reskip, English labels) is hidden. Its keyboard
+shortcut still works. If you jump into the middle of a sponsor segment and SponsorBlock shows no Skip
+button, one in the same style appears and stays until you leave the segment. It is click-only
+(no shortcut), covers the sponsor category only, and appears whatever that category's skip setting is.
+
+## Install
+
+Needs [Sine](https://github.com/CosmoCreeper/Sine). With Zen closed, copy this folder to
+`<profile>\chrome\sine-mods\settings-style`, back up `mods.json`, add an entry under `"settings-style"`
+(the contents of `theme.json` plus `"enabled": true` and `"no-updates": true`), then start Zen.
+
+## Maintain
+
+It relies on SponsorBlock's class names and ids (written against version 6.1.7), so an update can leave
+parts of the page unstyled. It applies only to a page at `options/options.html` whose body has
+SponsorBlock's own class. SponsorBlock's "pride" theme was not tested with it.

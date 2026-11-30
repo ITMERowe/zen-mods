@@ -1,0 +1,22 @@
+{
+  "id": "zen-enhanced-pip",
+  "name": "Natsumi Picture-in-Picture",
+  "description": "Natsumi's Picture-in-Picture window, ported to Zen.",
+  "author": "ITMERowe (from Natsumi by greeeen-dev)",
+  "version": "0.1.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "pip.uc.mjs": {
+      "include": [
+        "chrome://global/content/pictureinpicture/player.xhtml*"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "readme": "README.md",
+  "fork": [
+    "zen"
+  ]
+}

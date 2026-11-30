@@ -1,0 +1,26 @@
+{
+  "id": "zen-right-click",
+  "name": "Arc Tab Menu",
+  "description": "A compact, Arc-inspired tab right-click menu for Zen, with Copy Link and a checkbox to restore hidden items.",
+  "author": "ITMERowe",
+  "version": "0.1.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "tab-menu.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "readme": "README.md",
+  "tags": [
+    "context-menu",
+    "tabs"
+  ],
+  "fork": [
+    "zen"
+  ]
+}

@@ -1,0 +1,156 @@
+/* Arc Tab Menu. Shared look first, then the tab menu, then the other menus. */
+
+/* --- Look, shared by every right-click menu (they live in #mainPopupSet) and its submenus. --- */
+/* Colours and the frosted background come from Zen, so light and dark both work. */
+#mainPopupSet menupopup:not(menulist > menupopup) {
+  --panel-border-radius: 10px;
+  --panel-padding-block: 5px;
+  --panel-padding: 5px;
+  --menuitem-border-radius: 6px;
+  --menuitem-padding-block: 4px;
+  --menuitem-padding-inline: 12px;
+  --menuitem-margin: 0;
+  font-size: 13px;
+}
+
+#mainPopupSet menupopup:not(menulist > menupopup) > :is(menu, menuitem) {
+  min-height: 30px;
+}
+
+#tabContextMenu {
+  min-width: 220px;
+}
+
+/* Left alone under forced colours, so Windows high contrast keeps its own highlight. */
+@media not (forced-colors) {
+  #mainPopupSet menupopup:not(menulist > menupopup) > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+    background-color: color-mix(in srgb, currentColor 10%, transparent) !important;
+    color: inherit !important;
+  }
+}
+
+#mainPopupSet menupopup:not(menulist > menupopup) > menuseparator {
+  padding-block: 4px !important;
+  margin-inline: 8px !important;
+}
+
+/* --- Text only, as in Arc. Checkbox and radio marks are left alone. ------------------------- */
+#tabContextMenu > :is(menu, menuitem):not([type]) > .menu-icon {
+  display: none !important;
+}
+
+#zarc-header {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-weight: normal;
+  opacity: 0.5;
+}
+
+/* --- Layout: tab-menu.uc.js draws its own separators between the groups. --------------------- */
+/* Hide Zen's separators, but keep one that sits right before an extension's item. */
+#tabContextMenu[zarc] > menuseparator:not(.zarc-sep, :has(+ [id*="-menuitem-"])) {
+  display: none !important;
+}
+
+/* Move to lists workspaces and folders only. */
+@media not -moz-pref("zarc.show.movepositions") {
+  #context_moveTabOptions :is(#context_moveToStart, #context_moveToEnd, #context_openTabInWindow, #context_openTabInMiniWindow, #moveTabSeparator, menuseparator.zen-workspace-context-menu-item) {
+    display: none !important;
+  }
+}
+
+/* --- Hidden by default. Each block has a checkbox in the mod's settings. --------------------- */
+@media not -moz-pref("zarc.show.newtab") {
+  #tabContextMenu[zarc] > #context_openANewTab { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.unload") {
+  #tabContextMenu[zarc] > #context_unloadTab { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.essentials") {
+  #tabContextMenu[zarc] > #context_zen-add-essential { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.icon") {
+  #tabContextMenu[zarc] > #context_zen-edit-tab-icon { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.groups") {
+  #tabContextMenu[zarc] > :is(#context_moveTabToNewGroup, #context_moveSplitViewToNewGroup, #context_moveTabToGroup) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.bookmark") {
+  #tabContextMenu[zarc] > :is(#context_bookmarkTab, #context_bookmarkSelectedTabs, #context_addNote, #context_editNote) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.ai") {
+  #tabContextMenu[zarc] > :is(#context_askChat, #context_askChatSummarize, #context_createAITab) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.container") {
+  #tabContextMenu[zarc] > #context_reopenInContainer { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.selectall") {
+  #tabContextMenu[zarc] > #context_selectAllTabs { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.share") {
+  #tabContextMenu[zarc] > :is(.share-tab-url-item, #context_shareSelectedTabs, #context_zenShareSplitView, #context_sendTabToDevice) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.routing") {
+  #tabContextMenu[zarc] > #context_zen-add-domain-to-routing { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.closemore") {
+  #tabContextMenu[zarc] > :is(#context_closeDuplicateTabs, #context_closeTabOptions) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.reopen") {
+  #tabContextMenu[zarc] > #context_undoCloseTab { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.reload") {
+  #tabContextMenu[zarc] > :is(#context_reloadTab, #context_reloadSelectedTabs) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.pin") {
+  #tabContextMenu[zarc] > :is(#context_pinTab, #context_unpinTab, #context_pinSelectedTabs, #context_unpinSelectedTabs) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.play") {
+  #tabContextMenu[zarc] > :is(#context_playTab, #context_playSelectedTabs) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.resetpinned") {
+  #tabContextMenu[zarc] > :is(#context_zen-reset-pinned-tab) { display: none !important; }
+}
+
+@media not -moz-pref("zarc.show.ungroup") {
+  #tabContextMenu[zarc] > :is(#context_ungroupTab, #context_ungroupSplitView) { display: none !important; }
+}
+
+/* As in Arc, a favorite (Essential) offers no bulk close. */
+#tabContextMenu[zarc-essential] > :is(#context_closeOtherTabs, #context_closeTabsToTheEnd) {
+  display: none !important;
+}
+
+/* --- Other menus. tab-menu.uc.js marks the rows to leave out. -------------------------------- */
+menupopup > [zarc-off] {
+  display: none !important;
+}
+
+#contentAreaContextMenu {
+  min-width: 230px;
+}
+
+#contentAreaContextMenu > menuitem:not([type]) > .menu-icon {
+  display: none !important;
+}
+
+/* Keyboard shortcut text (Ctrl+...) at the right of a row. */
+#mainPopupSet menupopup:not(menulist > menupopup) :is(menu, menuitem) > .menu-accel {
+  display: none !important;
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "property": "natsumi.miniplayer.disable-artwork",
+    "label": "Hide cover artwork",
+    "type": "checkbox"
+  },
+  {
+    "property": "natsumi.miniplayer.disable-dynamic-accent",
+    "label": "Do not colour the player from the artwork",
+    "type": "checkbox"
+  },
+  {
+    "property": "natsumi.miniplayer.scroll-view",
+    "label": "Show several players side by side in a scrolling row",
+    "type": "checkbox"
+  },
+  {
+    "property": "natsumi.miniplayer.disable-text-scrolling",
+    "label": "Do not scroll long titles",
+    "type": "checkbox"
+  },
+  {
+    "property": "natsumi.miniplayer.pin-by-default",
+    "label": "Keep the player visible on the playing tab too",
+    "type": "checkbox"
+  }
+]

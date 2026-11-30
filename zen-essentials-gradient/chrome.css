@@ -1,0 +1,58 @@
+/* Better color gradients for Essentials.
+   From Arc 2.0 by YashjitPal (https://github.com/YashjitPal/Arc-2.0), whose README allows forking and
+   redistribution with credit. */
+
+/* Colouring Essentials */
+/* Better Essentials look */
+.zen-essentials-container {
+  .tabbrowser-tab:is([selected], [visuallyselected]) .tab-background {
+    &::before {
+      opacity: var(--arc-essentials-opacity, 0.6);
+    }
+  }
+}
+
+/* --- ZEN ESSENTIALS UNHOVERED & HOVERED STATES --- */
+#zen-essentials .tab-background {
+  background-color: light-dark(
+    rgb(0 0 0 / 5%),
+    rgb(255 255 255 / 5%)
+  ) !important;
+}
+
+/* Trigger background change when an essential tab element is hovered */
+#zen-essentials .tabbrowser-tab:hover .tab-background {
+  background-color: light-dark(
+    rgb(0 0 0 / 10%),
+    rgb(255 255 255 / 10%)
+  ) !important;
+}
+
+#zen-essentials-container .tabbrowser-tab {
+  @media (-moz-pref("zen.theme.essentials-favicon-bg")) {
+    &[visuallyselected] .tab-background {
+      &::after {
+        left: -50% !important;
+        top: -50% !important;
+        width: 200% !important;
+        height: 200% !important;
+        filter: blur(20px) !important;
+      }
+
+      &::before {
+        mask-image: none !important;
+        background-color: light-dark(
+          color-mix(in srgb, #fff 65%, transparent),
+          color-mix(in srgb, #000 55%, transparent)
+        ) !important;
+      }
+    }
+
+    &[visuallyselected]:hover .tab-background::before {
+      background-color: light-dark(
+        color-mix(in srgb, #fff 55%, transparent),
+        color-mix(in srgb, #000 65%, transparent)
+      ) !important;
+    }
+  }
+}

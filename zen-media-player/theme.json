@@ -1,0 +1,22 @@
+{
+  "id": "zen-media-player",
+  "name": "Natsumi Miniplayer",
+  "description": "Natsumi's sidebar miniplayer, ported to Zen.",
+  "author": "ITMERowe (from Natsumi by greeeen-dev)",
+  "version": "0.1.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "miniplayer.uc.mjs": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "readme": "README.md",
+  "fork": [
+    "zen"
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "property": "zfind.bottom",
+    "label": "Place the find bar at the bottom",
+    "type": "checkbox"
+  },
+  {
+    "property": "zfind.center",
+    "label": "Center the find bar",
+    "type": "checkbox"
+  },
+  {
+    "property": "zfind.solid",
+    "label": "Solid background (no transparency or blur)",
+    "type": "checkbox"
+  }
+]

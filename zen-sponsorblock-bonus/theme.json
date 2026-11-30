@@ -1,0 +1,29 @@
+{
+  "id": "settings-style",
+  "name": "SponsorBlock Bonus: Style",
+  "description": "SponsorBlock's settings page, toolbar popup and Skip button, restyled, with a better colour picker.",
+  "author": "ITMERowe",
+  "version": "0.7.0",
+  "style": {
+    "content": "content.css"
+  },
+  "readme": "README.md",
+  "tags": [
+    "sponsorblock"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "scripts": {
+    "color-picker.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    },
+    "youtube-ball.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  }
+}
