@@ -29,6 +29,9 @@ SOFTWARE.
 
 */
 
+// Modified November 2026: ported from Natsumi Browser to run on its own in Zen.
+// This modified version is distributed under the GPLv3 (see LICENSE).
+
 const ucApi = {
     Prefs: {
         get(name) {
