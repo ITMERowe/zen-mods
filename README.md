@@ -5,10 +5,10 @@ Zen 1.24.3b on Windows; each mod's README says what was and was not tested.
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Split Controls](zen-split-controls) | 0.2.0 | Split view menu and a control bar on every pane | MIT, see THIRD_PARTY.md |
+| [Split Controls](zen-split-controls) | 0.2.1 | Split view menu and a control bar on every pane | MIT, see THIRD_PARTY.md |
 | [Center Bar](zen-center-bar) | 0.3.0 | Arc-like address bar: floating in the middle, short name in the toolbar | MIT |
 | [Arc Tab Menu](zen-right-click) | 0.2.0 | Compact, Arc-style right-click menus | MIT |
-| [Zen Volume Control](zen-volume-control) | 0.4.0 | Per-tab volume in dB, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
+| [Zen Volume Control](zen-volume-control) | 0.4.1 | Per-tab volume in dB, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
 | [Zen Auto Archive](zen-auto-archive) | 0.1.0 | Archives idle tabs and resets idle pinned tabs, in all spaces | MIT |
 | [Zen Logo Menu](zen-logo-menu) | 0.1.0 | Main menu button as the Zen logo, beside the sidebar toggle | MIT |
 | [Arc Find Bar](zen-findbar) | 0.1.0 | Single-row find bar | MIT; based on Better Find Bar by RobotoSkunk |

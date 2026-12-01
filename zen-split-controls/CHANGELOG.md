@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1 - 2026-12-01
+- The pane volume icon has the same line thickness as the Picture-in-Picture icon.
+
 ## 0.2.0 - 2026-12-01
 - Splitting a pinned tab or Essential no longer plays it twice: the live tab becomes a normal tab in the split, and an unloaded copy takes its pinned place, in the same spot and with its icon.
 - Clicking a pane's address opens Zen's floating address bar for that pane, with suggestions; the pane bar no longer edits the address itself. The top bar no longer flashes while it opens.
