@@ -27,7 +27,7 @@
       "context_ungroupTab", "context_ungroupSplitView",
     ],
   ];
-  const CLOSE = ["context_closeOtherTabs", "context_closeTab", "context_closeTabsToTheEnd", "context_zen-remove-essential"];
+  const CLOSE = ["zarc-close-pinned", "context_closeOtherTabs", "context_closeTab", "context_closeTabsToTheEnd", "context_zen-remove-essential"];
 
   // Greyed title at the top, as in Arc. A menucaption is not selectable, so arrow keys skip it.
   const header = document.createXULElement("menucaption");
@@ -44,6 +44,18 @@
       .copyString(urls.join("\n"));
   });
 
+  // Arc's "Close Tab" on a pinned tab or Essential: it stays in its place, unloads and goes back to its
+  // pinned URL. This is Zen's own close behaviour for pinned tabs.
+  const loadedPinned = () => TabContextMenu.contextTabs.filter(t => t.pinned && !t.hasAttribute("pending") && t.linkedPanel);
+  const closePinned = document.createXULElement("menuitem");
+  closePinned.id = "zarc-close-pinned";
+  closePinned.setAttribute("label", "Close Tab");
+  closePinned.addEventListener("command", event => {
+    gZenPinnedTabManager
+      .onCloseTabShortcut(event, loadedPinned(), { behavior: "reset-unload-switch" })
+      .catch(err => console.error("[zen-right-click]", err));
+  });
+
   const separator = () => {
     const el = document.createXULElement("menuseparator");
     el.className = "zarc-sep";
@@ -57,6 +69,7 @@
     for (const el of menu.querySelectorAll(":scope > .zarc-sep")) el.remove();
     // Inserted on first open, after Firefox has validated and ordered its own items.
     if (!copyLink.isConnected) menu.append(copyLink);
+    if (!closePinned.isConnected) menu.append(closePinned);
 
     const byId = ids => ids.map(id => document.getElementById(id)).filter(Boolean);
     const groups = TOP.map(byId);
@@ -120,6 +133,7 @@
       setLabel("context_toggleMuteTab", muted ? "Unmute" : "Mute");
       mute.disabled = !muted && !tab.hasAttribute("soundplaying");
     }
+    closePinned.hidden = !loadedPinned().length;
     menu.toggleAttribute("zarc-essential", tab.hasAttribute("zen-essential"));
     // "Move Tab" holds the workspace list; only reword it when that list is there.
     const move = document.getElementById("context_moveTabOptions");

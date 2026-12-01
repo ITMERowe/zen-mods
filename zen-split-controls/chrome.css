@@ -72,6 +72,7 @@ div.zsc-btn:focus-visible {
   outline-offset: -2px;
 }
 div.zsc-pip {
+  background-size: 16px; /* as large as the extension icons beside it */
   margin-inline-end: 7px; /* with the bar's own 4px gap: the same 11px as between the extension icons */
 }
 div.zsc-ext {
@@ -105,7 +106,7 @@ div.zsc-ext {
   border-radius: 8px;
   gap: 18px; /* same as .zsc-center, so the address sits evenly between the two icons */
 }
-/* The border shows only while the address is being used. */
+/* The border shows only while the address has keyboard focus. */
 .zsc-pill:focus-within {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
 }
@@ -132,8 +133,8 @@ div.zsc-ext {
   text-align: center;
   text-overflow: ellipsis;
 }
-.zsc-pill input.zsc-label:focus {
-  text-align: left;
+.zsc-pill input.zsc-label {
+  cursor: pointer; /* it opens the centre address bar */
 }
 
 /* Loading line along the bottom of a pane's address pill while its page loads. */
@@ -169,6 +170,18 @@ div.zsc-ext {
   opacity: 0;
   pointer-events: none;
 }
+/* When the bar is going to float (pane address clicked, or the address bar always floats), it has the
+   cursor for a moment before Zen floats it. Keep it hidden until then, or it flashes at the top. */
+:root[zsc-split][zsc-centering] #urlbar-container:not(:has(#urlbar:is([zen-newtab], [zen-floating-urlbar]))) {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+@media -moz-pref("zen.urlbar.behavior", "float") {
+  :root[zsc-split] #urlbar-container:not(:has(#urlbar:is([zen-newtab], [zen-floating-urlbar]))) {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+}
 /* ...and then its container still paints a faint grey strip at the top: clear just that colour. */
 :root[zsc-split] #urlbar-container:has(#urlbar[zen-newtab], #urlbar[focused], #urlbar[open]) {
   background: transparent !important;
@@ -199,4 +212,45 @@ div.zsc-ext {
 /* In a split every pane has its own PiP button, so the toolbar one is hidden. */
 :root[zsc-split] #zen-pip-button {
   display: none !important;
+}
+
+/* Split tabs in the sidebar, as in Arc: one box for the group, no box around each tab inside it, and a
+   thin line between neighbours. */
+:root[zen-sidebar-expanded="true"] tab-group[split-view-group] .tab-group-container > .tabbrowser-tab {
+  & .tab-background {
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border: none !important;
+  }
+
+  &:not(:last-child)::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 1px;
+    height: 16px;
+    transform: translateY(-50%);
+    background-color: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.2));
+  }
+}
+
+/* One spacing across the bar: icon centres 33px apart on the left too, as among the buttons on the right. */
+.zsc-bar > div.zsc-btn:is(:nth-child(1), :nth-child(2)) {
+  margin-inline-end: 7px;
+}
+
+/* The pane's volume button, shown only while Zen Volume Control is running. Spaced like the others. */
+.zsc-bar > div.zsc-vol {
+  display: none;
+  margin-inline-end: 7px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6h2L8 3v10L4.5 10h-2z'/%3E%3Cpath d='M10.5 6a3 3 0 0 1 0 4'/%3E%3Cpath d='M12.5 4a6 6 0 0 1 0 8'/%3E%3C/svg%3E");
+  background-size: 16px;
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+}
+:root[zvc] .zsc-bar > div.zsc-vol {
+  display: block;
 }

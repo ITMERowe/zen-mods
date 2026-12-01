@@ -1175,3 +1175,14 @@ SOFTWARE.
   min-width: 0 !important;
   max-width: 32px;
 }
+
+/* Changes for Zen (not part of Natsumi), December 2026: a neutral progress bar, never the accent colour. */
+.natsumi-miniplayer .natsumi-miniplayer-scrubber-container .natsumi-miniplayer-scrubber {
+  --natsumi-pulse-filled-color: #fff !important;
+
+  &::before,
+  &::after {
+    background-color: #fff !important;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.55); /* keeps white visible on a light background */
+  }
+}

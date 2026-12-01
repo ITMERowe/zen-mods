@@ -1,0 +1,24 @@
+{
+  "id": "zen-auto-archive",
+  "name": "Zen Auto Archive",
+  "description": "Archives tabs, and resets pinned tabs, that have not been opened for 12 hours, in every space.",
+  "author": "ITMERowe",
+  "version": "0.1.0",
+  "scripts": {
+    "auto-archive.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "readme": "README.md",
+  "tags": [
+    "tabs"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-auto-archive",
+  "ai": "yes"
+}

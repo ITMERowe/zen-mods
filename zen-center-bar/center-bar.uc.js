@@ -1,0 +1,104 @@
+// Center Bar: makes Zen open its address bar as the floating bar every time, including when the toolbar
+// field is clicked (by default Zen opens it in place then). chrome.css puts the floating bar in the middle.
+// Only the default value is set: your own about:config choice still wins, and it is gone once the mod is
+// disabled and Zen restarted.
+(() => {
+  try {
+    Services.prefs.getDefaultBranch("").setStringPref("zen.urlbar.behavior", "float");
+  } catch (err) {
+    console.error("[zen-center-bar]", err);
+  }
+})();
+
+// The toolbar's address, as in Arc: copy link, the short site name, site controls. Only the name gets a
+// background, and only while hovered or while the centre bar is open. Zen's own field stays underneath,
+// unseen (chrome.css), because Zen moves it to the middle of the window when you edit.
+(() => {
+  const host = document.getElementById("urlbar-container");
+  if (!host || document.getElementById("zcb-top") || !window.gURLBar) return;
+  const fail = err => console.error("[zen-center-bar]", err);
+  const make = (tag, className, label) => {
+    const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
+    el.className = className;
+    if (label) {
+      el.type = "button";
+      el.title = label;
+      el.setAttribute("aria-label", label);
+    }
+    return el;
+  };
+  const row = make("div", "zcb-row");
+  row.id = "zcb-top";
+  const copy = make("button", "zcb-icon zcb-copy", "Copy link");
+  const name = make("button", "zcb-name", "Edit address");
+  const site = make("button", "zcb-icon zcb-site", "Site controls");
+  row.append(copy, name, site);
+  host.append(row);
+
+  const BLANK = /^about:(blank|newtab|home|privatebrowsing)/;
+  const update = () => {
+    const uri = gBrowser.selectedBrowser.currentURI;
+    const blank = BLANK.test(uri.spec) || gBrowser.selectedTab.hasAttribute("zen-empty-tab");
+    let text = uri.spec;
+    try {
+      if (uri.host) text = uri.host.replace(/^www\./, "");
+    } catch {}
+    // Zen's own warning sits in the hidden field, so say it here.
+    const local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(text);
+    name.textContent = blank ? "Search or enter address" : (uri.scheme === "http" && !local ? "Not secure \u00b7 " : "") + text;
+    row.toggleAttribute("zcb-blank", blank);
+  };
+
+  name.addEventListener("click", () => {
+    try {
+      document.getElementById("Browser:OpenLocation").doCommand();
+    } catch (err) {
+      fail(err);
+    }
+  });
+  copy.addEventListener("click", () => {
+    Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(gBrowser.selectedBrowser.currentURI.spec);
+    copy.setAttribute("zcb-done", "true"); // brief confirmation
+    setTimeout(() => copy.removeAttribute("zcb-done"), 900);
+  });
+  // Zen's panel opens under its own button, which is hidden: park that button under ours while it is open.
+  site.addEventListener("click", () => {
+    try {
+      const orig = document.getElementById("zen-site-data-icon-button");
+      if (!orig) return;
+      const o = orig.getBoundingClientRect();
+      const p = site.getBoundingClientRect();
+      orig._zcbSaved ??= [orig.style.position, orig.style.left, orig.style.top];
+      const restore = () => {
+        if (!orig._zcbSaved) return;
+        [orig.style.position, orig.style.left, orig.style.top] = orig._zcbSaved;
+        orig._zcbSaved = null;
+        window.removeEventListener("popuphidden", onHidden, true);
+      };
+      const onHidden = e => e.target.localName === "panel" && restore();
+      orig.style.position = "relative";
+      orig.style.left = `${p.left + p.width / 2 - (o.left + o.width / 2)}px`;
+      orig.style.top = `${p.top + p.height / 2 - (o.top + o.height / 2)}px`;
+      window.addEventListener("popuphidden", onHidden, true);
+      setTimeout(restore, 60000);
+      orig.click();
+    } catch (err) {
+      fail(err);
+    }
+  });
+
+  const refresh = () => {
+    try {
+      update();
+    } catch (err) {
+      fail(err);
+    }
+  };
+  gBrowser.tabContainer.addEventListener("TabSelect", refresh);
+  const progress = { onLocationChange: browser => browser === gBrowser.selectedBrowser && refresh() };
+  gBrowser.addTabsProgressListener(progress);
+  window.addEventListener("unload", () => gBrowser.removeTabsProgressListener(progress), { once: true });
+  refresh();
+  document.documentElement.setAttribute("zcb-top", "true"); // the stylesheet hides Zen's field only now
+})();
+

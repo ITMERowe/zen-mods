@@ -3,7 +3,7 @@
   "name": "Natsumi Picture-in-Picture",
   "description": "Natsumi's Picture-in-Picture window, ported to Zen.",
   "author": "ITMERowe (from Natsumi by greeeen-dev)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "style": {
     "chrome": "chrome.css"
   },

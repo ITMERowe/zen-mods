@@ -1,0 +1,26 @@
+{
+  "id": "zen-volume-control",
+  "name": "Zen Volume Control",
+  "description": "Per-tab volume in decibels, mute, mono and normalize, in a panel styled like the right-click menus.",
+  "author": "ITMERowe",
+  "version": "0.3.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "volume.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "readme": "README.md",
+  "tags": [
+    "audio"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-volume-control",
+  "ai": "yes"
+}

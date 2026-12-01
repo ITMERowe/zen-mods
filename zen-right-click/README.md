@@ -56,9 +56,15 @@ Send to Device, Screenshot, This Frame, PDF editing rows, sharing, and extension
 Keyboard shortcuts still work. **To restore everything**, turn on `zarc.show.fullmenus`. Other
 menus keep all their rows.
 
+## Close Tab on pinned tabs
+
+On a loaded pinned tab or Essential, **Close Tab** works as in Arc: the tab stays in its place, is
+unloaded and goes back to its pinned URL. It does not remove the tab.
+
 ## Hidden by default
 
-Each one has a checkbox in the mod's settings in Sine.
+Each one has a checkbox in the mod's settings in Sine, grouped under: this tab; pinning and organizing;
+selecting and closing; sharing and extras; other right-click menus.
 
 | Item | Preference |
 |---|---|

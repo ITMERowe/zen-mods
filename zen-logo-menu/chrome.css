@@ -1,0 +1,30 @@
+/* Zen Logo Menu: the main menu button wears the Zen logo, tinted like the other toolbar icons.
+   The logo is Zen's own file, used as a mask; nothing is copied into this mod. */
+
+#PanelUI-menu-button {
+  list-style-image: none !important;
+
+  & > .toolbarbutton-badge-stack > .toolbarbutton-icon,
+  & > .toolbarbutton-icon {
+    list-style-image: none !important;
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'/%3E") !important;
+    box-sizing: content-box;
+    width: 16px !important;
+    height: 16px !important;
+    background-color: var(--toolbarbutton-icon-fill, currentColor) !important;
+    mask-image: url("chrome://branding/content/about-logo.svg");
+    mask-repeat: no-repeat;
+    mask-position: center;
+    /* The rings fill about 59% of the logo's square: enlarge it so they fill the icon. */
+    mask-size: 170%;
+    mask-origin: content-box;
+    mask-clip: content-box;
+    background-clip: content-box !important;
+  }
+}
+
+@media (forced-colors) {
+  #PanelUI-menu-button .toolbarbutton-icon {
+    background-color: ButtonText !important;
+  }
+}

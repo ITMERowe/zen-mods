@@ -1,0 +1,187 @@
+// Zen Volume Control, page side (a JSWindowActor child: one per frame, in the page's process).
+// It touches only this tab's <video> and <audio> elements. The gain-node method comes from
+// Volume Control by Dustin Fechner and Chaython Meredith (ISC, see LICENSE).
+
+// Routing a media element through Web Audio goes silent for some media, and cannot be undone. So it is
+// done only when it is known to work; otherwise only the element's own volume is lowered.
+export function canRoute(element, pageOrigin) {
+  if (element.mediaKeys) return false; // protected (DRM) media
+  if (element.srcObject) return false; // live streams: calls, cameras
+  const src = element.currentSrc;
+  if (!src) return false;
+  let url;
+  try {
+    url = new URL(src);
+  } catch {
+    return false;
+  }
+  if (url.protocol === "blob:" || url.protocol === "data:") return true;
+  // A file from another site is only readable when the page asked for it with CORS.
+  return url.origin === pageOrigin || element.crossOrigin !== null;
+}
+
+export class ZenVolumeChild extends JSWindowActorChild {
+  #state = { db: 0, mono: false, normalize: false };
+  #routed = new Map(); // element -> { source, gain, leveller }
+  #own = new WeakMap(); // element -> the page's own volume, while this mod holds it lower
+  #context = null;
+  #rules = null;
+  #timer = 0;
+
+  // Loaded on first use, so that test.mjs can import this file outside Zen.
+  get #math() {
+    this.#rules ??= ChromeUtils.importESModule("chrome://sine/content/zen-volume-control/rules.sys.mjs");
+    return this.#rules;
+  }
+
+  async handleEvent(event) {
+    const element = event.target;
+    if (!element || (element.localName !== "video" && element.localName !== "audio")) return;
+    const state = await this.sendQuery("ZenVolume:Get").catch(() => null);
+    if (!state) return;
+    this.#state = state;
+    await this.#apply(element);
+    this.#meter();
+  }
+
+  async receiveMessage(message) {
+    if (message.name !== "ZenVolume:Set") return null;
+    this.#state = message.data;
+    const report = { media: 0, limited: 0, routed: 0, engine: "", autoDb: 0 };
+    const document = this.contentWindow?.document;
+    if (!document) return report;
+    const elements = new Set([...document.querySelectorAll("video, audio"), ...this.#routed.keys()]);
+    for (const element of elements) {
+      report.media++;
+      if (!(await this.#apply(element))) report.limited++;
+    }
+    this.#meter();
+    report.routed = this.#routed.size;
+    report.engine = this.#context?.state ?? "";
+    report.autoDb = [...this.#routed.values()].find(r => r.leveller)?.leveller.db ?? 0;
+    return report;
+  }
+
+  didDestroy() {
+    try {
+      this.contentWindow?.clearInterval(this.#timer);
+    } catch {}
+  }
+
+  // Returns true when the element has exactly the asked-for sound.
+  async #apply(element) {
+    const { isNeutral, gainOf } = this.#math;
+    const { db, mono, normalize } = this.#state;
+    const volume = gainOf(db);
+    let route = this.#routed.get(element);
+    if (!route) {
+      if (isNeutral(this.#state)) {
+        this.#restore(element); // untouched pages stay untouched
+        return true;
+      }
+      route = await this.#route(element);
+    }
+    if (route) {
+      this.#level(route, normalize);
+      route.gain.gain.value = volume;
+      route.gain.channelCountMode = mono ? "explicit" : "max";
+      route.gain.channelCount = mono ? 1 : 2;
+      return true;
+    }
+    // Fallback: quieter only, through the element itself. No boost, mono or normalising.
+    if (db >= 0) {
+      this.#restore(element);
+      return db === 0 && !mono && !normalize;
+    }
+    if (!this.#own.has(element)) this.#own.set(element, element.volume);
+    element.volume = Math.max(0, Math.min(1, this.#own.get(element) * volume));
+    return !mono && !normalize;
+  }
+
+  // Normalising puts a level meter, an automatic gain and a limiter between the media and the volume.
+  #level(route, wanted) {
+    if (wanted === !!route.leveller) return;
+    const context = this.#context;
+    route.source.disconnect();
+    if (!wanted) {
+      route.leveller.auto.disconnect();
+      route.leveller.limiter.disconnect();
+      route.leveller = null;
+      route.source.connect(route.gain);
+      return;
+    }
+    const meter = context.createAnalyser();
+    meter.fftSize = 2048;
+    const auto = context.createGain();
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+    route.source.connect(meter);
+    route.source.connect(auto);
+    auto.connect(limiter);
+    limiter.connect(route.gain);
+    route.leveller = { meter, auto, limiter, db: 0, samples: new Float32Array(meter.fftSize) }; // our own array: reading the page's is not allowed
+  }
+
+  // Measures every normalised element about ten times a second; stops when none is left.
+  #meter() {
+    const window = this.contentWindow;
+    if (!window) return;
+    const active = () => [...this.#routed.values()].filter(r => r.leveller);
+    if (!active().length) {
+      window.clearInterval(this.#timer);
+      this.#timer = 0;
+      return;
+    }
+    if (this.#timer) return;
+    this.#timer = window.setInterval(() => {
+      for (const { leveller } of active()) {
+        leveller.meter.getFloatTimeDomainData(leveller.samples);
+        let sum = 0;
+        let peak = 0;
+        for (let i = 0; i < leveller.samples.length; i++) {
+          const value = leveller.samples[i];
+          sum += value * value;
+          peak = Math.max(peak, Math.abs(value));
+        }
+        const toDb = v => (v > 0 ? 20 * Math.log10(v) : -Infinity);
+        leveller.db = this.#math.nextAutoGain(leveller.db, toDb(Math.sqrt(sum / leveller.samples.length)), toDb(peak));
+        leveller.auto.gain.value = this.#math.gainOf(leveller.db);
+      }
+    }, 100);
+  }
+
+  #restore(element) {
+    if (!this.#own.has(element)) return;
+    element.volume = this.#own.get(element);
+    this.#own.delete(element);
+  }
+
+  async #route(element) {
+    const window = this.contentWindow;
+    if (!window || !canRoute(element, window.location.origin)) return null;
+    try {
+      this.#context ??= new window.AudioContext();
+      if (this.#context.state !== "running") {
+        // A sleeping audio engine would mute the element: make sure it runs before connecting.
+        await Promise.race([this.#context.resume(), new Promise(done => window.setTimeout(done, 400))]);
+        if (this.#context.state !== "running") return null;
+      }
+      if (this.#routed.has(element)) return this.#routed.get(element);
+      const source = this.#context.createMediaElementSource(element);
+      const gain = this.#context.createGain();
+      gain.channelInterpretation = "speakers";
+      source.connect(gain);
+      gain.connect(this.#context.destination);
+      this.#restore(element);
+      const route = { source, gain, leveller: null };
+      this.#routed.set(element, route);
+      return route;
+    } catch (err) {
+      return null; // for example, the page already routes this element itself
+    }
+  }
+}

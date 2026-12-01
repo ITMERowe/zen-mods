@@ -11,6 +11,11 @@ of Natsumi's player are removed; open picture-in-picture from the video or with 
 It loads the artwork address that the playing site supplies.
 
 
+## Changes from Natsumi
+
+Besides the removed parts above, the progress bar and its knob are white instead of the accent colour
+(last section of `chrome.css`).
+
 ## Install
 
 Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. With Zen closed, copy

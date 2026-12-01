@@ -6,15 +6,15 @@
 
 /* --- Palette: SponsorBlock's original greys and red. ----------------------------------------- */
 :root:has(> body.sponsorBlockPageBody) {
-  --sbx-bg: #333333;
+  --sbx-bg: #222222;
   --sbx-rail: #181818;
   --sbx-panel: #2b2b2b;
-  --sbx-control: #242424;
+  --sbx-control: #1d1d1d;
   --sbx-control-hover: #3d3d3d;
-  --sbx-line: #484848;
-  --sbx-edge: #5c5c5c;
+  --sbx-line: #3b3b3b;
+  --sbx-edge: #666666;
   --sbx-text: #ffffff;
-  --sbx-muted: #d6d6d6;
+  --sbx-muted: #bdbdbd;
   --sbx-red: #c00000;
   --sbx-red-hover: #e00000;
   --sbx-red-on: #fc0303;
@@ -58,96 +58,114 @@ body.sponsorBlockPageBody :is(select, input, button, textarea, .option-button, .
   outline-offset: 2px !important;
 }
 
-/* --- Frame: the original header card, shorter, above one scrolling column. ------------------- */
+/* --- Frame: a fixed sidebar (brand, tabs, credit) beside one scrolling page. ------------------ */
+body.sponsorBlockPageBody {
+  margin: 0 !important;
+  overflow: hidden;
+}
+
 body.sponsorBlockPageBody #options-container {
-  display: flex !important;
-  flex-direction: column !important;
-  height: 100vh;
+  display: grid !important;
+  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-rows: 100vh;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
 }
 
 body.sponsorBlockPageBody #menubar {
-  display: grid !important;
-  grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: "title title title" "credit nav donate";
-  align-items: center;
-  flex: 0 0 auto !important;
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 24px !important;
   position: static !important;
-  gap: 10px 16px !important;
+  width: auto !important;
   min-width: 0 !important;
   max-width: none !important;
-  width: auto !important;
-  margin: 12px 12px 0 !important;
-  padding: 12px 18px !important;
-  border-radius: 15px !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 20px 12px 16px !important;
+  overflow-y: auto;
+  border-right: 1px solid var(--sbx-line);
+  border-radius: 0 !important;
   background: var(--sbx-rail) !important;
 }
 
 body.sponsorBlockPageBody #title {
-  grid-area: title;
   display: flex !important;
-  justify-content: center;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start !important;
+  gap: 0 10px;
   width: auto !important;
-  padding: 0 !important;
-  font-size: 26px !important;
-  font-weight: 400;
+  padding: 0 8px !important;
+  font-size: 18px !important;
+  font-weight: 650;
   color: var(--sbx-text);
 }
 
 body.sponsorBlockPageBody #title .profilepic {
-  width: 38px;
-  height: 38px !important;
+  width: 30px;
+  height: 30px !important;
 }
 
 body.sponsorBlockPageBody #version {
-  align-self: flex-end;
+  flex-basis: 100%;
   height: auto !important;
-  margin-bottom: 4px;
-  font-size: 11px !important;
+  margin: 0 0 0 40px !important;
+  font-size: 12px !important;
+  font-weight: 400;
+  line-height: 1.2;
   transform: none !important;
   color: var(--sbx-muted);
 }
 
 body.sponsorBlockPageBody #navigation {
-  grid-area: nav;
-  flex-direction: row !important;
-  flex-wrap: wrap !important;
-  justify-content: center !important;
-  gap: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
 }
 
 body.sponsorBlockPageBody .tab-heading {
-  width: auto !important;
-  height: 36px !important;
-  line-height: 36px !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 40px;
   margin: 0 !important;
-  padding: 0 14px !important;
-  border-radius: 14px !important;
-  font-size: 15px !important;
-  background: var(--sbx-control) !important;
-  color: var(--sbx-text) !important;
-  transition: background-color 0.15s ease-out;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  line-height: 22px !important;
+  text-align: start !important;
+  cursor: pointer;
+  background: transparent !important;
+  color: var(--sbx-muted) !important;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 
 body.sponsorBlockPageBody .tab-heading:hover {
-  background: var(--sbx-tab-hover) !important;
-  color: #fff !important;
+  background: var(--sbx-control-hover) !important;
+  color: var(--sbx-text) !important;
 }
 
 body.sponsorBlockPageBody .tab-heading.selected {
   background: var(--sbx-red) !important;
   color: #fff !important;
+  font-weight: 600;
 }
 
 body.sponsorBlockPageBody #createdBy {
-  display: contents !important;
-}
-
-body.sponsorBlockPageBody #createdBy > div {
-  grid-area: credit;
-  justify-self: start;
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  width: auto !important;
+  margin-top: auto !important;
+  padding: 0 8px !important;
   font-size: 12px !important;
+  color: var(--sbx-muted);
 }
 
 body.sponsorBlockPageBody #createdBy img {
@@ -157,63 +175,23 @@ body.sponsorBlockPageBody #createdBy img {
 }
 
 body.sponsorBlockPageBody #sbDonate {
-  grid-area: donate;
-  justify-self: end;
   position: static !important;
   margin: 0 !important;
   font-size: 12px !important;
 }
 
 body.sponsorBlockPageBody #options {
-  flex: 1 1 auto !important;
+  box-sizing: border-box;
   display: block !important;
   min-width: 0;
-  min-height: 0;
-  height: auto !important;
-  padding: 16px clamp(16px, 4vw, 48px) 64px !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 24px clamp(16px, 3vw, 40px) 64px !important;
   overflow-y: auto !important;
 }
 
-/* The column: one panel per tab, rows separated by hairlines. */
-body.sponsorBlockPageBody .option-group {
-  max-width: 780px !important;
-  margin-inline: auto;
-  padding: 4px 20px;
-  border: 1px solid var(--sbx-line);
-  border-radius: 12px;
-  background: var(--sbx-panel);
-}
-
-body.sponsorBlockPageBody :is(.option-group > div, .extraOptionGroup) {
-  min-height: 0 !important;
-  max-width: 100% !important;
-  padding: 14px 0 !important;
-  border: 0 !important;
-  border-image: none !important;
-}
-
-body.sponsorBlockPageBody .option-group > div + div:not(.hidden),
-body.sponsorBlockPageBody .extraOptionGroup {
-  border-top: 1px solid var(--sbx-line) !important;
-}
-
-body.sponsorBlockPageBody .option-group > div:empty {
-  display: none !important;
-}
-
-body.sponsorBlockPageBody :is(.small-description, .small-description td, .small-description span) {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--sbx-muted) !important;
-}
-
-body.sponsorBlockPageBody .small-description {
-  max-width: 68ch;
-  padding: 4px 0 0 !important;
-}
-
-body.sponsorBlockPageBody a {
-  text-underline-offset: 2px;
+body.sponsorBlockPageBody #options > .option-group {
+  margin-inline: auto !important;
 }
 
 /* --- Switch rows: label on the left, switch on the right, the whole row reads as one setting. --- */
@@ -763,6 +741,152 @@ body.sponsorBlockPageBody #category-type .extraOptionGroup .switch-container {
   width: auto !important;
 }
 
+/* --- Page titles. ----------------------------------------------------------------------------- */
+body.sponsorBlockPageBody .option-group:not(.hidden)::before {
+  grid-column: 1 / -1;
+  column-span: all;
+  display: block;
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--sbx-text);
+}
+body.sponsorBlockPageBody #behavior:not(.hidden)::before { content: "Behavior"; }
+body.sponsorBlockPageBody #interface:not(.hidden)::before { content: "Interface"; }
+body.sponsorBlockPageBody #keybinds:not(.hidden)::before { content: "Keyboard shortcuts"; }
+body.sponsorBlockPageBody #import:not(.hidden)::before { content: "Backup and restore"; }
+body.sponsorBlockPageBody #advanced:not(.hidden)::before { content: "Miscellaneous"; }
+
+/* --- Tabs without the category table: cards stack in columns, so no card is stretched. --------- */
+body.sponsorBlockPageBody .option-group:not(.hidden, #behavior) {
+  display: block !important;
+  columns: 340px 3;
+  column-gap: 12px;
+  max-width: 1320px !important;
+}
+
+body.sponsorBlockPageBody .option-group:not(#behavior) > div:not(.hidden, :empty, #keybind-dialog) {
+  break-inside: avoid;
+  margin: 0 0 12px !important;
+}
+
+/* Shortcuts and backup read as lists: one column. */
+body.sponsorBlockPageBody :is(#keybinds, #import):not(.hidden) {
+  columns: 1;
+  max-width: 760px !important;
+}
+
+body.sponsorBlockPageBody #keybinds > div[data-type="keybind-change"]:not(.hidden) {
+  margin-bottom: 8px !important;
+  padding-block: 10px !important;
+}
+
+body.sponsorBlockPageBody #keybinds div[data-type="keybind-change"] .optionLabel {
+  display: inline-block;
+  min-width: 300px;
+  margin: 0 12px 0 0;
+}
+
+/* --- Red means on. Fields are neutral; an enabled category is red, a disabled one steps back. -- */
+body.sponsorBlockPageBody.sponsorBlockPageBody :is(select, .optionsSelector) {
+  min-height: 36px;
+  border: 1px solid var(--sbx-edge) !important;
+  background-color: var(--sbx-control) !important;
+  color: var(--sbx-text) !important;
+}
+
+body.sponsorBlockPageBody.sponsorBlockPageBody :is(select, .optionsSelector):hover {
+  background-color: var(--sbx-control-hover) !important;
+}
+
+body.sponsorBlockPageBody.sponsorBlockPageBody tr[data-sbx-card]:not([data-sbx-off]) .skipOption select {
+  border-color: transparent !important;
+  background-color: var(--sbx-red) !important;
+  color: #fff !important;
+}
+
+body.sponsorBlockPageBody.sponsorBlockPageBody tr[data-sbx-card]:not([data-sbx-off]) .skipOption select:hover {
+  background-color: var(--sbx-red-hover) !important;
+}
+
+body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-off] :is(.categoryTableLabel, input[type="color"]) {
+  opacity: 0.6;
+}
+
+body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-off] input[type="color"]:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* Buttons: neutral by default; the ones that destroy data are outlined in red. */
+body.sponsorBlockPageBody .option-button {
+  min-height: 36px;
+  border: 1px solid var(--sbx-edge) !important;
+  background: var(--sbx-control) !important;
+  color: var(--sbx-text) !important;
+  cursor: pointer;
+}
+
+body.sponsorBlockPageBody .option-button:hover:not(.disabled) {
+  background: var(--sbx-control-hover) !important;
+}
+
+body.sponsorBlockPageBody .option-button[data-sbx-danger] {
+  border-color: #e5534b !important;
+  background: transparent !important;
+  color: #ff8a82 !important;
+}
+
+body.sponsorBlockPageBody .option-button[data-sbx-danger]:hover:not(.disabled) {
+  background: var(--sbx-red) !important;
+  color: #fff !important;
+}
+
+body.sponsorBlockPageBody[data-theme="light"] .option-button[data-sbx-danger]:not(:hover),
+:root[data-theme="light"] body.sponsorBlockPageBody .option-button[data-sbx-danger]:not(:hover) {
+  color: #9b0000 !important;
+}
+
+body.sponsorBlockPageBody input[type="color"] {
+  width: 32px !important;
+  height: 32px;
+}
+
+/* The profile row stays in view above the categories. */
+body.sponsorBlockPageBody .categoryChooserTopRow {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 760px) {
+  body.sponsorBlockPageBody {
+    overflow: auto;
+  }
+  body.sponsorBlockPageBody #options-container {
+    display: block !important;
+  }
+  body.sponsorBlockPageBody #menubar {
+    height: auto !important;
+    gap: 12px !important;
+    padding: 12px !important;
+    border-right: 0;
+    border-bottom: 1px solid var(--sbx-line);
+  }
+  body.sponsorBlockPageBody #navigation {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+  }
+  body.sponsorBlockPageBody .tab-heading {
+    width: auto !important;
+  }
+  body.sponsorBlockPageBody #createdBy {
+    display: none !important;
+  }
+  body.sponsorBlockPageBody #options {
+    height: auto !important;
+    padding: 16px 12px 48px !important;
+  }
+}
+
 /* --- Colour picker (built by picker-frame.js). ------------------------------------------------ */
 body.sponsorBlockPageBody .sbx-picker {
   position: fixed;
@@ -1163,6 +1287,83 @@ body#sponsorBlockPopupBody #sbFooter #debugLogs {
 }
 
 body#sponsorBlockPopupBody #sbFooter #debugLogs:hover {
+  color: #fff !important;
+}
+
+/* --- Redesign: compact rows instead of large tiles. ------------------------------------------ */
+body#sponsorBlockPopupBody .sbControlsMenu {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+body#sponsorBlockPopupBody .sbControlsMenu-item {
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto !important;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 8px 14px !important;
+}
+
+body#sponsorBlockPopupBody #disableExtension {
+  justify-content: space-between;
+}
+
+/* Label first, switch on the right. */
+body#sponsorBlockPopupBody #disableExtension > .toggleSwitchContainer-switch {
+  order: 2;
+  flex: 0 0 50px;
+  margin: 0 !important;
+}
+
+body#sponsorBlockPopupBody #disableExtension > span:not(.toggleSwitchContainer-switch) {
+  margin: 0 !important;
+}
+
+body#sponsorBlockPopupBody .sbControlsMenu-itemIcon {
+  width: 18px;
+  height: 18px;
+  margin: 0 !important;
+}
+
+body#sponsorBlockPopupBody #mainControls > div {
+  margin-top: 8px !important;
+}
+
+body#sponsorBlockPopupBody .sbMediumButton:not(.hidden) {
+  min-height: 40px;
+}
+
+body#sponsorBlockPopupBody :is(#setUsernameButton, #copyUserID, #submitUsername) {
+  width: 32px !important;
+  height: 32px;
+  padding: 7px !important;
+}
+
+body#sponsorBlockPopupBody #usernameValue {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Footer links are links, not eight more buttons. */
+body#sponsorBlockPopupBody #sbFooter {
+  gap: 0 4px;
+  padding-top: 8px !important;
+  border-top: 1px solid var(--sbx-line);
+}
+
+body#sponsorBlockPopupBody #sbFooter a {
+  min-height: 32px;
+  background: transparent !important;
+  color: var(--sbx-muted) !important;
+}
+
+body#sponsorBlockPopupBody #sbFooter a:hover {
   color: #fff !important;
 }
 

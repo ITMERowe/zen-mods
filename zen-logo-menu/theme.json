@@ -1,0 +1,26 @@
+{
+  "id": "zen-logo-menu",
+  "name": "Zen Logo Menu",
+  "description": "The main menu button as the Zen logo, left of the sidebar toggle, as in Arc.",
+  "author": "ITMERowe",
+  "version": "0.1.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "menu-button.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "readme": "README.md",
+  "tags": [
+    "toolbar"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-logo-menu",
+  "ai": "yes"
+}

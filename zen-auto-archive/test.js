@@ -1,0 +1,35 @@
+// Self-check for the rules about which tabs are archived or reset. Run: node test.js
+const assert = require("assert");
+const { decide } = require("./auto-archive.uc.js");
+
+const H = 3600e3;
+const now = 1000 * H;
+const opts = { maxAge: 12 * H, installedAt: 0 };
+const tab = (name, hoursAgo, extra = {}) => ({ name, lastUsed: now - hoursAgo * H, pinned: false, busy: false, ...extra });
+const names = list => list.map(t => t.name).join(" ");
+
+let r = decide([tab("old", 13), tab("edge", 12), tab("recent", 11.9), tab("busy", 99, { busy: true })], now, opts);
+assert.strictEqual(names(r.archive), "old edge");
+assert.strictEqual(r.reset.length, 0);
+
+r = decide([
+  tab("pin", 20, { pinned: true, pinnedUrl: "https://a/" }),
+  tab("fresh-pin", 1, { pinned: true, pinnedUrl: "https://a/" }),
+  tab("done-already", 20, { pinned: true, pinnedUrl: "https://a/", atPinnedUrlUnloaded: true }),
+  tab("no-pinned-url", 20, { pinned: true, pinnedUrl: "" }),
+], now, opts);
+assert.strictEqual(names(r.reset), "pin");
+assert.strictEqual(r.archive.length, 0, "a pinned tab is never closed");
+
+// A split counts as one: used as recently as its newest tab, and blocked by any busy one.
+r = decide([tab("s1", 30, { split: "x" }), tab("s2", 1, { split: "x" }), tab("t1", 30, { split: "y" }), tab("t2", 30, { split: "y", busy: true }), tab("u1", 30, { split: "z" }), tab("u2", 15, { split: "z" })], now, opts);
+assert.strictEqual(names(r.archive), "u1 u2");
+
+// A new install gives every existing tab a full 12 hours.
+r = decide([tab("ancient", 500)], now, { ...opts, installedAt: now - 11 * H });
+assert.strictEqual(r.archive.length, 0);
+
+r = decide([tab("old", 13), tab("pin", 13, { pinned: true, pinnedUrl: "https://a/" })], now, { ...opts, archive: false, reset: false });
+assert.strictEqual(r.archive.length + r.reset.length, 0, "both can be switched off");
+
+console.log("ok");

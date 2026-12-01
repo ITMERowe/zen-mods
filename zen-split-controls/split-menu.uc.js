@@ -17,8 +17,8 @@
     }
   };
   const sameUrl = (a, b) => normUrl(a) === normUrl(b);
-  // The already-open tab a picked result refers to. Prefer a regular tab over a pinned one: Zen cannot
-  // split a pinned tab, so a pinned match would have to be copied.
+  // The already-open tab a picked result refers to. Prefer a regular tab: it can join the split
+  // without being changed.
   const pickMatch = (tabs, url, origin, workspace) => {
     const matches = tabs.filter(
       t =>
@@ -57,26 +57,111 @@
   let before = new Set(); // tabs that existed when the pick started
   let originTab = null; // the tab the split started from
   let pickedExisting = null; // already-open tab matching the picked result (set by the pick patch)
-  let splitSource = null; // pinned starting tab, when we split from a copy of it...
-  let splitCopy = null; // ...and that copy
 
-  // Zen's tab picker refuses pinned/essential tabs (essentials have no workspace id), while its own
-  // drag-and-drop path copies them first. Do the same: split with a regular copy. Resolves with the
-  // copy (or null) once it is really selected: the tab switch lands asynchronously, and a switch while
-  // the picker is open makes Zen close the picker and cancel the split.
-  const copyIfPinned = tab => {
-    if (!tab.pinned) return Promise.resolve(null);
-    const copy = gBrowser.duplicateTab(tab, true);
-    return new Promise(resolve => {
-      const onSelect = e => e.target === copy && done();
-      const done = () => {
-        gBrowser.tabContainer.removeEventListener("TabSelect", onSelect);
-        setTimeout(() => resolve(copy), 100);
-      };
-      gBrowser.tabContainer.addEventListener("TabSelect", onSelect);
-      gBrowser.selectedTab = copy;
-      setTimeout(done, 1500); // fallback if TabSelect never arrives
+  // --- Pinned and Essential tabs ------------------------------------------------------------------
+  // A Zen split cannot hold an Essential, or mix pinned and normal tabs, and Zen copies the pinned tab to
+  // get round that (so a playing video plays twice). Do it the other way round: an unloaded copy takes the
+  // pinned tab's exact place for good, and the live tab becomes a normal tab and joins the split.
+  const live = t => t && !t.closing && !t.hidden && !t.hasAttribute("zen-empty-tab");
+  // While the tab picker is open, Zen holds the starting tab in a temporary split with an empty tab.
+  const inRealSplit = tab => {
+    const group = gZenViewSplitter._data?.find(d => d.tabs.includes(tab));
+    return !!group && !group.tabs.some(t => t.hasAttribute("zen-empty-tab"));
+  };
+  const safely = fn => {
+    try {
+      fn();
+    } catch (err) {
+      fail(err);
+    }
+  };
+  const replaceSlot = tab => {
+    if (!tab.pinned || inRealSplit(tab) || tab.hasAttribute("zen-live-folder-item-id")) return;
+    const essential = tab.hasAttribute("zen-essential");
+    // Read these first: unpinning makes Zen forget the pinned page.
+    const saved = tab._zenPinnedInitialState;
+    const url = saved?.entry?.url || tab.linkedBrowser.currentURI.spec;
+    const title = tab.zenStaticLabel || saved?.entry?.title || tab.label;
+    const image = tab.zenStaticIcon || saved?.image || gBrowser.getIcon(tab);
+    const shownImage = tab.getAttribute("image") || image;
+    const gridImage = tab.style.getPropertyValue("--zen-essential-tab-icon"); // what the Essentials grid draws
+    // Zen moves tabs between sections without refreshing the cached tab list; a stale list leaves a new
+    // unloaded tab with no position, and creating it fails.
+    const refresh = () => gBrowser.tabContainer._invalidateCachedTabs?.();
+    refresh();
+    const stand = gBrowser.addTrustedTab(url, {
+      createLazyBrowser: true, // loads nothing until clicked
+      lazyTabTitle: title,
+      userContextId: tab.userContextId,
+      skipAnimation: true,
+      inBackground: true,
+      skipRoute: true,
     });
+    if (!stand) return;
+    // Set before pinning: without it Zen loads the copy just to record its pinned page.
+    stand._zenPinnedInitialState = saved || { entry: { url, title }, image };
+    if (tab.zenStaticLabel) stand.zenStaticLabel = tab.zenStaticLabel;
+    if (tab.zenStaticIcon) stand.zenStaticIcon = tab.zenStaticIcon;
+    if (image) gBrowser.setIcon(stand, image);
+    if (essential) {
+      // "replicating" skips only the maximum count: the original still takes a place at this moment.
+      if (gZenPinnedTabManager.addToEssentials(stand, { replicating: true }) === false) {
+        gBrowser.removeTab(stand, { animate: false });
+        return;
+      }
+    } else {
+      gBrowser.pinTab(stand);
+    }
+    gBrowser.moveTabBefore(stand, tab); // same cell or row, and the same folder
+    if (essential) gZenPinnedTabManager.removeEssentials(tab); // also unpins, into this space
+    else gBrowser.unpinTab(tab);
+    refresh();
+    // Pinning relabels an unloaded tab "New Tab", partly later on, so name it afterwards.
+    const rename = () => !stand.closing && !stand.linkedPanel && gBrowser._setTabLabel(stand, title);
+    rename();
+    setTimeout(rename, 500);
+    // An unloaded copy has no icon, and a loading page clears it until its own arrives. Show the
+    // original's icon whenever there is none.
+    const keepIcon = () => {
+      if (stand.closing || stand.getAttribute("image") || !shownImage) return;
+      stand.setAttribute("image", shownImage);
+      if (stand.hasAttribute("zen-essential") && gridImage) stand.style.setProperty("--zen-essential-tab-icon", gridImage);
+    };
+    const later = () => setTimeout(keepIcon, 0); // after Zen has redrawn the icon itself
+    stand.addEventListener("TabAttrModified", later);
+    stand.addEventListener("ZenTabIconChanged", later);
+    keepIcon();
+    setTimeout(keepIcon, 600);
+  };
+  const matchUp = list => {
+    const tabs = list.filter(live);
+    // A split Zen is restoring after a restart is already as it should be.
+    if (tabs.length < 2 || gZenViewSplitter._sessionRestoring) return;
+    for (const tab of tabs) replaceSlot(tab);
+  };
+  // Every way of making a split ends here (tab picker, tab menu, dropping a tab on a page).
+  const patchSplit = () => {
+    if (typeof gZenViewSplitter?.splitTabs !== "function") return;
+    const split = gZenViewSplitter.splitTabs;
+    gZenViewSplitter.splitTabs = function (tabs, ...rest) {
+      safely(() => matchUp(tabs));
+      return split.call(this, tabs, ...rest);
+    };
+    // Dropping a tab on a page copies it before splitTabs is reached: hand back the live tab instead.
+    if (typeof gZenViewSplitter.moveTabToSplitView !== "function") return;
+    const drop = gZenViewSplitter.moveTabToSplitView;
+    gZenViewSplitter.moveTabToSplitView = function (...args) {
+      const duplicate = gBrowser.duplicateTab;
+      gBrowser.duplicateTab = tab => {
+        safely(() => replaceSlot(tab));
+        return tab;
+      };
+      try {
+        return drop.apply(this, args);
+      } finally {
+        gBrowser.duplicateTab = duplicate;
+      }
+    };
   };
 
   // Runs before Zen's own listener (registered later), so it can fix up the selection first.
@@ -91,23 +176,18 @@
             gBrowser.removeTab(copy);
           }
         }
-        copyIfPinned(gBrowser.selectedTab); // a pinned tab picked as the second pane
-      } else if (pending && splitCopy) {
-        // Picker cancelled: drop the copy made of the pinned starting tab and go back to the original.
-        const [source, copy] = [splitSource, splitCopy];
-        setTimeout(() => {
-          if (!copy.closing && !copy.hasAttribute("split-view")) {
-            gBrowser.selectedTab = source;
-            gBrowser.removeTab(copy);
-          }
-        }, 300); // after Zen's own clean-up of the cancelled split
+        // Before Zen looks at the pick: it rejects an Essential, which belongs to no space.
+        const picked = gBrowser.selectedTab;
+        const space = t => t.getAttribute("zen-workspace-id") || gZenWorkspaces.activeWorkspace;
+        if (picked !== originTab && live(picked) && live(originTab) && space(picked) === space(originTab)) {
+          matchUp([originTab, picked]);
+        }
       }
     } catch (err) {
       fail(err);
     }
     pending = false;
     pickedExisting = null;
-    splitSource = splitCopy = null;
   });
 
   // While the picker is open the current tab is Zen's empty placeholder, so Firefox opens any picked page
@@ -121,7 +201,7 @@
       const url = args?.result?.payload?.url;
       const wanted = pending && url && gURLBar.hasAttribute("zen-newtab") && !args.element?.dataset.command;
       pickedExisting = wanted
-        ? pickMatch([...gBrowser.tabs], url, originTab, originTab?.getAttribute("zen-workspace-id"))
+        ? pickMatch([...gBrowser.tabs], url, originTab, originTab?.getAttribute("zen-workspace-id") || gZenWorkspaces.activeWorkspace)
         : null;
       return orig(args);
     };
@@ -130,12 +210,8 @@
   const addSplit = side => {
     // Zen's own command also waits a tick; calling while the menu closes steals focus from the
     // address bar, and Zen only reports the pick if the bar is still focused.
-    setTimeout(async () => {
+    setTimeout(() => {
       try {
-        const source = gBrowser.selectedTab;
-        const copy = await copyIfPinned(source);
-        splitSource = copy ? source : null;
-        splitCopy = copy;
         pending = true;
         before = new Set(gBrowser.tabs);
         originTab = gBrowser.selectedTab;
@@ -176,14 +252,13 @@
     }
   });
   button.appendChild(popup);
-  parent.appendChild(button);
 
   // --- Picture-in-Picture -------------------------------------------------------------------------
   // A button on the bar replaces Firefox's floating button over videos. Only the default value is
   // changed, so disabling this mod brings it back, and a value you set in about:config still wins.
   Services.prefs.getDefaultBranch("").setBoolPref("media.videocontrols.picture-in-picture.video-toggle.enabled", false);
-  // Lucide's picture-in-picture-2 icon (ISC license), drawn at the same line weight as the other icons.
-  const PIP_ICON = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\'%3E%3Cpath d=\'M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4\' stroke=\'context-fill\' stroke-opacity=\'context-fill-opacity\' stroke-width=\'2.25\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3Crect width=\'10\' height=\'7\' x=\'12\' y=\'13\' rx=\'2\' stroke=\'context-fill\' stroke-opacity=\'context-fill-opacity\' stroke-width=\'2.25\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E")';
+  // Lucide's picture-in-picture-2 shape (ISC license), redrawn on the grid and line weight of Zen's split icon.
+  const PIP_ICON = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'18\' height=\'18\' viewBox=\'0 0 18 18\' fill=\'none\'%3E%3Cpath d=\'M15.375 7V4.75a2.125 2.125 0 0 0-2.125-2.125h-8.5A2.125 2.125 0 0 0 2.625 4.75v7c0 1.17.955 2.125 2.125 2.125H6.5\' stroke=\'context-fill\' stroke-opacity=\'context-fill-opacity\' stroke-width=\'1.25\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3Crect x=\'9.125\' y=\'9.625\' width=\'6.25\' height=\'5.75\' rx=\'1.4\' stroke=\'context-fill\' stroke-opacity=\'context-fill-opacity\' stroke-width=\'1.25\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E")';
   // Closes this page's PiP window if it has one. Otherwise sends the request Firefox's keyboard shortcut
   // sends, to this page only: it picks the focused or playing video.
   const togglePip = browser => {
@@ -212,13 +287,15 @@
     pip.setAttribute("label", "Picture-in-Picture");
     pip.setAttribute("tooltiptext", "Picture-in-Picture");
     pip.style.listStyleImage = PIP_ICON;
-    pip.style.cssText += "-moz-context-properties: fill, fill-opacity; fill: currentColor;";
+    pip.style.cssText += "-moz-context-properties: fill, fill-opacity; fill: var(--toolbarbutton-icon-fill);";
     pip.addEventListener("command", () => togglePip(gBrowser.selectedBrowser));
     parent.appendChild(pip);
   }
+  parent.appendChild(button); // last, after the PiP button, beside the menu dots
 
   try {
     patchPick();
+  safely(patchSplit);
   } catch (err) {
     fail(err);
   }
@@ -338,6 +415,26 @@
     }
   };
 
+  // Zen's address bar acts on the selected tab, so select the pane first, then open the bar as Ctrl+L
+  // does. It is made to float for this one opening, whatever the address bar setting is.
+  const editInCentre = tab => {
+    if (!tab) return;
+    // Until the bar floats, the stylesheet keeps the top one hidden.
+    const root = document.documentElement;
+    root.setAttribute("zsc-centering", "true");
+    setTimeout(() => root.removeAttribute("zsc-centering"), 1500);
+    gBrowser.selectedTab = tab;
+    setTimeout(() => {
+      try {
+        Object.defineProperty(gURLBar, "zenUrlbarBehavior", { configurable: true, get: () => "float" });
+        document.getElementById("Browser:OpenLocation").doCommand();
+      } catch (err) {
+        fail(err);
+      }
+      setTimeout(() => delete gURLBar.zenUrlbarBehavior, 300); // back to Zen's own getter
+    }, 60); // the tab switch has to land before the bar reads the page's address
+  };
+
   const makeBar = container => {
     const browserOf = () => container.querySelector("browser");
     const bar = document.createElement("div");
@@ -346,28 +443,21 @@
     bar.forward = iconButton("forward", "Forward", () => browserOf().goForward());
     bar.reload = iconButton("reload", "Reload", () => browserOf().reload());
 
-    // Address field for this pane: shows the host, the full URL while focused; Enter loads it.
+    // This pane's address: shows the host. Clicking it edits the address in Zen's own address bar, in
+    // the middle of the screen, so suggestions and autocomplete work.
     const field = (bar.label = document.createElement("input"));
     field.className = "zsc-label";
+    field.readOnly = true;
     field.spellcheck = false;
-    field.setAttribute("aria-label", "Address");
-    field.addEventListener("focus", () => {
-      field.value = browserOf().currentURI.spec;
-      field.select();
-    });
-    field.addEventListener("blur", () => {
-      field.value = hostOf(browserOf());
-    });
+    field.setAttribute("aria-label", "Edit address");
+    const edit = () => editInCentre(gBrowser.getTabForBrowser(browserOf()));
+    field.addEventListener("mousedown", e => e.preventDefault()); // it never takes the cursor itself
+    field.addEventListener("click", e => e.button === 0 && edit());
     field.addEventListener("keydown", e => {
-      if (e.key === "Escape") field.blur();
-      const text = field.value.trim();
-      // Typed text is loaded with full privileges, so refuse javascript: (the usual paste trick).
-      if (e.key !== "Enter" || !text || /^javascript:/i.test(text)) return;
-      browserOf().fixupAndLoadURIString(text, {
-        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
-      });
-      gBrowser.selectedTab = gBrowser.getTabForBrowser(browserOf());
-      field.blur();
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        edit();
+      }
     });
 
     const copy = iconButton("link", "Copy link", () => {
@@ -395,7 +485,14 @@
     const pip = paneButton("Picture-in-Picture", () => togglePip(browserOf()));
     pip.classList.add("zsc-pip");
     pip.style.backgroundImage = PIP_ICON;
-    bar.append(bar.back, bar.forward, bar.reload, center, pip, bar.exts, iconButton("close", "Remove from split view", () => removePane(container)));
+    // Volume of this pane's tab, from Zen Volume Control (the button stays hidden without that mod).
+    const volume = paneButton("Tab volume", async () => {
+      if (!window.zenVolumeControl) return;
+      await selectPane(container);
+      window.zenVolumeControl.open(volume);
+    });
+    volume.classList.add("zsc-vol");
+    bar.append(bar.back, bar.forward, bar.reload, center, bar.exts, volume, pip, iconButton("close", "Remove from split view", () => removePane(container)));
     return bar;
   };
 

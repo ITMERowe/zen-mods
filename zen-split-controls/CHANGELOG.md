@@ -1,15 +1,15 @@
 # Changelog
 
-## Unreleased
-- Pane bars follow pinning and unpinning of extensions immediately, and skip hidden toolbar buttons.
+## 0.2.0 - 2026-12-01
+- Splitting a pinned tab or Essential no longer plays it twice: the live tab becomes a normal tab in the split, and an unloaded copy takes its pinned place, in the same spot and with its icon.
+- Clicking a pane's address opens Zen's floating address bar for that pane, with suggestions; the pane bar no longer edits the address itself. The top bar no longer flashes while it opens.
+- Pane buttons: extensions, volume (with Zen Volume Control), Picture-in-Picture, close, with one even spacing across the bar.
+- Picture-in-Picture button on the toolbar and on every split pane. Firefox's floating button over videos is turned off while the mod is on. Its icon matches the line weight and colour of the others.
+- The split view button sits after Picture-in-Picture in the toolbar.
+- Split tabs in the sidebar look as in Arc: one box, no inner boxes, a thin divider.
 - Each pane bar blends with its own page's top colour, with light or dark text for contrast (method from kkugot/blended-addressbar).
-- Picture-in-Picture button on the toolbar and on every split pane (it pops out that pane's video). Firefox's floating button over videos is turned off while the mod is on.
-- The address is shown without "www."; the focused field still holds the full URL.
-- The address pill is only as wide as its text, and grows with the full URL while you edit it.
-- The pill border shows only while the field or its button has focus.
-- Even spacing between the copy-link icon, the address and the site-controls icon.
-- Wider spacing between the extension icons and the remove button.
-- The focused address shows one soft box around it and the site-controls button, with no second ring.
+- Pane bars follow pinning and unpinning of extensions immediately, and skip hidden toolbar buttons.
+- The address pill is only as wide as its text and is shown without "www.".
 
 ## 0.1.0 - 2026-11-20
 - Toolbar "Split view" menu: Add Right / Left / Top / Bottom Split via Zen's `createEmptySplit`; greyed on empty tabs.

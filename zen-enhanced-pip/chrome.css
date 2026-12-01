@@ -720,3 +720,231 @@ SOFTWARE.
     }
   }
 }
+
+/* ============================ Changes for Zen (not part of Natsumi), December 2026 ============= */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+
+/* Zen's player is always "dark", which left light-dark() and the theme queries disagreeing. Follow the theme. */
+:root {
+  color-scheme: light dark !important;
+  --zpip-icon: light-dark(#111, #fff);
+  --zpip-halo: light-dark(rgba(255, 255, 255, 0.95), rgba(0, 0, 0, 0.85));
+  --zpip-hover: light-dark(rgba(255, 255, 255, 0.55), rgba(0, 0, 0, 0.4));
+  --zpip-track: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.35));
+  --zpip-radius: 12px;
+}
+
+/* Rounded window. */
+:root,
+body {
+  border-radius: var(--zpip-radius) !important;
+  background: transparent !important;
+}
+
+.player-holder {
+  border-radius: var(--zpip-radius);
+  overflow: hidden;
+  clip-path: inset(0 round var(--zpip-radius)) !important;
+  background: #000;
+}
+
+:root:has(body:fullscreen),
+body:fullscreen,
+body:fullscreen .player-holder {
+  border-radius: 0 !important;
+  clip-path: none !important;
+}
+
+/* Not wanted: mute, full screen, minimise and the time. */
+#controls :is(#audio, #audio-scrubber, #fullscreen, #minimize, #timestamp) {
+  display: none !important;
+}
+
+/* No boxes: neither around a group of buttons nor behind each one. */
+body #controls #controls-bottom,
+body #controls #controls-bottom :is(.start-controls, .center-controls, .end-controls) {
+  border: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+body #controls > button,
+body #controls #controls-bottom button {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  -moz-context-properties: fill, stroke !important;
+  fill: var(--zpip-icon) !important;
+  stroke: var(--zpip-icon) !important;
+  /* The icon keeps its own outline, so it stays readable on bright and dark video. */
+  filter: drop-shadow(0 0 2px var(--zpip-halo)) drop-shadow(0 0 4px var(--zpip-halo));
+}
+
+body #controls > button::before,
+body #controls #controls-bottom button::before {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+body #controls > button:hover:not([disabled]),
+body #controls #controls-bottom button:hover:not([disabled]) {
+  background-color: var(--zpip-hover) !important;
+}
+
+/* Bigger icons: the corner buttons grow too, and the centre icons fill more of their button. */
+body #controls #controls-bottom .center-controls > button {
+  background-size: 66% !important;
+}
+
+body #controls > button {
+  min-width: 48px !important;
+  height: 48px !important;
+  background-size: 24px !important;
+}
+
+@media not -moz-pref("natsumi.theme.disable-sdl2") {
+  body #controls > button {
+    background-size: 0 !important; /* Natsumi draws these icons on ::before */
+  }
+
+  body #controls > button::before {
+    width: 44px !important;
+    height: 44px !important;
+    background-size: 24px !important;
+  }
+}
+
+/* Corner buttons sit close to their corners. (The id is repeated to outrank Natsumi's hover rule.) */
+html body #controls#controls#controls > button {
+  top: 0 !important;
+  margin: 0 !important;
+}
+
+html body #controls#controls#controls > #unpip {
+  left: 0 !important;
+  right: auto !important;
+}
+
+html body #controls#controls#controls > #close {
+  right: 0 !important;
+  left: auto !important;
+}
+
+body #controls button:focus-visible {
+  outline: 2px solid var(--zpip-icon) !important;
+  outline-offset: 0 !important;
+}
+
+/* Progress line: white, never the accent colour. Natsumi's rules name three ids, so these must too. */
+body #controls #controls-bottom #scrubber {
+  border: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+body #controls #controls-bottom #scrubber::-moz-range-track {
+  background: var(--zpip-track) !important;
+}
+
+body #controls #controls-bottom :is(#scrubber, #audio-scrubber)::-moz-range-progress {
+  background: #fff !important;
+}
+
+body #controls #controls-bottom :is(#scrubber, #audio-scrubber)::-moz-range-thumb {
+  background-color: #fff !important;
+  border: 2px solid #fff !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Layout: the controls layer covers the video; play and skip sit in its centre, the line at its foot.
+   The layer itself ignores the pointer, so the corner buttons and window dragging keep working. */
+body #controls #controls-bottom {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  pointer-events: none;
+}
+
+body #controls #controls-bottom :is(button, input, #playbackRateSettings) {
+  pointer-events: auto;
+  -moz-window-dragging: no-drag;
+}
+
+body #controls #controls-bottom .controls-bottom-lower {
+  position: absolute !important;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex !important;
+  justify-content: center;
+  width: max-content !important;
+  margin: 0 !important;
+}
+
+body #controls #controls-bottom .center-controls {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 5vw, 28px) !important;
+  width: auto !important;
+  padding: 0 !important;
+}
+
+body #controls #controls-bottom .center-controls > button {
+  position: relative;
+  width: clamp(68px, 39vmin, 145px) !important; /* play and both skips share one size */
+  min-width: 0 !important;
+  max-width: none !important; /* Zen caps these at 32px */
+  height: clamp(68px, 39vmin, 145px) !important;
+  padding: 0 !important;
+}
+
+body #controls #controls-bottom .center-controls > button[hidden] {
+  display: none !important;
+}
+
+/* The icon is drawn by ::before (or the button itself in Natsumi's plain style): scale it with the button. */
+body #controls #controls-bottom .center-controls > button::before {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-size: 66% !important;
+}
+
+@media -moz-pref("natsumi.theme.disable-sdl2") {
+  body #controls #controls-bottom .center-controls > button {
+    background-size: 66% !important;
+  }
+}
+
+body #controls #controls-bottom .controls-bottom-upper {
+  position: absolute !important;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+/* Speed and captions, when the page offers them, sit just above the line. */
+body #controls #controls-bottom .end-controls {
+  position: absolute !important;
+  right: 12px;
+  bottom: 40px;
+}
+
+/* The shade behind the controls follows the theme too. */
+body #controls #controls-bottom-gradient {
+  background: linear-gradient(to top, light-dark(rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.55)), transparent) !important;
+}
+}

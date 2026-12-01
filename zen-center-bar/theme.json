@@ -1,0 +1,26 @@
+{
+  "id": "zen-center-bar",
+  "name": "Center Bar",
+  "description": "Zen's floating address bar in the middle of the window, styled like the right-click menus.",
+  "author": "ITMERowe",
+  "version": "0.3.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "readme": "README.md",
+  "tags": [
+    "urlbar"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "scripts": {
+    "center-bar.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-center-bar",
+  "ai": "yes"
+}

@@ -52,6 +52,24 @@ for (let open = 0; open < 2; open++) {
   assert.strictEqual(visible(), want);
 }
 assert.strictEqual(animated, 2, "drop-down starts on every open");
+
+// "Close Tab" shows only for a loaded pinned tab, and asks Zen to reset and unload it.
+const closeItem = find("zarc-close-pinned");
+assert(closeItem.hidden, "no Close Tab on a normal tab");
+const pinned = new El("tab");
+Object.assign(pinned, { pinned: true, linkedPanel: "panel-1" });
+global.TabContextMenu = { contextTabs: [pinned], contextTab: pinned };
+menu.on.popupshowing({ target: menu });
+assert(!closeItem.hidden && visible().includes("zarc-close-pinned"), "Close Tab on a loaded pinned tab");
+let asked;
+global.gZenPinnedTabManager = { onCloseTabShortcut: async (e, tabs, options) => (asked = [tabs, options.behavior]) };
+closeItem.on.command({});
+assert.deepStrictEqual(asked, [[pinned], "reset-unload-switch"]);
+pinned.setAttribute("pending", "true");
+menu.on.popupshowing({ target: menu });
+assert(closeItem.hidden, "no Close Tab once unloaded");
+global.TabContextMenu = { contextTabs: [new El("tab")], contextTab: new El("tab") };
+menu.on.popupshowing({ target: menu });
 const sub = new El("menupopup");
 sub.parentElement = new El("menu");
 popupSet.on.popupshowing({ target: sub });
@@ -82,5 +100,5 @@ const css = fs.readFileSync(path.join(__dirname, "chrome.css"), "utf8");
 assert.strictEqual(css.split("{").length, css.split("}").length);
 // zarc.show.linkmenu is read by the script; every other preference is read by the CSS.
 const js = fs.readFileSync(path.join(__dirname, "tab-menu.uc.js"), "utf8");
-for (const { property } of require("./preferences.json")) assert(css.includes(`-moz-pref("${property}")`) || js.includes(`"${property}"`), property);
+for (const { property } of require("./preferences.json").filter(p => p.type !== "separator")) assert(css.includes(`-moz-pref("${property}")`) || js.includes(`"${property}"`), property);
 console.log("ok");

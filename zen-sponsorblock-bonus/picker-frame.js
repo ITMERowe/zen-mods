@@ -61,7 +61,24 @@
           }));
           line += height;
         }
+        // A category set to Disable steps back; red then marks what is on.
+        for (const card of cards) {
+          const choice = card[0].querySelector(".skipOption select");
+          const off = !!choice && /^disabled?$/i.test((choice.value || "").trim()) ||
+            !!choice && /^disabled?$/i.test(choice.options?.[choice.selectedIndex]?.textContent.trim() ?? "");
+          for (const row of card) if (row.hasAttribute("data-sbx-off") !== off) row.toggleAttribute("data-sbx-off", off);
+        }
         if (cards.length) body.parentElement.setAttribute("data-sbx-grid", "true");
+      }
+      // Switches have no name of their own: give each the text of its row. Mark data-destroying buttons.
+      for (const box of doc.querySelectorAll('.switch input[type="checkbox"]:not([aria-label])')) {
+        const row = box.closest(".switch-container") ?? box.closest("[data-type]");
+        const name = row?.querySelector(".switch-label, .optionLabel")?.textContent.trim() || row?.textContent.trim();
+        if (name) box.setAttribute("aria-label", name.slice(0, 120));
+      }
+      for (const button of doc.querySelectorAll(".option-button")) {
+        const danger = /^\s*(clear|reset|delete|remove)\b/i.test(button.textContent);
+        if (button.hasAttribute("data-sbx-danger") !== danger) button.toggleAttribute("data-sbx-danger", danger);
       }
       // The column headings are gone in the grid, so each colour circle says what it is.
       for (const [cell, name] of [[".colorOption", "Seek bar color"], [".previewColorOption", "Unsubmitted color"]]) {
@@ -80,6 +97,7 @@
       win.requestAnimationFrame(() => { queued = false; arrange(); });
     }).observe(doc.body, { childList: true, subtree: true });
     win.addEventListener("resize", arrange);
+    doc.addEventListener("change", () => win.setTimeout(arrange, 50), true);
     arrange();
 
     let open = null; // { input, box, hsv, start, saved }

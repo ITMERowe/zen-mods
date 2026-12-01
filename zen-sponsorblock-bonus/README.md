@@ -1,8 +1,9 @@
 # SponsorBlock Bonus: Style
 
-SponsorBlock's settings page in its original greys and red, made easier to use: the original rounded
-header (shorter), categories and every other section
-as **cards** in up to **three columns** (two or one in narrower windows), switches on the right, and a **better colour picker** with a hex code box.
+SponsorBlock's settings page in its original greys and red: a **sidebar** for the five tabs, a title on each
+tab, categories as **cards** in up to three columns, and other settings in stacked columns or a single list.
+**Red means on:** enabled categories, switches and the current tab; disabled categories are dimmed, and
+buttons that clear or reset data are outlined in red. Switches and colour circles are named for screen readers.
 
 **Colour picker:** click a colour circle for a colour square, hue slider, hex code box, one-click
 SponsorBlock colours, and Undo. Click the left half of the preview to return to the starting colour.
@@ -16,9 +17,9 @@ Apart from the picker, it changes looks and layout only.
 
 ## Toolbar popup
 
-Same original greys and red: a one-line header with refresh in the corner, two matching tiles for
-skipping and Options, a full-width submit button, clearer "Your Work" figures and an even grid of
-links. It also applies to the same panel when SponsorBlock shows it on a video.
+The same greys and red, in compact rows: a one-line header with refresh in the corner, the skipping switch
+beside an Options button, a full-width submit button, "Your Work" figures and plain links. It also applies
+to the same panel when SponsorBlock shows it on a video.
 
 ## Skip button
 
