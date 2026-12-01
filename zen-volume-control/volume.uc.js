@@ -103,9 +103,7 @@
         ? ""
         : !report.media
           ? "No audio or video found yet. The setting applies when it starts."
-          : report.limited
-            ? "This player can only be made quieter: no boost, mono or normalize."
-            : "";
+          : "";
   };
 
   const render = () => {

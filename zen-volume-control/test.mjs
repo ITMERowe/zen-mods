@@ -3,12 +3,17 @@ import assert from "node:assert";
 globalThis.JSWindowActorChild = class {};
 const { canRoute } = await import("./VolumeChild.sys.mjs");
 const page = "https://site.example";
-const media = (currentSrc, extra = {}) => ({ currentSrc, crossOrigin: null, mediaKeys: null, srcObject: null, ...extra });
+const media = (currentSrc, extra = {}) => ({ currentSrc, crossOrigin: null, mediaKeys: null, srcObject: null, played: ranges([0, 5]), ...extra });
+function ranges(...r) {
+  return { length: r.length, start: i => r[i][0], end: i => r[i][1] };
+}
 assert(canRoute(media("blob:https://site.example/1"), page), "streaming players use blob addresses");
 assert(canRoute(media("https://site.example/a.mp4"), page));
 assert(canRoute(media("https://cdn.other/a.mp4", { crossOrigin: "anonymous" }), page));
 assert(!canRoute(media("https://cdn.other/a.mp4"), page), "another site without CORS would go silent");
-assert(!canRoute(media("blob:https://site.example/1", { mediaKeys: {} }), page), "protected media");
+assert(canRoute(media("blob:https://site.example/1", { mediaKeys: {}, played: ranges() }), page), "protected media with its keys attached");
+assert(!canRoute(media("blob:https://site.example/1", { played: ranges() }), page), "streaming player that may still get keys");
+assert(!canRoute(media("blob:https://site.example/1", { played: ranges([3, 3]) }), page), "has not advanced yet");
 assert(!canRoute(media("", { srcObject: {} }), page), "live streams");
 assert(!canRoute(media(""), page));
 console.log("ok");

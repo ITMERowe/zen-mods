@@ -3,7 +3,7 @@
   "name": "Zen Volume Control",
   "description": "Per-tab volume in decibels, mute, mono and normalize, in a panel styled like the right-click menus.",
   "author": "ITMERowe",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "style": {
     "chrome": "chrome.css"
   },

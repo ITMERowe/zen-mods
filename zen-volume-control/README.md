@@ -26,7 +26,9 @@ anew here; their other features and options pages are not included.
 - A tab at 0 dB without mono or normalize is left untouched.
 - A tab keeps its setting while you browse in it. Settings are forgotten when the tab is closed or Zen
   restarts; nothing is saved to disk.
-- Some players can only be made **quieter**, and the panel says so: protected (DRM) video, live streams
+- Protected (DRM) players are boosted once the site has set up its keys, and streaming players once they
+  have started playing (the DRM timing follows Chaython Meredith's fork). Not yet tested on a real DRM service.
+- Some players can only be made **quieter**: live streams
   such as calls, media loaded from another site without permission to read it, pages that already
   process their own audio, and pages the browser will not let start audio processing. Mono and normalize
   do not apply to them.

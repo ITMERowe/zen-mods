@@ -5,7 +5,6 @@
 // Routing a media element through Web Audio goes silent for some media, and cannot be undone. So it is
 // done only when it is known to work; otherwise only the element's own volume is lowered.
 export function canRoute(element, pageOrigin) {
-  if (element.mediaKeys) return false; // protected (DRM) media
   if (element.srcObject) return false; // live streams: calls, cameras
   const src = element.currentSrc;
   if (!src) return false;
@@ -15,9 +14,21 @@ export function canRoute(element, pageOrigin) {
   } catch {
     return false;
   }
+  if (needsProof(element)) return false;
   if (url.protocol === "blob:" || url.protocol === "data:") return true;
   // A file from another site is only readable when the page asked for it with CORS.
   return url.origin === pageOrigin || element.crossOrigin !== null;
+}
+
+// Protected (DRM) media can be boosted in Firefox and Zen, but only once the site has attached its keys:
+// attaching them to an already routed element fails and breaks playback (idea from Chaython Meredith's
+// fork). A streaming (blob) player without keys may still be about to get them. Having actually played
+// proves it needs none, because protected media cannot play a moment without them.
+export function needsProof(element) {
+  if (element.mediaKeys || !element.currentSrc?.startsWith("blob:")) return false;
+  const played = element.played;
+  for (let i = 0; i < played.length; i++) if (played.end(i) > played.start(i)) return false;
+  return true;
 }
 
 export class ZenVolumeChild extends JSWindowActorChild {
@@ -25,6 +36,8 @@ export class ZenVolumeChild extends JSWindowActorChild {
   #routed = new Map(); // element -> { source, gain, leveller }
   #own = new WeakMap(); // element -> the page's own volume, while this mod holds it lower
   #context = null;
+  #waiting = new WeakSet(); // streaming elements to try again once they have played
+  #asked = new WeakMap(); // element -> the one attempt to reload it with CORS
   #rules = null;
   #timer = 0;
 
@@ -160,17 +173,84 @@ export class ZenVolumeChild extends JSWindowActorChild {
     this.#own.delete(element);
   }
 
+  #applyOncePlayed(element) {
+    if (this.#waiting.has(element)) return;
+    this.#waiting.add(element);
+    const check = async () => {
+      if (needsProof(element)) return;
+      element.removeEventListener("timeupdate", check);
+      this.#waiting.delete(element);
+      await this.#apply(element);
+      this.#meter();
+    };
+    element.addEventListener("timeupdate", check);
+  }
+
+  // A file from another site loaded without CORS cannot be boosted. Many servers allow CORS when
+  // asked, so a spare player asks first; only if that loads is the real one reloaded in place.
+  #askCors(element) {
+    if (element.mediaKeys || element.srcObject || element.crossOrigin !== null) return false;
+    const src = element.currentSrc;
+    if (!/^https?:/.test(src)) return false;
+    let attempt = this.#asked.get(element);
+    if (!attempt) {
+      attempt = this.#reloadWithCors(element, src);
+      this.#asked.set(element, attempt);
+    }
+    return attempt;
+  }
+
+  async #reloadWithCors(element, src) {
+    const window = this.contentWindow;
+    const loads = media =>
+      new Promise(done => {
+        media.addEventListener("loadedmetadata", () => done(true), { once: true });
+        media.addEventListener("error", () => done(false), { once: true });
+        window.setTimeout(() => done(false), 8000);
+      });
+    const spare = window.document.createElement("audio");
+    spare.crossOrigin = "anonymous";
+    spare.preload = "metadata";
+    const allowed = loads(spare);
+    spare.src = src;
+    const ok = await allowed;
+    spare.removeAttribute("src");
+    spare.load();
+    if (!ok || element.currentSrc !== src) return false;
+    const { currentTime, paused, playbackRate } = element;
+    const ready = loads(element);
+    element.crossOrigin = "anonymous";
+    element.load();
+    if (!(await ready)) {
+      element.removeAttribute("crossorigin");
+      element.load();
+      return false;
+    }
+    element.currentTime = currentTime;
+    element.playbackRate = playbackRate;
+    if (!paused) element.play().catch(() => {});
+    return true;
+  }
+
   async #route(element) {
     const window = this.contentWindow;
-    if (!window || !canRoute(element, window.location.origin)) return null;
+    if (!window) return null;
+    if (needsProof(element)) {
+      this.#applyOncePlayed(element);
+      return null;
+    }
+    if (!canRoute(element, window.location.origin) && !(await this.#askCors(element))) return null;
     try {
       this.#context ??= new window.AudioContext();
       if (this.#context.state !== "running") {
+        // Moving the slider happens outside the page, so autoplay blocking does not count it as a click.
+        window.document.notifyUserGestureActivation?.();
         // A sleeping audio engine would mute the element: make sure it runs before connecting.
         await Promise.race([this.#context.resume(), new Promise(done => window.setTimeout(done, 400))]);
         if (this.#context.state !== "running") return null;
       }
       if (this.#routed.has(element)) return this.#routed.get(element);
+      if (needsProof(element)) return null; // the source changed while waiting
       const source = this.#context.createMediaElementSource(element);
       const gain = this.#context.createGain();
       gain.channelInterpretation = "speakers";

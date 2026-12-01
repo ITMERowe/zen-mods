@@ -125,6 +125,7 @@
   height: 12px;
   border: 0;
   border-radius: 50%;
+  corner-shape: round;
   background: currentColor;
   box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
 }
@@ -138,7 +139,8 @@
   flex: none;
   width: 28px;
   height: 16px;
-  border-radius: 8px;
+  border-radius: 999px;
+  corner-shape: round; /* Zen squircles every corner, which turned the pill into a box */
   background: color-mix(in srgb, currentColor 24%, transparent);
   transition: background-color 0.15s ease;
 }
@@ -151,6 +153,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
+  corner-shape: round;
   background: light-dark(#ffffff, #d9d9de);
   transition: translate 0.15s ease, background-color 0.15s ease;
 }
