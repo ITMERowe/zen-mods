@@ -1,12 +1,12 @@
 # Zen Color Picker
 
-**Space themes, the way a designer would pick them.** Zen's dot grid becomes a proper colour picker,
-with real gradients for every space.
+Replaces the dot grid in Zen's space theme editor with a colour square, hue slider and hex box, and adds
+linear gradients per space.
 
-- 🎨 **A real colour square** with hue slider and hex box, instead of guessing with dots.
-- 🌈 **Photoshop-style gradients per space:** 2 to 8 stops, drag to move, a round angle dial.
-- 🎚️ **Opacity and grain** sliders in a tidy Effects card.
-- 🪟 **A clear, semi-transparent panel** with labelled sections.
+- **Colour square**, hue slider and hex box.
+- **Gradients per space:** 2 to 8 stops you drag, and an angle dial, as in Photoshop.
+- **Opacity and grain** sliders in an Effects card.
+- **A semi-transparent panel** with labelled sections.
 
 Replaces the controls in Zen's space "Edit theme" panel with clear, labelled sections. Zen's dot grid, swatch
 row, wavy slider and grain dial are hidden; only the auto / light / dark buttons stay at the top. The

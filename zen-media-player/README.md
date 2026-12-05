@@ -1,17 +1,17 @@
 # Zen Miniplayer
 
-**Control the video in another tab without going back to it.** A sleek player sits at the bottom of
-your sidebar whenever a tab plays a video with sound.
+A player at the bottom of the sidebar for any tab playing a video with sound, so you can control it from
+another tab.
 
-- 🎵 **Everything at a glance:** title, artist, artwork, a seek bar, and previous, play, next and mute
+- **Shows:** title, artist, artwork, a seek bar, and previous, play, next and mute
   buttons.
-- 👻 **Only when it matters:** it hides while you are on the playing tab and while the video is paused,
+- **Hides when not needed:** it hides while you are on the playing tab and while the video is paused,
   and comes back when it plays.
-- 🌑 **Always dark**, so the artwork and text read well on any theme.
-- 🔍 **Expands on hover:** the artwork blurs more so the text is easier to read. The small collapsed
+- **Always dark**, so the artwork and text read well on any theme.
+- **Expands on hover:** the artwork blurs more so the text is easier to read. The small collapsed
   player keeps its mute button.
-- 📥 **Moves out of the way:** it moves up while Zen's downloads/library stack is open.
-- ✖️ **Dismissable:** the X at the top right closes it until the tab goes to another page or video.
+- **Moves up** while Zen's downloads/library stack is open.
+- **Closable:** the X at the top right closes it until the tab goes to another page or video.
 
 Audio-only sites (Spotify) and muted autoplay get no player. Zen's own media player is hidden.
 `natsumi.miniplayer.pin-by-default` keeps it visible on the playing tab too. It loads the artwork address

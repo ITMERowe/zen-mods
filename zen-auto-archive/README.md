@@ -1,13 +1,13 @@
 # Zen Auto Archive
 
-**Arc's auto-archive, for Zen.** Tabs you stopped using clean themselves up, in every space, and you never
-lose one mid-session.
+Archives tabs you have not opened for 8 hours, in every space, as Arc does. It never runs while you are
+browsing.
 
-- 🧹 **Normal tabs** left unopened for **8 hours** are archived: saved to a file, then closed.
-- 📌 **Pinned tabs and Essentials** stay where they are, but are **unloaded** and reset to their
+- **Normal tabs** left unopened for **8 hours** are archived: saved to a file, then closed.
+- **Pinned tabs and Essentials** stay where they are, but are **unloaded** and reset to their
   **pinned page**, so they are fresh the next time you click them.
-- 🌐 **Every space**, whether you are in it or not.
-- 🛡️ **Never while you browse.** It only checks about 10 seconds after start-up and the moment your
+- **Every space**, whether you are in it or not.
+- **Never while you browse.** It only checks about 10 seconds after start-up and the moment your
   computer wakes, so nothing disappears while you work.
 
 The 8 hours are real time, so time with Zen closed counts. When you first install it, every existing tab

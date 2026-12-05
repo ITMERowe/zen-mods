@@ -1,13 +1,13 @@
 # Zen Volume Control
 
-**A volume knob for every tab.** Boost a quiet video past 100 %, tame a loud one, even out loudness, or
-fold stereo to mono, without touching your system volume.
+Per-tab volume: boost a quiet video above 100 %, lower a loud one, even out loudness, or mix to mono,
+without changing the system volume.
 
-- 🔊 **-32 to +32 dB per tab**, from a toolbar button or the scroll wheel over it.
-- 📈 **Normalize** evens out loudness, so quiet speech comes up and loud music comes down.
-- 🎧 **Mono** mixes both channels into one.
-- 🪟 **Per pane in split view** with Zen Split Controls.
-- 🔒 **Private:** nothing is saved to disk; settings end with the tab.
+- **-32 to +32 dB per tab**, from a toolbar button or the scroll wheel over it.
+- **Normalize** evens out loudness, so quiet speech comes up and loud music comes down.
+- **Mono** mixes both channels into one.
+- **Per pane in split view** with Zen Split Controls.
+- **Nothing saved:** settings end with the tab.
 
 A toolbar button that opens a panel, styled like Arc Tab Menu's right-click menus, for the sound of
 **the current tab**. In Split Controls' split view, each pane's bar has its own button instead.

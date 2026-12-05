@@ -1,16 +1,16 @@
 # Zen Center Bar
 
-**Arc's address bar, in Zen.** Press Ctrl+L or click the address and a clean, frosted command bar drops
-into the middle of your window. The toolbar shows just the site's name.
+An Arc-like address bar: Ctrl+L or a click on the address opens a frosted bar in the middle of the window,
+and the toolbar shows only the site's name.
 
 ## The floating bar
 
-- 🎯 **Always centred** in the window (not just the page), every time, including when you click the
+- **Always centred** in the window (not just the page), every time, including when you click the
   toolbar's address.
-- 🧊 **Matches your menus:** neutral frosted glass, 10px round corners, a thin outline, 13px text and a
+- **Matches your menus:** neutral frosted glass, 10px round corners, a thin outline, 13px text and a
   soft grey highlight. It uses its own blur, since a bar inside the window cannot use Windows' Mica.
-- ✨ **A short drop animation**, off if your system asks for reduced motion.
-- ⌨️ **Stays put as you type:** suggestions open below the typing row.
+- **A short drop animation**, off if your system asks for reduced motion.
+- **Stays put as you type:** suggestions open below the typing row.
 
 `center-bar.uc.js` sets the default of `zen.urlbar.behavior` to `float`. A value you set yourself still
 wins.

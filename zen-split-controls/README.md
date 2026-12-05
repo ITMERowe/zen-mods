@@ -1,15 +1,15 @@
 # Zen Split Controls
 
-**Arc-style split view for [Zen Browser](https://zen-browser.app).** Every pane gets its own address,
-navigation, extensions and volume, so a split feels like separate windows side by side.
+Arc-style split view for [Zen Browser](https://zen-browser.app): every pane gets its own address,
+navigation, extensions and volume.
 
 ![Two split panes, each with its own control bar](screenshot/split-panes.png)
 
-- ➕ **Add a split in one click:** right, left, top or bottom, from the toolbar.
-- 🧭 **A control bar on every pane:** back, forward, reload, address, copy link, site controls, your
+- **Add a split** from the toolbar: right, left, top or bottom.
+- **A control bar on every pane:** back, forward, reload, address, copy link, site controls, your
   extensions, volume and picture-in-picture.
-- 🎨 **Bars that blend in** with the colour at the top of each page.
-- 📌 **Pinned tabs and Essentials join a split without being duplicated.**
+- **Bars take the colour** at the top of each page.
+- **Pinned tabs and Essentials join a split without being duplicated.**
 
 ## Everything it does
 

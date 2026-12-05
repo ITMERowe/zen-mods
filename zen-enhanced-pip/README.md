@@ -1,14 +1,13 @@
 # Zen Picture-in-Picture
 
-**A picture-in-picture window that gets out of the way.** Big, clear controls in the middle, a dark
-look that suits any video, and nothing you do not need.
+A restyled Picture-in-Picture window: large controls in the middle, always dark, fewer buttons.
 
-- 🎬 **Big centre controls:** play and both skip buttons, the same size, in the middle of the video.
-- 🌑 **Always dark**, whatever your system theme, with no boxes behind the controls and rounded corners.
-- ↖️ **Back-to-tab and close** sit larger in the corners.
-- ➖ **A white progress line** along the bottom.
-- 🖱️ **Scroll to move it; hold Ctrl and scroll to resize it.**
-- 🔴 **A LIVE label** on live streams.
+- **Large centre controls:** play and both skip buttons, the same size, in the middle of the video.
+- **Always dark**, whatever your system theme, with no boxes behind the controls and rounded corners.
+- **Back-to-tab and close** sit larger in the corners.
+- **A white progress line** along the bottom.
+- **Scroll to move it; hold Ctrl and scroll to resize it.**
+- **A LIVE label** on live streams.
 
 The mute, full-screen and minimise buttons and the time are hidden. The buttons shown are the ones Zen
 offers for that video.

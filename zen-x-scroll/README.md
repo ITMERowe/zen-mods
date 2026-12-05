@@ -1,12 +1,12 @@
 # Zen X Scroll
 
-**X's TikTok-style video feed, on desktop.** Full-screen any video on x.com and it opens in X's
-full-screen video feed: scroll down for the next video, close to land right back where you were.
+Opens X's full-screen video feed on desktop: full-screen a video on x.com, scroll down for the next one,
+close to go back to where you were.
 
-- 🎬 **One click in:** the video grows out of the timeline into the feed while the page dims.
-- ⏱️ **No lost second:** the video carries on from where it was, both ways.
-- 🧹 **Just the video:** the likes / replies / views column is hidden, so the video is bigger.
-- ↩️ **Back where you were:** close (X's button, Back or Esc) and the video shrinks back into its post.
+- **Opening:** the video grows out of the timeline into the feed while the page dims.
+- **Same time:** the video carries on from where it was, both ways.
+- **Bigger video:** the likes / replies / views column is hidden, so the video is bigger.
+- **Closing:** close (X's button, Back or Esc) and the video shrinks back into its post.
 
 Based on [x-scroll-mode](https://github.com/maiki74/x-scroll-mode) by maiki74 (MIT, see `LICENSE`).
 Also at [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll), with a userscript for other browsers: this

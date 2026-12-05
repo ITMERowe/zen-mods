@@ -1,11 +1,10 @@
 # Zen Essentials Gradient
 
-**Make your Essentials glow.** The selected Essential lights up with a soft gradient in its own icon's
-colours, like Arc's favourites.
+The selected Essential gets a soft glow in its icon's colours, as Arc's favourites do.
 
-- 🌈 **A colour glow** behind the selected Essential, taken from its icon.
-- 🌓 **A dark overlay** on the selected tile keeps light icons crisp, even on a light space theme.
-- 🔲 **A faint tile** behind every Essential that darkens or lightens on hover.
+- **A colour glow** behind the selected Essential, taken from its icon.
+- **A dark overlay** on the selected tile keeps light icons visible, even on a light space theme.
+- **A faint tile** behind every Essential that darkens or lightens on hover.
 
 It needs Zen's `zen.theme.essentials-favicon-bg` setting, which is on by default. To change the glow
 strength, set `--arc-essentials-opacity` (default 0.6) in `chrome.css`.

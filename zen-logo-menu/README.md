@@ -1,11 +1,11 @@
 # Zen Logo Menu
 
-**Your browser's menu, behind its own logo.** Zen's main menu button (the three dots) moves to the left of
-the sidebar toggle and becomes the Zen logo, much as Arc shows its menu.
+Moves Zen's main menu button (the three dots) to the left of the sidebar toggle and shows the Zen logo on
+it, as Arc shows its menu.
 
-- 🪶 **The Zen logo**, tinted like the other toolbar icons, so it fits any theme.
-- 📍 **Top left, beside the sidebar toggle**, where Arc users expect it.
-- 🧭 **The same menu**, unchanged, opening from the button's left edge.
+- **The Zen logo**, tinted like the other toolbar icons, so it fits any theme.
+- **Top left, beside the sidebar toggle**, as in Arc.
+- **The same menu**, unchanged, opening from the button's left edge.
 
 The logo is Zen's own installed file (`chrome://branding/content/about-logo.svg`), used as a mask.
 

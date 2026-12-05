@@ -1,16 +1,15 @@
 # Zen Tab Menu
 
-**Right-click menus that feel like Arc.** Short, text-only menus with the actions you actually use, in
-the order you expect, on every right-click in Zen.
+Short, text-only right-click menus in Arc's layout and wording, for every right-click menu in Zen.
 
-- ✂️ **Trimmed to what matters:** tab, page, link, image, text, toolbar, space and folder menus keep a
-  short list. Everything else is one checkbox away.
-- 🔗 **Copy Link** on any tab, one URL per line for several tabs.
-- 🗂️ **Arc's layout and wording:** a greyed header, 30px rows, Archive for closing, Remove Favorite
+- **Shorter menus:** tab, page, link, image, text, toolbar, space and folder menus keep a
+  short list. The rest can be turned back on in settings.
+- **Copy Link** on any tab, one URL per line for several tabs.
+- **Arc's layout and wording:** a greyed header, 30px rows, Archive for closing, Remove Favorite
   for Essentials.
-- 📌 **Arc-style Close Tab on pinned tabs:** the tab stays in place, unloads and resets to its pinned
+- **Arc-style Close Tab on pinned tabs:** the tab stays in place, unloads and resets to its pinned
   page.
-- 🧊 **One look everywhere:** frosted, 10px corners, faint hover, and a 180ms drop (off with reduced
+- **The same look on every menu:** frosted, 10px corners, faint hover, and a 180ms drop (off with reduced
   motion).
 
 **Status:** for Zen 1.24.3b. `node test.js` passes on a fake menu. A scripted headless run in

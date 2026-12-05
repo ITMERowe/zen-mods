@@ -1,15 +1,15 @@
 # Zen SponsorBlock Bonus
 
-**SponsorBlock, polished.** A cleaner settings page with a live YouTube preview, a real colour picker, a
-YouTube-style Skip button, and sponsor segments that line up with the video's own chapters. Needs the
+Restyles SponsorBlock's settings page and adds a live YouTube preview, a colour picker, a YouTube-style
+Skip button, and sponsor segments that follow the video's own chapters. Needs the
 [SponsorBlock](https://sponsor.ajay.app) extension.
 
-- 🖥️ **A redesigned settings page:** sidebar tabs, category cards, and a live preview of the seek bar
+- **Settings page:** sidebar tabs, category cards, and a live preview of the seek bar
   and Skip button as you change things.
-- 🎨 **A proper colour picker** for each category: square, hue, hex, SponsorBlock's colours, Undo.
-- ⏭️ **One YouTube-style Skip button** at the bottom right of the video.
-- 🔴 **The progress ball takes the segment's colour** while you are inside a segment.
-- 📖 **Sponsor chapters win:** when the video has its own sponsor chapter, the skip lands at its end.
+- **A colour picker** for each category: square, hue, hex, SponsorBlock's colours, Undo.
+- **One YouTube-style Skip button** at the bottom right of the video.
+- **The progress ball takes the segment's colour** while you are inside a segment.
+- **Sponsor chapters:** when the video has its own sponsor chapter, the skip lands at its end.
 
 ## Settings page
 

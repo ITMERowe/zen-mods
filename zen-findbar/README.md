@@ -1,15 +1,14 @@
 # Zen Find Bar
 
-**Ctrl+F, made calm.** Firefox's wide find toolbar becomes a single compact row that floats over the
-page, styled like Arc.
+Turns Firefox's full-width find toolbar into one compact row floating over the page, styled like Arc.
 
-- 🔎 **One row:** search field, match count (`1/28`), previous, next, close.
-- 🚫 **Clear "no match":** it shows `NOT FOUND` and hides the arrows.
-- 🧊 **Matches your menus:** neutral frosted background, faint outline, 10px corners, 13px text and a soft
+- **One row:** search field, match count (`1/28`), previous, next, close.
+- **No match:** it shows `NOT FOUND` and hides the arrows.
+- **Matches your menus:** neutral frosted background, faint outline, 10px corners, 13px text and a soft
   hover, in light or dark mode.
-- 🪟 **One bar per pane:** it floats at the top right of the pane being searched, so each split pane keeps
+- **One bar per pane:** it floats at the top right of the pane being searched, so each split pane keeps
   its own.
-- ✨ **A 180ms drop** when opening and closing, off if your system asks for reduced motion.
+- **A 180ms drop** when opening and closing, off if your system asks for reduced motion.
 
 **Removed:** Highlight All, Match Case, Match Diacritics, Whole Words and the "reached end of page"
 messages. To change those searches, use `findbar.highlightAll`, `findbar.matchdiacritics` and
