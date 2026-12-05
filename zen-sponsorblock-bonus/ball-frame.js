@@ -166,11 +166,17 @@
       }
     }
     if (color) {
-      if (player.style.getPropertyValue("--sbx-segment") !== color) player.style.setProperty("--sbx-segment", color);
+      if (player.style.getPropertyValue("--sbx-segment") !== color) {
+        player.style.setProperty("--sbx-segment", color);
+        // Text on the filled Skip button: black on a light colour, white on a dark one.
+        const [r, g, b] = (color.match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number);
+        player.style.setProperty("--sbx-segment-on", 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#000" : "#fff");
+      }
       if (!player.hasAttribute("data-sbx-in-segment")) player.setAttribute("data-sbx-in-segment", "true");
     } else if (player.hasAttribute("data-sbx-in-segment")) {
       player.removeAttribute("data-sbx-in-segment");
       player.style.removeProperty("--sbx-segment");
+      player.style.removeProperty("--sbx-segment-on");
     }
   };
 
@@ -263,7 +269,9 @@
   // survives YouTube switching videos without reloading.
   const watch = () => {
     const doc = content.document;
-    if (!doc?.documentElement || doc.documentElement.hasAttribute("sbx-ball")) return;
+    // The script stays with the tab after it leaves YouTube: set up YouTube pages only.
+    if (!/(^|\.)(youtube\.com|youtube-nocookie\.com)$/.test(doc?.location?.host ?? "")) return;
+    if (!doc.documentElement || doc.documentElement.hasAttribute("sbx-ball")) return;
     doc.documentElement.setAttribute("sbx-ball", "true");
     for (const type of ["timeupdate", "seeking", "seeked", "loadeddata"]) doc.addEventListener(type, handle, true);
   };

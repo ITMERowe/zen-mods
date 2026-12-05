@@ -3,16 +3,20 @@
   const FRAME = "chrome://sine/content/zen-sponsorblock-bonus/ball-frame.js";
   const YOUTUBE = /(^|\.)(youtube\.com|youtube-nocookie\.com)$/;
 
+  // One script per page process: the frame loader changes when the tab switches process, which drops the script.
+  const loaded = new WeakSet();
   const inject = browser => {
     try {
       const uri = browser.currentURI;
-      if (uri?.scheme === "https" && YOUTUBE.test(uri.host)) browser.messageManager.loadFrameScript(FRAME, false);
+      const loader = browser.frameLoader;
+      if (uri?.scheme !== "https" || !YOUTUBE.test(uri.host) || !loader || loaded.has(loader)) return;
+      loaded.add(loader);
+      browser.messageManager.loadFrameScript(FRAME, false);
     } catch (err) {
       console.error("[sponsorblock-bonus]", err);
     }
   };
 
-  // The frame script ignores a document it has already set up, so injecting again is harmless.
   const listener = {
     onStateChange(browser, webProgress, request, flags) {
       const done = Ci.nsIWebProgressListener.STATE_STOP | Ci.nsIWebProgressListener.STATE_IS_WINDOW;

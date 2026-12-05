@@ -6,20 +6,23 @@
 
 /* --- Palette: SponsorBlock's original greys and red. ----------------------------------------- */
 :root:has(> body.sponsorBlockPageBody) {
-  --sbx-bg: #222222;
-  --sbx-rail: #181818;
-  --sbx-panel: #2b2b2b;
+  --sbx-bg: #1a1a1a;
+  --sbx-rail: #141414;
+  --sbx-panel: #262626;
   --sbx-control: #1d1d1d;
   --sbx-control-hover: #3d3d3d;
-  --sbx-line: #3b3b3b;
-  --sbx-edge: #666666;
+  --sbx-line: #363636;
+  --sbx-edge: #5e5e5e;
   --sbx-text: #ffffff;
   --sbx-muted: #bdbdbd;
+  --sbx-desc: #a3a3a3; /* small grey text under a setting */
+  --sbx-pop: #303030; /* popovers: one step above the cards */
   --sbx-red: #c00000;
   --sbx-red-hover: #e00000;
-  --sbx-red-on: #fc0303;
+  --sbx-red-on: #e00000;
   --sbx-tab-hover: #4d0000;
   --sbx-accent: #fc0303;
+  --sbx-accent-tint: rgba(224, 0, 0, 0.4);
   --sbx-off: #707070;
 }
 
@@ -35,6 +38,8 @@
   --sbx-edge: #b4b4b4;
   --sbx-text: #212121;
   --sbx-muted: #3d3d3d;
+  --sbx-desc: #5c5c5c;
+  --sbx-pop: #ffffff;
   --sbx-tab-hover: #750000;
   --sbx-off: #a8a8a8;
 }
@@ -180,13 +185,72 @@ body.sponsorBlockPageBody #sbDonate {
   font-size: 12px !important;
 }
 
+/* Credit as a small card: avatar and name on one line, Donate as a pill under it. */
+body.sponsorBlockPageBody #createdBy {
+  box-sizing: border-box;
+  height: auto !important;
+  margin: auto 10px 12px !important;
+  padding: 10px 12px !important;
+  gap: 8px;
+  border: 1px solid var(--sbx-line);
+  border-radius: 10px;
+  background: var(--sbx-panel);
+}
+
+body.sponsorBlockPageBody #createdBy > div {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px !important;
+  color: var(--sbx-desc) !important;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+body.sponsorBlockPageBody #createdBy img {
+  width: 24px;
+  height: 24px;
+  margin: 0 !important;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+body.sponsorBlockPageBody #createdBy > div > a {
+  color: #fff !important;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+/* English label without the brackets. */
+body.sponsorBlockPageBody #sbDonate {
+  display: block;
+  padding: 5px 0 !important;
+  border: 1px solid var(--sbx-line);
+  border-radius: 8px;
+  font-size: 0 !important;
+  text-align: center;
+  text-decoration: none !important;
+}
+
+body.sponsorBlockPageBody #sbDonate::after {
+  content: "Donate";
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+body.sponsorBlockPageBody #sbDonate:hover {
+  border-color: #e00;
+  background: #e00;
+}
+
 body.sponsorBlockPageBody #options {
   box-sizing: border-box;
   display: block !important;
   min-width: 0;
   height: 100vh !important;
   margin: 0 !important;
-  padding: 24px clamp(16px, 3vw, 40px) 64px !important;
+  padding: 24px 24px 64px !important; /* sides match the top */
   overflow-y: auto !important;
 }
 
@@ -197,11 +261,20 @@ body.sponsorBlockPageBody #options > .option-group {
 /* --- Switch rows: label on the left, switch on the right, the whole row reads as one setting. --- */
 body.sponsorBlockPageBody .switch-container {
   display: flex !important;
-  flex-direction: row-reverse;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   width: auto !important;
+}
+
+/* Label, then a profile's reset arrow, then the switch at the right edge. */
+body.sponsorBlockPageBody .switch-container > .reset-button {
+  order: 2;
+}
+
+body.sponsorBlockPageBody .switch-container > .switch {
+  order: 3;
 }
 
 body.sponsorBlockPageBody .switch-container .switch-label {
@@ -264,7 +337,7 @@ body.sponsorBlockPageBody select option {
 }
 
 body.sponsorBlockPageBody input[type="number"] {
-  width: 76px;
+  width: 76px !important;
 }
 
 body.sponsorBlockPageBody :is(.optionLabel, .number-container) {
@@ -362,6 +435,18 @@ body.sponsorBlockPageBody .categoryExtraOptions {
   padding-bottom: 12px !important;
 }
 
+/* Toggles built by SponsorBlock's script (mute instead of skip, full-video labels) sit in wrappers that shrink to
+   their content, so the switch ended beside the label. Let them span the card so the switch reaches the right. */
+body.sponsorBlockPageBody :is(.categoryExtraOptions, .sb-toggle-option) {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+body.sponsorBlockPageBody .sb-toggle-option > .switch-container {
+  width: 100% !important;
+}
+
 /* Colour pickers as round swatches with a clear edge. */
 body.sponsorBlockPageBody input[type="color"] {
   width: 30px !important;
@@ -384,8 +469,28 @@ body.sponsorBlockPageBody div[data-type="keybind-change"] > * {
   vertical-align: middle;
 }
 
+body.sponsorBlockPageBody div[data-type="keybind-change"]:not(.hidden) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
 body.sponsorBlockPageBody div[data-type="keybind-change"] .optionLabel {
-  min-width: 300px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+body.sponsorBlockPageBody div[data-type="keybind-change"] > .inline,
+body.sponsorBlockPageBody .keybind-buttons {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
+body.sponsorBlockPageBody .keybind-buttons {
+  cursor: pointer;
 }
 
 body.sponsorBlockPageBody .key {
@@ -505,16 +610,15 @@ body.sponsorBlockPageBody .categoryTableHeader {
 }
 
 
-/* --- Category grid: two cards per line. picker-frame.js tags the rows (data-sbx-card). --------- */
-body.sponsorBlockPageBody .option-group:has(#category-type) {
-  max-width: 1120px !important;
-}
-
+/* --- Category grid: colour categories as equal cards; a category without colour pickers (Chapter) comes last at
+   full width. picker-frame.js tags the rows (data-sbx-card), places them, and sets one or two columns from the
+   width it has beside the preview. ------------------------------------------------------------------- */
 @media (min-width: 761px) {
   body.sponsorBlockPageBody table[data-sbx-grid] {
     display: block;
   }
   body.sponsorBlockPageBody table[data-sbx-grid] > tbody {
+    position: relative; /* each description popover is placed in its card's grid area */
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 12px;
@@ -529,7 +633,7 @@ body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-card] {
   padding: 0 14px;
   border: 1px solid var(--sbx-line) !important;
   border-block-width: 0 !important;
-  background: var(--sbx-bg);
+  background: var(--sbx-panel);
 }
 
 body.sponsorBlockPageBody table[data-sbx-grid] tr:is([data-sbx-card="first"], [data-sbx-card="only"]) {
@@ -541,18 +645,22 @@ body.sponsorBlockPageBody table[data-sbx-grid] tr:is([data-sbx-card="first"], [d
   gap: 10px 8px;
   margin-top: 12px;
   padding-top: 12px;
+  padding-bottom: 12px;
   border-top-width: 1px !important;
   border-radius: 12px 12px 0 0;
 }
 
 body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-card="only"] {
-  padding-bottom: 12px;
   border-bottom-width: 1px !important;
   border-radius: 12px;
 }
 
 body.sponsorBlockPageBody table[data-sbx-grid] tr:is([data-sbx-card="middle"], [data-sbx-card="last"]) {
   display: block;
+}
+
+body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-card="middle"] {
+  padding-bottom: 10px;
 }
 
 body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-card="last"] {
@@ -582,10 +690,12 @@ body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-card] > .previewColor
   grid-area: unsent;
 }
 
+/* A category's own extra switches (Music, Chapter) are rows of its card, a thin line above each. */
 body.sponsorBlockPageBody table[data-sbx-grid] tr:is([data-sbx-card="middle"], [data-sbx-card="last"]) > td {
   display: block;
   width: 100%;
-  padding-top: 8px !important;
+  padding-top: 10px !important;
+  box-shadow: inset 0 1px var(--sbx-line);
 }
 
 body.sponsorBlockPageBody table[data-sbx-grid] .skipOption select {
@@ -593,27 +703,77 @@ body.sponsorBlockPageBody table[data-sbx-grid] .skipOption select {
   min-width: 0;
 }
 
-/* The panel behind the cards stays one shade apart from them. */
-body.sponsorBlockPageBody .option-group:has(table[data-sbx-grid]) > #category-type {
-  padding-bottom: 16px !important;
+/* --- Category descriptions: hidden until the name is hovered (or a control in the card has keyboard focus), then
+   a popover above the card. It stays open while the pointer is on it, so Learn More can be clicked. ----------- */
+@media (min-width: 761px) {
+  body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-card] > .categoryTableLabel {
+    justify-self: start;
+    text-decoration: underline dotted var(--sbx-edge);
+    text-underline-offset: 4px;
+    cursor: help;
+  }
+  /* picker-frame.js gives the popover the grid area of its card's first row, so it is placed against that row. */
+  body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-desc] {
+    position: absolute;
+    z-index: 30;
+    left: 8px;
+    bottom: calc(100% - 18px); /* over the card's top edge, just above the name */
+    display: block;
+    box-sizing: border-box;
+    width: max-content !important;
+    max-width: min(320px, calc(100% - 16px)) !important; /* within its card, so it never widens the page */
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    border: 1px solid var(--sbx-edge) !important;
+    border-radius: 10px;
+    background: var(--sbx-pop);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    font-size: 12.5px !important;
+    font-weight: 400;
+    line-height: 1.5;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+  }
+  /* Closing waits a moment, so the pointer can cross from the name to the popover. Only while the pointer is
+     over the cards: otherwise the popovers would flash once when the page loads. */
+  body.sponsorBlockPageBody table[data-sbx-grid] > tbody:hover > tr[data-sbx-desc] {
+    transition: opacity 0.12s ease-out 0.15s, transform 0.12s ease-out 0.15s, visibility 0s linear 0.27s;
+  }
+  /* An invisible strip below the popover reaches down over the name: no gap to cross. */
+  body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-desc]::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 14px;
+  }
+  body.sponsorBlockPageBody table[data-sbx-grid] > tbody > tr[data-sbx-card]:is(:has(> .categoryTableLabel:hover), :has(:focus-visible)) + tr[data-sbx-desc],
+  body.sponsorBlockPageBody table[data-sbx-grid] > tbody > tr[data-sbx-desc]:is(:hover, :focus-within) {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.12s ease-out 0.08s, transform 0.12s ease-out 0.08s, visibility 0s linear 0.08s;
+  }
+  body.sponsorBlockPageBody table[data-sbx-grid] tr[data-sbx-desc] > td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    color: var(--sbx-muted) !important;
+  }
 }
 
-/* A description row also has SponsorBlock's .small-description class, whose padding and width rules
-   would otherwise leave it narrower than its card. */
-body.sponsorBlockPageBody table[data-sbx-grid] tr.small-description[data-sbx-card] {
-  width: auto !important;
-  max-width: none !important;
-  justify-self: stretch;
-  padding: 0 14px !important;
+body.sponsorBlockPageBody tr.categoryTableDescription > td {
+  color: var(--sbx-desc) !important;
 }
 
-body.sponsorBlockPageBody table[data-sbx-grid] tr.small-description[data-sbx-card="last"] {
-  padding-bottom: 12px !important;
+body.sponsorBlockPageBody tr.categoryTableDescription a {
+  color: #ff8a82 !important;
+  text-underline-offset: 2px;
 }
 
-body.sponsorBlockPageBody table[data-sbx-grid] tr.small-description[data-sbx-card] > td {
-  box-sizing: border-box;
-  max-width: none;
+body.sponsorBlockPageBody[data-theme="light"] tr.categoryTableDescription a,
+:root[data-theme="light"] body.sponsorBlockPageBody tr.categoryTableDescription a {
+  color: #9b0000 !important;
 }
 
 /* Red dropdowns, as in the original. The doubled class outranks the general field rule. */
@@ -627,71 +787,18 @@ body.sponsorBlockPageBody.sponsorBlockPageBody :is(select, .optionsSelector):hov
   background-color: var(--sbx-red-hover) !important;
 }
 
-/* --- Sections as cards: every setting, or group of related settings, on every tab. ------------- */
+/* --- Tabs: a title, then the settings as one list card. ----------------------------------------------- */
 body.sponsorBlockPageBody .option-group:not(.hidden) {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 12px;
-  max-width: 1680px !important;
+  display: block !important;
+  max-width: none !important;
   padding: 0 !important;
   border: 0 !important;
   background: transparent !important;
-}
-
-@media (min-width: 761px) {
-  body.sponsorBlockPageBody .option-group:not(.hidden) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1180px) {
-  body.sponsorBlockPageBody .option-group:not(.hidden) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  body.sponsorBlockPageBody table[data-sbx-grid] > tbody {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-body.sponsorBlockPageBody .option-group:has(#category-type) {
-  max-width: 1680px !important;
-}
-
-body.sponsorBlockPageBody .option-group > div:not(.hidden, :empty, #category-type, #keybind-dialog) {
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 14px 16px !important;
-  border: 1px solid var(--sbx-line) !important;
-  border-radius: 12px;
-  background: var(--sbx-panel);
 }
 
 /* Wrappers with nothing to show must not leave empty cards behind. */
 body.sponsorBlockPageBody .option-group > div:not(:has(*)):empty {
   display: none !important;
-}
-
-/* The category block spans the page; its own cards are the table's. */
-body.sponsorBlockPageBody .option-group > #category-type {
-  grid-column: 1 / -1;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-}
-
-body.sponsorBlockPageBody .option-group:has(table[data-sbx-grid]) > #category-type {
-  padding-bottom: 0 !important;
-}
-
-/* Settings SponsorBlock puts under the table (such as minimum duration) get a card too. */
-body.sponsorBlockPageBody #category-type .extraOptionGroup {
-  box-sizing: border-box;
-  margin-top: 12px;
-  padding: 14px 16px !important;
-  border: 1px solid var(--sbx-line) !important;
-  border-radius: 12px;
-  background: var(--sbx-panel);
 }
 
 /* Inside a narrow card, fields wrap under their label instead of overflowing. */
@@ -703,42 +810,379 @@ body.sponsorBlockPageBody .option-group > div :is(textarea, .option-text-box:not
   max-width: 100%;
 }
 
-body.sponsorBlockPageBody div[data-type="keybind-change"] .optionLabel {
-  display: block;
-  min-width: 0;
-  margin-bottom: 8px;
-}
-
-/* The extra settings under the table share the grid too; the rest of the block keeps full width. */
-body.sponsorBlockPageBody .option-group > #category-type {
-  display: grid;
+/* --- Behavior: the categories on the left, the YouTube preview (built by picker-frame.js) on the right. ---- */
+/* SponsorBlock's category block lets its parts join the tab's grid, so the extra settings under the table are
+   rows of the tab's list card and the preview can sit beside everything. */
+body.sponsorBlockPageBody #behavior:not(.hidden) {
+  display: grid !important;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 12px;
-  align-items: stretch;
+  column-gap: 24px;
+  row-gap: 0; /* the parts stack like a list; spacing comes from their margins */
+  align-items: start;
+  max-width: none !important;
 }
 
-body.sponsorBlockPageBody #category-type > * {
-  grid-column: 1 / -1;
+body.sponsorBlockPageBody #behavior > #category-type {
+  display: contents !important;
 }
 
-body.sponsorBlockPageBody #category-type > .extraOptionGroup {
-  grid-column: auto;
+body.sponsorBlockPageBody :is(#behavior, #category-type) > * {
+  grid-column: 1;
+  min-width: 0;
 }
 
+body.sponsorBlockPageBody #behavior > .sbx-preview {
+  margin-bottom: 16px;
+}
+
+/* Wide windows: the preview beside the tab, in view while the page scrolls (#options is the scroller). */
+@media (min-width: 960px) {
+  body.sponsorBlockPageBody #behavior:not(.hidden):has(> .sbx-preview) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  /* Right column: the preview, then the category extras card under it. Left: profile row, the categories
+     (spanning rows 3-7, under the tab title in row 1; the last row is 1fr so the extras rows keep their own height), then the other settings. */
+  body.sponsorBlockPageBody #behavior:not(.hidden):has(> .sbx-preview) {
+    grid-template-rows: auto auto 1fr auto; /* title, profile row, categories (preview beside), extras card */
+  }
+  body.sponsorBlockPageBody #behavior:has(> .sbx-preview)::before {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  /* Right column: the preview follows the scroll and stops above the extras card, which stays put beside
+     Chapter, tops level (picker-frame.js sets --sbx-below and --sbx-stack). */
+  body.sponsorBlockPageBody #behavior > .sbx-preview,
+  body.sponsorBlockPageBody #behavior:has(> .sbx-preview) #category-type > .extraOptionGroup {
+    grid-column: 2;
+  }
+  body.sponsorBlockPageBody #behavior > .sbx-preview {
+    align-self: stretch;
+    grid-row: 2 / 4;
+    margin: 0 0 16px !important;
+    /* only a holder: SponsorBlock's row border drew a line above the card under it */
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-image: none !important;
+  }
+  body.sponsorBlockPageBody #behavior > .sbx-preview > .sbx-preview-box {
+    position: sticky;
+    top: 16px;
+  }
+  body.sponsorBlockPageBody #behavior:has(> .sbx-preview) #category-type > .extraOptionGroup {
+    grid-row: 4;
+    align-self: start;
+    margin: var(--sbx-stack, 0px) 0 var(--sbx-pad, 0px) !important;
+  }
+  body.sponsorBlockPageBody #behavior:has(> .sbx-preview) #category-type > .categoryChooserTopRow {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  body.sponsorBlockPageBody #behavior:has(> .sbx-preview) #category-type > table {
+    grid-column: 1;
+    grid-row: 3 / 5;
+  }
+  body.sponsorBlockPageBody #behavior:has(> .sbx-preview) > :not(#category-type, .sbx-preview),
+  body.sponsorBlockPageBody #behavior:has(> .sbx-preview) #category-type > :not(table, .extraOptionGroup, .categoryChooserTopRow) {
+    grid-column: 1;
+  }
+}
+
+/* A channel profile's name, channels and delete button. */
+body.sponsorBlockPageBody #category-type > .configurationInfo {
+  margin: 8px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--sbx-line);
+  border-radius: 12px;
+  background: var(--sbx-panel);
+}
+
+body.sponsorBlockPageBody #category-type > .configurationInfo > div:not(.option-button) {
+  color: var(--sbx-desc) !important;
+}
+
+/* --- Settings list: one card per tab and a row per setting: label left, control right, the description small
+   and grey under the label, a thin line between rows. On Behavior, the extra settings under the categories
+   are rows of the same card. ------------------------------------------------------------------------- */
+body.sponsorBlockPageBody :where(.option-group:not(#behavior) > div, #behavior > div:not(#category-type, .sbx-preview), #category-type > .extraOptionGroup):not(.hidden, :empty) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  border: 1px solid var(--sbx-line) !important;
+  border-bottom-width: 0 !important;
+  border-image: none !important;
+  background: var(--sbx-panel);
+}
+
+/* The first and last rows that show round the card off. */
+body.sponsorBlockPageBody .option-group:not(#behavior) > div:not(.hidden, :empty):not(div:not(.hidden, :empty) ~ *),
+body.sponsorBlockPageBody #category-type > table + .extraOptionGroup {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+body.sponsorBlockPageBody .option-group > div:not(.hidden, :empty, #category-type, .sbx-preview):not(:has(~ div:not(.hidden, :empty))) {
+  border-bottom-width: 1px !important;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+body.sponsorBlockPageBody #category-type > table + .extraOptionGroup {
+  margin-top: 20px !important;
+}
+
+/* Other tabs: two equal columns, each setting its own card. */
 @media (min-width: 761px) {
-  body.sponsorBlockPageBody .option-group > #category-type {
+  body.sponsorBlockPageBody .option-group:not(#behavior, .hidden) {
+    display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  body.sponsorBlockPageBody .option-group:not(#behavior)::before {
+    grid-column: 1 / -1;
+  }
+  /* The other tabs keep to the left column. */
+  body.sponsorBlockPageBody .option-group:not(#behavior, #interface, #keybinds) > * {
+    grid-column: 1;
+  }
+  /* Interface and Keyboard shortcuts fill both columns, each column stacking at its own heights. */
+  body.sponsorBlockPageBody :is(#interface, #keybinds):not(.hidden) {
+    display: block !important;
+    column-count: 2;
+    column-gap: 12px;
+  }
+  body.sponsorBlockPageBody :is(#interface, #keybinds)::before {
+    column-span: all;
+  }
+  body.sponsorBlockPageBody :is(#interface, #keybinds) > div:not(.hidden, :empty) {
+    break-inside: avoid;
+    margin: 0 0 12px !important;
+  }
+  body.sponsorBlockPageBody .option-group:not(#behavior) > div:not(.hidden, :empty) {
+    border-width: 1px !important;
+    border-radius: 12px !important;
   }
 }
+/* Two cards on Behavior: the category extras close their own card; the settings after them start a new one. */
+body.sponsorBlockPageBody #category-type > .extraOptionGroup:not(.hidden, :empty):not(:has(~ .extraOptionGroup:not(.hidden, :empty))) {
+  border-bottom-width: 1px !important;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
 
-@media (min-width: 1180px) {
-  body.sponsorBlockPageBody .option-group > #category-type {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+body.sponsorBlockPageBody #behavior > #category-type ~ div:not(.hidden, :empty, .sbx-preview):not(#category-type ~ div:not(.hidden, :empty, .sbx-preview) ~ *) {
+  margin-top: 20px !important;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+/* Rows inside a row: SponsorBlock's extra settings (a table row each) and Interface's grouped settings. */
+body.sponsorBlockPageBody :is(#category-type > .extraOptionGroup, #interface > div:not([data-type])):not(.hidden) {
+  padding: 0 !important;
+}
+
+body.sponsorBlockPageBody #category-type > .extraOptionGroup > tr:not(.hidden) {
+  display: block !important;
+}
+
+body.sponsorBlockPageBody #category-type > .extraOptionGroup > tr:not(.hidden),
+body.sponsorBlockPageBody #interface > div:not([data-type]) > [data-type]:not(.hidden) {
+  margin: 0 !important;
+  padding: 12px 16px !important;
+}
+
+body.sponsorBlockPageBody #category-type > .extraOptionGroup > tr:not(.hidden) ~ tr:not(.hidden),
+body.sponsorBlockPageBody #interface > div:not([data-type]) > [data-type]:not(.hidden) ~ [data-type]:not(.hidden) {
+  border-top: 1px solid var(--sbx-line) !important;
+}
+
+body.sponsorBlockPageBody .option-group > div > br {
+  display: none;
+}
+
+body.sponsorBlockPageBody #category-type .extraOptionGroup .categoryExtraOptions {
+  display: block;
+  padding: 0 !important;
 }
 
 body.sponsorBlockPageBody #category-type .extraOptionGroup .switch-container {
   width: auto !important;
+}
+
+/* Descriptions: small and grey under the label, clear of the control on the right. */
+body.sponsorBlockPageBody .option-group div.small-description {
+  margin-top: 3px;
+  padding: 0 !important; /* SponsorBlock indents it by 20px */
+  font-size: 12.5px !important;
+  line-height: 1.45;
+  color: var(--sbx-desc) !important;
+}
+
+body.sponsorBlockPageBody .option-group :is(.sb-toggle-option, .sb-number-option, [data-type="toggle"], [data-type="number-change"]) > div.small-description {
+  padding-inline-end: 64px !important;
+}
+
+/* Number fields: label left, field (and a profile's reset arrow) right. */
+body.sponsorBlockPageBody .sb-number-option > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.sponsorBlockPageBody .sb-number-option .number-container {
+  flex: 1;
+}
+
+/* Rows whose control is a button: what it does on the left, the button on the right. */
+body.sponsorBlockPageBody .option-group > div:is([data-type="button-press"], [data-type="private-text-change"]):not(.hidden) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+body.sponsorBlockPageBody :is([data-type="button-press"], [data-type="private-text-change"]) > * {
+  grid-column: 1 / -1;
+}
+
+body.sponsorBlockPageBody :is([data-type="button-press"], [data-type="private-text-change"]) > :is(h2, .small-description) {
+  grid-column: 1;
+}
+
+body.sponsorBlockPageBody :is([data-type="button-press"], [data-type="private-text-change"]) > :is(.trigger-button, div:has(> .trigger-button)) {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+}
+
+/* A button with nothing to explain it (Reset to default) stays at the start of its row. */
+body.sponsorBlockPageBody :is([data-type="button-press"], [data-type="private-text-change"]):not(:has(> .small-description, > h2)) > .trigger-button {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: start;
+}
+
+body.sponsorBlockPageBody [data-type="private-text-change"] > div:has(> .trigger-button) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+body.sponsorBlockPageBody .option-group [data-type] > h2 {
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 600;
+  color: var(--sbx-text) !important;
+}
+
+/* The field that opens under a button (user ID, import/export, instances). */
+body.sponsorBlockPageBody .option-hidden-section:not(.hidden) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0 !important;
+}
+
+body.sponsorBlockPageBody .option-hidden-section textarea {
+  width: 100% !important;
+}
+
+/* A text field with its label (custom server address): label left, field right, Save and Reset under it. */
+body.sponsorBlockPageBody [data-type="text-change"] > label.optionLabel {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+body.sponsorBlockPageBody [data-type="text-change"] .option-text-box {
+  width: 260px !important;
+  margin: 0 !important;
+}
+
+body.sponsorBlockPageBody [data-type="text-change"] > .next-line {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* "Open advanced skip options" reads as a row that opens, not as a lone button. */
+body.sponsorBlockPageBody [data-type="react-AdvancedSkipOptionsComponent"] > div > .option-button:first-child {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100% !important;
+  min-height: 24px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--sbx-text) !important;
+  font-size: 14px !important;
+  font-weight: 500;
+}
+
+body.sponsorBlockPageBody [data-type="react-AdvancedSkipOptionsComponent"] > div > .option-button:first-child::after {
+  content: "\203A";
+  font-size: 22px;
+  line-height: 1;
+  color: var(--sbx-desc);
+}
+
+body.sponsorBlockPageBody [data-type="react-AdvancedSkipOptionsComponent"] > div > .option-button:first-child:hover::after {
+  color: var(--sbx-red-on);
+}
+
+body.sponsorBlockPageBody .advanced-skip-options-menu textarea {
+  box-sizing: border-box;
+  width: 100% !important;
+  font-family: ui-monospace, Consolas, monospace !important;
+}
+
+body.sponsorBlockPageBody .advanced-config-help-message a {
+  color: #ff8a82 !important;
+}
+
+/* Promotions (DeArrow, the yt-neuter filter list) as plain link rows. */
+body.sponsorBlockPageBody .promotion-container:not(.hidden) {
+  width: auto !important;
+}
+
+body.sponsorBlockPageBody .promotion-container .dearrow-link {
+  justify-content: flex-start !important;
+  gap: 10px;
+  min-height: 24px;
+}
+
+body.sponsorBlockPageBody .promotion-container .dearrow-link > img:first-child {
+  width: 26px !important;
+  margin: 0 !important;
+}
+
+body.sponsorBlockPageBody .promotion-container .promotion-description {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sbx-text) !important;
+}
+
+body.sponsorBlockPageBody .promotion-container .dearrow-link:hover .promotion-description {
+  text-decoration: underline;
+}
+
+body.sponsorBlockPageBody .promotion-container .close-button {
+  margin-inline-start: auto !important;
+}
+
+/* A setting that only applies while the one above it is on sits slightly in. Outranks the row padding above. */
+body.sponsorBlockPageBody #options :is(.option-group, .option-group > div) > [data-dependent-on]:not(.hidden) {
+  padding-inline-start: 40px !important;
 }
 
 /* --- Page titles. ----------------------------------------------------------------------------- */
@@ -746,7 +1190,7 @@ body.sponsorBlockPageBody .option-group:not(.hidden)::before {
   grid-column: 1 / -1;
   column-span: all;
   display: block;
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   font-size: 24px;
   font-weight: 650;
   line-height: 1.25;
@@ -758,34 +1202,135 @@ body.sponsorBlockPageBody #keybinds:not(.hidden)::before { content: "Keyboard sh
 body.sponsorBlockPageBody #import:not(.hidden)::before { content: "Backup and restore"; }
 body.sponsorBlockPageBody #advanced:not(.hidden)::before { content: "Miscellaneous"; }
 
-/* --- Tabs without the category table: cards stack in columns, so no card is stretched. --------- */
-body.sponsorBlockPageBody .option-group:not(.hidden, #behavior) {
-  display: block !important;
-  columns: 340px 3;
-  column-gap: 12px;
-  max-width: 1320px !important;
+/* --- YouTube preview (built by picker-frame.js): the seek bar and Skip button with the colours and choices
+   set above, updated as they change. ------------------------------------------------------------------ */
+body.sponsorBlockPageBody .sbx-preview-box {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  min-height: 0 !important;
+  padding: 14px !important;
+  border-image: none !important; /* SponsorBlock's fading border-image squared the corners */
+  border: 1px solid var(--sbx-line);
+  border-radius: 14px;
+  background: var(--sbx-panel);
 }
 
-body.sponsorBlockPageBody .option-group:not(#behavior) > div:not(.hidden, :empty, #keybind-dialog) {
-  break-inside: avoid;
-  margin: 0 0 12px !important;
+body.sponsorBlockPageBody .sbx-preview-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sbx-muted) !important;
 }
 
-/* Shortcuts and backup read as lists: one column. */
-body.sponsorBlockPageBody :is(#keybinds, #import):not(.hidden) {
-  columns: 1;
-  max-width: 760px !important;
+/* Always dark, as on YouTube. */
+body.sponsorBlockPageBody .sbx-preview-player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgba(120, 120, 140, 0.35), transparent 60%),
+    linear-gradient(160deg, #2c2c34 0%, #141418 55%, #0a0a0a 100%);
 }
 
-body.sponsorBlockPageBody #keybinds > div[data-type="keybind-change"]:not(.hidden) {
-  margin-bottom: 8px !important;
-  padding-block: 10px !important;
+/* A play mark in the middle, so it reads as a video. */
+body.sponsorBlockPageBody .sbx-preview-player::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 22px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.28);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-body.sponsorBlockPageBody #keybinds div[data-type="keybind-change"] .optionLabel {
-  display: inline-block;
-  min-width: 300px;
-  margin: 0 12px 0 0;
+body.sponsorBlockPageBody .sbx-preview-skip {
+  position: absolute;
+  right: 10px;
+  bottom: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font: 500 12.5px/28px "Roboto", "Arial", sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+body.sponsorBlockPageBody .sbx-preview-skip::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(0 8%, 72% 50%, 0 92%, 0 8%, 82% 8%, 100% 8%, 100% 92%, 82% 92%, 82% 8%);
+}
+
+body.sponsorBlockPageBody .sbx-preview-skip[hidden] {
+  display: none;
+}
+
+body.sponsorBlockPageBody .sbx-preview-chrome {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 18px 10px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+}
+
+body.sponsorBlockPageBody .sbx-preview-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+body.sponsorBlockPageBody .sbx-preview-bar > div {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+body.sponsorBlockPageBody .sbx-preview-played {
+  left: 0;
+  border-radius: 2px 0 0 2px;
+  background: #f00;
+}
+
+body.sponsorBlockPageBody .sbx-preview-bar > .sbx-preview-ball {
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #f00;
+}
+
+body.sponsorBlockPageBody .sbx-preview-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font: 500 11.5px/1.2 "Roboto", "Arial", sans-serif;
+}
+
+body.sponsorBlockPageBody .sbx-preview-time > span {
+  color: #fff !important;
+  white-space: nowrap;
+}
+
+body.sponsorBlockPageBody .sbx-preview-time > .sbx-preview-cat {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+body.sponsorBlockPageBody .sbx-preview-note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--sbx-desc) !important;
 }
 
 /* --- Red means on. Fields are neutral; an enabled category is red, a disabled one steps back. -- */
@@ -1061,11 +1606,18 @@ body.sponsorBlockPageBody .sbx-picker :is(button, input, .sbx-area):focus-visibl
 @-moz-document regexp("moz-extension://[^/]+/popup\\.html.*") {
 
 body#sponsorBlockPopupBody {
-  --sbx-card: #2b2b2b;
-  --sbx-line: #404040;
+  --sbx-card: #262626;
+  --sbx-line: #383838;
   --sbx-muted: #b8b8b8;
   --sbx-red: #cc1717;
   --sbx-red-hover: #ec1c1c;
+  --sbx-red-on: #e00000;
+  /* SponsorBlock's own greys, one step darker to match the settings page: page #1a1a1a, cards #262626. */
+  --sb-main-bg-color: #1a1a1a;
+  --sb-grey-bg-color: #262626;
+  --sb-grey-bg-active-color: #333333;
+  --sb-skip-profile-bg: #262626;
+  --sb-skip-profile-option-bg: #1a1a1a;
   font-family: system-ui, "Segoe UI", sans-serif !important;
   font-size: 13px !important;
   line-height: 1.4;
@@ -1308,6 +1860,11 @@ body#sponsorBlockPopupBody .sbControlsMenu-item {
   padding: 8px 14px !important;
 }
 
+/* "Add channel to skip profile" (first item) gets its own row. */
+body#sponsorBlockPopupBody .sbControlsMenu > .sbControlsMenu-item:first-child:not(#disableExtension) {
+  grid-column: 1 / -1;
+}
+
 body#sponsorBlockPopupBody #disableExtension {
   justify-content: space-between;
 }
@@ -1365,6 +1922,50 @@ body#sponsorBlockPopupBody #sbFooter a {
 
 body#sponsorBlockPopupBody #sbFooter a:hover {
   color: #fff !important;
+}
+
+/* Red means on, as on the settings page: the skipping switch is red when on, grey when off. */
+body#sponsorBlockPopupBody .switchBg.green {
+  background-color: var(--sbx-red-on) !important;
+}
+
+body#sponsorBlockPopupBody .switchBg.white {
+  background-color: #707070 !important;
+}
+
+body#sponsorBlockPopupBody .switchBg.shadow {
+  box-shadow: none !important;
+}
+
+/* The skip profile menu (opened by the first item) as a card over the popup. */
+body#sponsorBlockPopupBody #skipProfileMenu {
+  z-index: 5;
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  padding: 12px !important;
+  border: 1px solid var(--sbx-line);
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  text-align: start;
+}
+
+body#sponsorBlockPopupBody #skipProfileMenu .optionsSelector {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background-color: var(--sbx-red) !important;
+  color: #fff !important;
+  font: inherit !important;
+}
+
+body#sponsorBlockPopupBody #whitelistForceCheck {
+  display: block;
+  margin: 8px 2px 0;
+  font-size: 12px;
+  color: #ff8a82 !important;
+  text-align: start;
 }
 
 body#sponsorBlockPopupBody .hidden,
@@ -1468,7 +2069,7 @@ body#sponsorBlockPopupBody .sbhidden {
     padding: 0 16px !important;
     border: 0 !important;
     border-radius: 18px !important;
-    background: linear-gradient(var(--sbb-color, #00d400) 0 0) left / 0% 100% no-repeat, rgba(0, 0, 0, 0.6) !important;
+    background: linear-gradient(var(--sbx-segment, var(--sbb-color, #00d400)) 0 0) left / 0% 100% no-repeat, rgba(0, 0, 0, 0.6) !important;
     transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.2s ease-out !important;
     color: #fff !important; /* also overrides SponsorBlock's red "selected" colour */
     font: 500 14px/36px "Roboto", "Arial", sans-serif !important;
@@ -1488,7 +2089,7 @@ body#sponsorBlockPopupBody .sbhidden {
   /* Hover and keyboard focus: SponsorBlock's colour for this segment fills the button from the left. */
   [id^="sponsorSkipUnskipButton"]:is(:hover, :focus-visible) {
     background-size: 100% 100%, auto !important;
-    color: var(--sbb-on-color, #000) !important;
+    color: var(--sbx-segment-on, var(--sbb-on-color, #000)) !important;
     transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.2s ease-out 0.12s !important;
   }
 
@@ -1523,7 +2124,8 @@ body#sponsorBlockPopupBody .sbhidden {
   padding: 0 16px;
   border: 0;
   border-radius: 18px;
-  background: linear-gradient(#00d400 0 0) left / 0% 100% no-repeat, rgba(0, 0, 0, 0.6);
+  /* The colour set for this segment's category (--sbx-segment, from ball-frame.js), green until it is known. */
+  background: linear-gradient(var(--sbx-segment, #00d400) 0 0) left / 0% 100% no-repeat, rgba(0, 0, 0, 0.6);
   transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.2s ease-out;
   color: #fff;
   font: 500 14px/36px "Roboto", "Arial", sans-serif;
@@ -1540,7 +2142,7 @@ body#sponsorBlockPopupBody .sbhidden {
 
 .html5-video-player > .sbx-skip:is(:hover, :focus-visible) {
   background-size: 100% 100%, auto;
-  color: #000;
+  color: var(--sbx-segment-on, #000);
 }
 
 .html5-video-player > .sbx-skip:focus-visible {
@@ -1554,7 +2156,8 @@ body#sponsorBlockPopupBody .sbhidden {
   }
 }
 
-/* Hover colour per category (SponsorBlock's default colours; a custom colour falls back to green). */
+/* Fallback hover colour per category (SponsorBlock's defaults), used only until ball-frame.js has read the
+   colour actually set for the segment (--sbx-segment). */
 .sponsorSkipNoticeParent:has(.sponsorSkipLogo[fill="#00d400" i], .sponsorSkipLogo [fill="#00d400" i]) {
   --sbb-color: #00d400;
   --sbb-on-color: #000;
@@ -1594,6 +2197,342 @@ body#sponsorBlockPopupBody .sbhidden {
 .sponsorSkipNoticeParent:has(.sponsorSkipLogo[fill="#008a5c" i], .sponsorSkipLogo [fill="#008a5c" i]) {
   --sbb-color: #008a5c;
   --sbb-on-color: #fff;
+}
+
+}
+
+/* No footer in the toolbar popup: Help, Website, Leaderboard, Donate, GitHub, Discord, Matrix, Guidelines and
+   Copy Debug Logs. */
+@-moz-document regexp("moz-extension://[^/]+/popup\.html.*") {
+  body#sponsorBlockPopupBody #sbFooter {
+    display: none !important;
+  }
+}
+
+/* ============================ Help page (help/index.html) ====================================== */
+/* The body has no class here; SponsorBlock's .sponsorBlockPageBody is on the page container, so rules are limited
+   to a body holding that container. The options frame on the right is the settings page, styled above. */
+@-moz-document regexp("moz-extension://[^/]+/help/index\\.html.*") {
+
+body:has(> .container.sponsorBlockPageBody) {
+  --sbx-bg: #1a1a1a;
+  --sbx-rail: #141414;
+  --sbx-panel: #262626;
+  --sbx-line: #363636;
+  --sbx-text: #ffffff;
+  --sbx-muted: #c8c8c8;
+  --sbx-desc: #a3a3a3;
+  --sbx-red: #c00000;
+  --sbx-red-hover: #e00000;
+  margin: 0 !important;
+  background: var(--sbx-bg) !important;
+  font: 15px/1.6 system-ui, "Segoe UI", sans-serif !important;
+  color: var(--sbx-muted);
+  accent-color: var(--sbx-red-hover);
+}
+
+:root[data-theme="light"] body:has(> .container.sponsorBlockPageBody) {
+  --sbx-bg: #f9f9f9;
+  --sbx-rail: #ececec;
+  --sbx-panel: #ffffff;
+  --sbx-line: #d9d9d9;
+  --sbx-text: #212121;
+  --sbx-muted: #3d3d3d;
+  --sbx-desc: #5c5c5c;
+}
+
+/* A slim header bar instead of the big grey banner. */
+body:has(> .container.sponsorBlockPageBody) > #title {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  margin: 0 !important;
+  padding: 12px 24px !important;
+  border-bottom: 1px solid var(--sbx-line);
+  border-radius: 0 !important;
+  background: var(--sbx-rail) !important;
+  font-size: 20px !important;
+  font-weight: 650;
+  color: var(--sbx-text) !important;
+  transition: none !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) > #title .profilepic {
+  width: auto;
+  height: 34px !important;
+  background: none !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) > .container {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto !important;
+  padding: 16px 24px 40px;
+}
+
+body:has(> .container.sponsorBlockPageBody) .createdBy {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  max-width: none !important;
+  margin: 0 0 16px !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  color: var(--sbx-desc) !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .help-page-flex-container {
+  align-items: flex-start;
+  gap: 20px !important;
+  margin: 0 !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .left-sidebar {
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Cards: the welcome, the guide, and the settings beside them. */
+body:has(> .container.sponsorBlockPageBody) :is(.box1, .box2, .box3) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--sbx-line);
+  border-radius: 14px;
+  background: var(--sbx-panel);
+}
+
+/* The settings stay in view while the guide scrolls. */
+body:has(> .container.sponsorBlockPageBody) .box2 {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 32px);
+  padding: 16px;
+}
+
+body:has(> .container.sponsorBlockPageBody) .optionsFrame {
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: var(--sbx-bg);
+}
+
+body:has(> .container.sponsorBlockPageBody) :is(p, li) {
+  max-width: none !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.6;
+  color: var(--sbx-muted) !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) :is(h1, h4) {
+  text-align: start !important;
+  color: var(--sbx-text) !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) h1 {
+  margin: 28px 0 10px !important;
+  font-size: 20px !important;
+  font-weight: 650;
+}
+
+body:has(> .container.sponsorBlockPageBody) .box3 > h1:first-child {
+  margin-top: 0 !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) h4 {
+  font-size: 14px !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) a {
+  color: var(--sbx-text) !important;
+  text-decoration-color: var(--sbx-red-hover);
+  text-underline-offset: 3px;
+}
+
+body:has(> .container.sponsorBlockPageBody) a:hover {
+  color: #ff8a82 !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .box2 > .bigText {
+  margin: 0 0 4px !important;
+  font-size: 20px !important;
+  font-weight: 650;
+  text-align: start !important;
+  color: var(--sbx-text) !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .box2 > .smallText {
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: var(--sbx-desc) !important;
+}
+
+/* Screenshots as framed pictures. */
+body:has(> .container.sponsorBlockPageBody) .box3 > .center {
+  margin: 4px 0 16px;
+  text-align: center;
+}
+
+body:has(> .container.sponsorBlockPageBody) .box3 > .center > img {
+  max-width: 100%;
+  border: 1px solid var(--sbx-line);
+  border-radius: 10px;
+}
+
+/* The GitHub marks were black on the old grey; they follow the text colour now. */
+body:has(> .container.sponsorBlockPageBody) .box3 svg {
+  height: 32px !important;
+  vertical-align: middle;
+  fill: var(--sbx-text);
+}
+
+body:has(> .container.sponsorBlockPageBody) .dearrow-link:not(.hidden) {
+  justify-content: flex-start !important;
+  gap: 10px;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--sbx-line);
+  border-radius: 12px;
+  background: var(--sbx-bg);
+  font-size: 14px !important;
+  text-decoration: none;
+}
+
+body:has(> .container.sponsorBlockPageBody) .dearrow-link img {
+  width: 28px !important;
+  padding: 0 !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .donate-ask {
+  margin: 4px 0 0 !important;
+  padding: 14px !important;
+  border: 1px solid var(--sbx-line);
+  border-radius: 12px !important;
+  background: var(--sbx-bg) !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .donate-ask .donate-text {
+  gap: 10px;
+  margin: 0 0 10px !important;
+  color: var(--sbx-text) !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .donate-ask .donate-text img {
+  margin: 0 !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) .donate-ask a.donate-button {
+  margin: 0 auto !important;
+  padding: 8px 18px !important;
+  border-radius: 8px !important;
+  background: var(--sbx-red) !important;
+  color: #fff !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body:has(> .container.sponsorBlockPageBody) .donate-ask a.donate-button:hover {
+  background: var(--sbx-red-hover) !important;
+}
+
+body:has(> .container.sponsorBlockPageBody) :is(a, iframe):focus-visible {
+  outline: 2px solid #fc0303 !important;
+  outline-offset: 2px;
+}
+
+@media only screen and (max-width: 600px) {
+  body:has(> .container.sponsorBlockPageBody) > .container {
+    padding: 12px;
+  }
+  body:has(> .container.sponsorBlockPageBody) .box2 {
+    position: static;
+    height: auto;
+  }
+  body:has(> .container.sponsorBlockPageBody) .optionsFrame {
+    flex: none;
+    height: 500px;
+  }
+}
+
+}
+
+/* ============================ Permissions page (permissions/index.html) ======================== */
+/* One centred card: logo, the reason for the request, and the Accept button. */
+@-moz-document regexp("moz-extension://[^/]+/permissions/index\\.html.*") {
+
+body.sponsorBlockPageBody {
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 24px;
+  background: #1a1a1a !important;
+  font: 15px/1.6 system-ui, "Segoe UI", sans-serif !important;
+  color: #ffffff;
+}
+
+body.sponsorBlockPageBody > br {
+  display: none;
+}
+
+body.sponsorBlockPageBody > #title {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  padding: 0 !important;
+  background: transparent !important;
+  font-size: 26px !important;
+  font-weight: 650;
+  color: #ffffff !important;
+  transition: none !important;
+}
+
+body.sponsorBlockPageBody > #title .profilepic {
+  width: auto;
+  height: 48px !important;
+  background: none !important;
+}
+
+/* The explanation. */
+body.sponsorBlockPageBody > .center:not(:has(.option-button)) {
+  box-sizing: border-box;
+  max-width: 520px;
+  padding: 20px 24px;
+  border: 1px solid #363636;
+  border-radius: 14px;
+  background: #262626;
+  color: #c8c8c8 !important;
+  text-align: center;
+}
+
+body.sponsorBlockPageBody #acceptPermissionButton {
+  min-height: 40px;
+  padding: 10px 24px !important;
+  border-radius: 10px !important;
+  background-color: #c00000 !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 600;
+  transition: background-color 0.15s ease-out;
+}
+
+body.sponsorBlockPageBody #acceptPermissionButton:hover {
+  background-color: #e00000 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.sponsorBlockPageBody #acceptPermissionButton {
+    transition: none;
+  }
 }
 
 }
