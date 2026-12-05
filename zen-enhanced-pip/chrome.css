@@ -1085,11 +1085,15 @@ body #controls #controls-bottom-gradient {
   }
 }
 
-/* The skip icons' arrowheads sit off-centre in their artwork, which made the gap from skip-back to pause look
-   about 5px wider than from pause to skip-forward. Both skip icons move right by 3 % of their button (about
-   2.5px in a vertical window), so the three icons look evenly spaced. Only the icon moves, not the button. */
+/* The skip icons' arrowheads sit off-centre in their artwork, so their circles looked farther from pause than
+   the buttons are. Each skip icon moves 3 % of its button towards pause (back moves right, forward moves left),
+   so the three icons look evenly spaced. Only the icon moves, not the button. */
 @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
-  html body #controls#controls #controls-bottom#controls-bottom .center-controls > :is(#seekBackward, #seekForward)::before {
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > #seekBackward::before {
     translate: 3% 0 !important;
+  }
+
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > #seekForward::before {
+    translate: -3% 0 !important;
   }
 }
