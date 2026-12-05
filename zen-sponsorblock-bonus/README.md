@@ -1,9 +1,14 @@
 # Zen SponsorBlock Bonus
 
 SponsorBlock's settings page in its original greys and red: a **sidebar** for the five tabs, a title on each
-tab, categories as **cards** in up to three columns, and other settings in stacked columns or a single list.
+tab, categories as equal **cards** in one or two columns (Chapter, which has no colours, last at full width),
+and other settings as rows (label left, control right, description under it) in cards; Interface and Keyboard
+shortcuts use two columns.
+A category's description shows when you hover its name (or tab to its controls). Beside the categories, a
+**YouTube preview** shows the seek bar and Skip button with your colours and skip choices, as you change them.
 **Red means on:** enabled categories, switches and the current tab; disabled categories are dimmed, and
 buttons that clear or reset data are outlined in red. Switches and colour circles are named for screen readers.
+SponsorBlock's help page and permission request page get the same greys and cards.
 
 **Colour picker:** click a colour circle for a colour square, hue slider, hex code box, one-click
 SponsorBlock colours, and Undo. Click the left half of the preview to return to the starting colour.
@@ -25,7 +30,8 @@ to the same panel when SponsorBlock shows it on a video.
 
 SponsorBlock's skip popup becomes one YouTube-style button at the bottom right of the video. On hover,
 SponsorBlock's default colour for the category fills it from the left; a custom colour shows green. The label stays
-"Skip (Enter)" because CSS cannot edit text.
+"Skip (Enter)" because CSS cannot edit text. The separate extension in the parent folder also shortens
+the label and reads custom colours; you do not need both.
 
 ## Progress ball
 

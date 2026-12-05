@@ -3,7 +3,7 @@
   "name": "Zen SponsorBlock Bonus",
   "description": "SponsorBlock's settings page, toolbar popup and Skip button, restyled, with a better colour picker.",
   "author": "ITMERowe",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "style": {
     "content": "content.css"
   },

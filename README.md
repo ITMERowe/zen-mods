@@ -35,7 +35,7 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 | [Zen Miniplayer](zen-media-player) | 0.3.0 | Sidebar player for a video playing with sound; hides while paused | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
 | [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.0 | Restyled Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
 | [Zen Volume Control](zen-volume-control) | 0.4.1 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
-| [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.8.0 | Restyled SponsorBlock pages, Skip button and YouTube progress bar; needs the SponsorBlock extension | MIT |
+| [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.9.0 | Restyled SponsorBlock pages with a live YouTube preview, Skip button in the category colour, and YouTube progress bar; needs the SponsorBlock extension | MIT |
 
 ## Install
 
