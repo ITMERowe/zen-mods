@@ -8,7 +8,11 @@
 
   // Hook in as soon as the picker object exists, before Zen paints the spaces, so a saved gradient is
   // drawn from the first frame instead of after a flash of the flat colour.
-  while (!window.gZenThemePicker) await new Promise(r => requestAnimationFrame(r));
+  // Gives up after about 10 s (600 frames): a window without the picker must not poll forever.
+  for (let frames = 0; !window.gZenThemePicker; frames++) {
+    if (frames > 600) return;
+    await new Promise(r => requestAnimationFrame(r));
+  }
   const P = gZenThemePicker;
   const $ = id => document.getElementById(id);
 
