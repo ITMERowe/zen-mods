@@ -948,3 +948,12 @@ body #controls #controls-bottom-gradient {
   background: linear-gradient(to top, light-dark(rgba(255, 255, 255, 0.45), rgba(0, 0, 0, 0.55)), transparent) !important;
 }
 }
+
+/* No playback speed or captions buttons (or the speed panel): only play, seek, sound and fullscreen. */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+  #playbackRate,
+  #playbackRateSettings,
+  #closed-caption {
+    display: none !important;
+  }
+}
