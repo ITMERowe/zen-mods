@@ -957,3 +957,16 @@ body #controls #controls-bottom-gradient {
     display: none !important;
   }
 }
+
+/* No hover labels on the buttons, and lighter control boxes: tighter, see-through and blurred. */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+  .tooltip-over-controls::after {
+    display: none !important;
+  }
+
+  #controls-bottom :is(.start-controls, .center-controls, .end-controls) {
+    background-color: color-mix(in srgb, var(--natsumi-mat-hz-background) 45%, transparent) !important;
+    backdrop-filter: blur(16px) !important;
+    padding: 0 !important; /* a tighter box; the buttons and icons keep their size */
+  }
+}
