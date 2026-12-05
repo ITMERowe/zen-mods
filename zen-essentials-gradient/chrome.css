@@ -28,7 +28,7 @@
   ) !important;
 }
 
-#zen-essentials-container .tabbrowser-tab {
+.zen-essentials-container .tabbrowser-tab {
   @media -moz-pref("zen.theme.essentials-favicon-bg") {
     &[visuallyselected] .tab-background {
       &::after {
@@ -41,18 +41,13 @@
 
       &::before {
         mask-image: none !important;
-        background-color: light-dark(
-          color-mix(in srgb, #fff 65%, transparent),
-          color-mix(in srgb, #000 55%, transparent)
-        ) !important;
+        /* always the dark overlay: on a light space theme the white one turned light icons into a white box */
+        background-color: color-mix(in srgb, #000 55%, transparent) !important;
       }
     }
 
     &[visuallyselected]:hover .tab-background::before {
-      background-color: light-dark(
-        color-mix(in srgb, #fff 55%, transparent),
-        color-mix(in srgb, #000 65%, transparent)
-      ) !important;
+      background-color: color-mix(in srgb, #000 65%, transparent) !important;
     }
   }
 }
