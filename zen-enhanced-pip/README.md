@@ -1,4 +1,4 @@
-# Natsumi Picture-in-Picture
+# Zen Picture-in-Picture
 
 Ported from [Natsumi Browser](https://github.com/greeeen-dev/natsumi-browser) by Green (@greeeen-dev). Natsumi is licensed under the GPLv3,
 so this mod is too (see `LICENSE`). Natsumi does not officially support Zen.

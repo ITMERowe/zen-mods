@@ -1,4 +1,4 @@
-# Arc Tab Menu
+# Zen Tab Menu
 
 A compact, Arc-inspired tab right-click menu for Zen Browser.
 

@@ -1,4 +1,4 @@
-# Arc Find Bar
+# Zen Find Bar
 
 A compact floating find bar for Zen Browser, styled to match Arc Tab Menu. It is based on
 [Better Find Bar](https://github.com/RobotoSkunk/ff-better-findbar) by RobotoSkunk (MIT, see

@@ -1,4 +1,4 @@
-# SponsorBlock Bonus: Style
+# Zen SponsorBlock Bonus
 
 SponsorBlock's settings page in its original greys and red: a **sidebar** for the five tabs, a title on each
 tab, categories as **cards** in up to three columns, and other settings in stacked columns or a single list.
