@@ -895,17 +895,20 @@ body #controls #controls-bottom .center-controls {
   display: flex !important;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 5vw, 28px) !important;
+  /* Play and both skips share one size. Three must fit across the window: on a tall, narrow window (a vertical
+     video) the short side alone made them wider than the window, so the skips were cut off at the edges. */
+  --zpip-center: clamp(44px, min(39vmin, calc((100vw - 72px) / 3.6)), 145px);
+  gap: calc(var(--zpip-center) * 0.2) !important; /* spacing scales with the buttons */
   width: auto !important;
   padding: 0 !important;
 }
 
 body #controls #controls-bottom .center-controls > button {
   position: relative;
-  width: clamp(68px, 39vmin, 145px) !important; /* play and both skips share one size */
+  width: var(--zpip-center) !important;
   min-width: 0 !important;
   max-width: none !important; /* Zen caps these at 32px */
-  height: clamp(68px, 39vmin, 145px) !important;
+  height: var(--zpip-center) !important;
   padding: 0 !important;
 }
 
