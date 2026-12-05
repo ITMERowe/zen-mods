@@ -1,4 +1,4 @@
-# Essentials Gradients
+# Zen Essentials Gradient
 
 Taken from [Arc 2.0](https://github.com/YashjitPal/Arc-2.0) by YashjitPal, whose README allows forking and redistribution with credit.
 

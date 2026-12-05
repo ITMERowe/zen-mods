@@ -1,4 +1,4 @@
-# Center Bar
+# Zen Center Bar
 
 An Arc-like address bar for Zen Browser.
 

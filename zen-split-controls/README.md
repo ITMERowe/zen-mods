@@ -1,4 +1,4 @@
-# Split Controls
+# Zen Split Controls
 
 Arc-style split view for [Zen Browser](https://zen-browser.app).
 
