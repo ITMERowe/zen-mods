@@ -1,0 +1,23 @@
+{
+  "id": "zen-x-scroll",
+  "name": "Zen X Scroll",
+  "description": "Opens X's TikTok-style video feed on desktop: scroll or use the arrow keys for the next video.",
+  "author": "ITMERowe (based on x-scroll-mode by maiki74)",
+  "version": "0.1.0",
+  "scripts": {
+    "x-scroll.uc.mjs": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "readme": "README.md",
+  "tags": [
+    "video"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-x-scroll",
+  "ai": "partial"
+}
