@@ -985,19 +985,102 @@ body #controls #controls-bottom-gradient {
     isolation: isolate;
   }
 
+  /* The icon is the button's own background, which always paints under ::before and ::after. So the button
+     stops drawing it, and ::before draws the same image (its size comes from the rules above) over the circle. */
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > button {
+    background-size: 0 0 !important;
+  }
+
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > button::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background-image: inherit !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-color: transparent !important;
+    z-index: 1 !important;
+  }
+
   html body #controls #controls-bottom .center-controls > button:hover:not([disabled]) {
     background-color: transparent !important;
   }
 
-  html body #controls #controls-bottom .center-controls > button:hover:not([disabled])::after {
+  /* The ids are repeated to outrank the tooltip rules (left: 50%, top: -54.5px) that stretched this into a bar. */
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > button:hover:not([disabled])::after {
     content: "" !important;
     display: block !important;
     position: absolute !important;
-    inset: 20% !important;
+    left: 12% !important;
+    top: 12% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 76% !important;
+    height: 76% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     translate: none !important;
+    transform: none !important;
     border-radius: 50% !important;
-    background: rgba(0, 0, 0, 0.35) !important; /* transparent black in light and dark mode */
+    background: rgba(0, 0, 0, 0.2) !important; /* transparent black in light and dark mode */
     backdrop-filter: blur(10px) !important;
-    z-index: -1 !important;
+    /* Soft edges: the circle (and its blur) fades out towards the rim instead of ending in a hard line. */
+    mask-image: radial-gradient(circle closest-side, black 55%, transparent 100%) !important;
+    z-index: 0 !important;
+  }
+}
+
+/* The corner buttons (close, back to tab) get the same hover as the centre ones: no label, no dark box, and a
+   faint soft circle behind the icon. As there, the icon moves from the button's background onto ::before. */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+  html body #controls#controls#controls > :is(#close, #unpip) {
+    isolation: isolate;
+    background-size: 0 0 !important;
+  }
+
+  html body #controls#controls#controls > :is(#close, #unpip):hover:not([disabled]) {
+    background-color: transparent !important;
+  }
+
+  html body #controls#controls#controls > :is(#close, #unpip)::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background-image: inherit !important;
+    background-size: 24px !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    z-index: 1 !important;
+  }
+
+  html body #controls#controls#controls > :is(#close, #unpip)::after {
+    display: none !important; /* the hover label */
+  }
+
+  html body #controls#controls#controls > :is(#close, #unpip):hover:not([disabled])::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    left: 8% !important;
+    top: 8% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 84% !important;
+    height: 84% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    translate: none !important;
+    transform: none !important;
+    border-radius: 50% !important;
+    background: rgba(0, 0, 0, 0.2) !important;
+    backdrop-filter: blur(10px) !important;
+    mask-image: radial-gradient(circle closest-side, black 55%, transparent 100%) !important;
+    z-index: 0 !important;
   }
 }
