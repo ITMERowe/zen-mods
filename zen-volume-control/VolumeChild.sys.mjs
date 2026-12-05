@@ -40,6 +40,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
   #asked = new WeakMap(); // element -> the one attempt to reload it with CORS
   #rules = null;
   #timer = 0;
+  #known = false; // the setting has been asked for once; ZenVolume:Set keeps it current after that
   #triedResume = false; // during one ZenVolume:Set, the engine is woken at most once
 
   // Loaded on first use, so that test.mjs can import this file outside Zen.
@@ -51,9 +52,12 @@ export class ZenVolumeChild extends JSWindowActorChild {
   async handleEvent(event) {
     const element = event.target;
     if (!element || (element.localName !== "video" && element.localName !== "audio")) return;
-    const state = await this.sendQuery("ZenVolume:Get").catch(() => null);
-    if (!state) return;
-    this.#state = state;
+    if (!this.#known) {
+      const state = await this.sendQuery("ZenVolume:Get").catch(() => null);
+      if (!state) return;
+      this.#state = state;
+      this.#known = true;
+    }
     await this.#apply(element);
     this.#meter();
   }
@@ -68,6 +72,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
     }
     if (message.name !== "ZenVolume:Set") return null;
     this.#state = message.data;
+    this.#known = true;
     const report = { media: 0, limited: 0, routed: 0, engine: "", autoDb: 0 };
     const document = this.contentWindow?.document;
     if (!document) return report;
