@@ -29,21 +29,28 @@
   const current = () => settingForTab(gBrowser.selectedBrowser.browserId);
   const onWebPage = () => /^https?$/.test(gBrowser.selectedBrowser.currentURI.scheme);
 
-  // Sends the setting to every frame of one tab.
-  const push = async (browser, state) => {
-    const total = { media: 0, limited: 0 };
+  // Asks every frame of one tab; frames the actor does not cover (browser pages) are skipped.
+  const ask = async (browser, name, data) => {
+    const replies = [];
     const walk = async context => {
       try {
         const actor = context.currentWindowGlobal?.getActor("ZenVolume");
-        const report = actor && (await actor.sendQuery("ZenVolume:Set", state));
-        if (report) {
-          total.media += report.media;
-          total.limited += report.limited;
-        }
-      } catch {} // frames the actor does not cover (browser pages) are skipped
+        const reply = actor && (await actor.sendQuery(name, data));
+        if (reply != null) replies.push(reply);
+      } catch {}
       await Promise.all(context.children.map(walk));
     };
     await walk(browser.browsingContext);
+    return replies;
+  };
+
+  // Sends the setting to every frame of one tab.
+  const push = async (browser, state) => {
+    const total = { media: 0, limited: 0 };
+    for (const report of await ask(browser, "ZenVolume:Set", state)) {
+      total.media += report.media;
+      total.limited += report.limited;
+    }
     return total;
   };
 
@@ -80,12 +87,13 @@
   const number = html("span", {}, "0");
   readout.append(number, " dB");
   const note = html("div", { class: "zvc-note", role: "status" });
+  const actual = html("div", { class: "zvc-note zvc-actual" });
   const mute = toggle("Mute tab");
   const normalize = toggle("Normalize");
   const mono = toggle("Mono");
   const main = html("div", { class: "zvc-view" },
     html("div", { class: "zvc-head" }, html("span", { class: "zvc-title" }, "Tab Volume"), readout),
-    slider, note, separator(),
+    slider, actual, note, separator(),
     mute, normalize, mono);
   panel.append(html("div", { class: "zvc-body" }, main));
   document.getElementById("mainPopupSet").append(panel);
@@ -138,6 +146,28 @@
     gBrowser.selectedTab.toggleMuteAudio();
     render();
   });
+  // While boosting, show the boost actually heard: the limiter holds loud parts back near full scale.
+  let levelTimer = 0;
+  const showLevel = async () => {
+    const browser = gBrowser.selectedBrowser;
+    const db = current().db;
+    const levels = db > 0 && onWebPage() ? await ask(browser, "ZenVolume:Level") : [];
+    if (browser !== gBrowser.selectedBrowser) return;
+    actual.textContent = levels.length
+      ? `Actual now: ${(v => (v > 0 ? "+" : "") + v)(Math.round(Math.min(...levels)))} dB`
+      : "";
+  };
+  panel.addEventListener("popupshown", event => {
+    if (event.target !== panel) return;
+    showLevel().catch(fail);
+    levelTimer = setInterval(() => showLevel().catch(fail), 250);
+  });
+  panel.addEventListener("popuphidden", event => {
+    if (event.target !== panel) return;
+    clearInterval(levelTimer);
+    actual.textContent = "";
+  });
+
   const open = anchor => {
     say(null);
     render();
@@ -163,7 +193,10 @@
   gBrowser.addTabsProgressListener(progress);
   window.addEventListener("unload", () => gBrowser.removeTabsProgressListener(progress), { once: true });
   panel.addEventListener("popuphidden", event => event.target === panel && describe());
-  gBrowser.tabContainer.addEventListener("TabClose", event => tabs.delete(event.target.linkedBrowser?.browserId));
+  // A tab dragged to another window closes here but lives on there with the same browserId: keep its setting.
+  gBrowser.tabContainer.addEventListener("TabClose", event => {
+    if (!event.detail?.adoptedBy) tabs.delete(event.target.linkedBrowser?.browserId);
+  });
   describe();
 
   // Toolbar order: volume, picture-in-picture, split view. Split Controls adds the other two, and may do

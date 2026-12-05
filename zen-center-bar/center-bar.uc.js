@@ -68,11 +68,12 @@
       if (!orig) return;
       const o = orig.getBoundingClientRect();
       const p = site.getBoundingClientRect();
-      orig._zcbSaved ??= [orig.style.position, orig.style.left, orig.style.top];
+      // Key shared with zen-split-controls, which parks the same button: the first save keeps the true original.
+      orig._zenParkedStyle ??= [orig.style.position, orig.style.left, orig.style.top];
       const restore = () => {
-        if (!orig._zcbSaved) return;
-        [orig.style.position, orig.style.left, orig.style.top] = orig._zcbSaved;
-        orig._zcbSaved = null;
+        if (!orig._zenParkedStyle) return;
+        [orig.style.position, orig.style.left, orig.style.top] = orig._zenParkedStyle;
+        orig._zenParkedStyle = null;
         window.removeEventListener("popuphidden", onHidden, true);
       };
       const onHidden = e => e.target.localName === "panel" && restore();

@@ -22,6 +22,10 @@ const { clean, nextAutoGain, gainOf, MAX_BOOST, MAX_CUT } = await import("./rule
 assert.strictEqual(clean({ db: 99 }).db, 32);
 assert.strictEqual(clean({ db: "-99" }).db, -32);
 assert(Math.abs(gainOf(6) - 1.995) < 0.01);
+// Every slider step gives exactly its dB: amplitude gain = 10^(dB/20).
+assert.strictEqual(gainOf(0), 1);
+assert(Math.abs(gainOf(20) - 10) < 1e-12 && Math.abs(gainOf(-20) - 0.1) < 1e-12);
+for (let db = -32; db <= 32; db++) assert(Math.abs(20 * Math.log10(gainOf(db)) - db) < 1e-9, `step ${db} dB`);
 // normalising: quiet rises slowly, loud falls fast, silence holds, no boost into clipping, limits kept
 assert.strictEqual(nextAutoGain(0, -30, -20), 0.15);
 assert.strictEqual(nextAutoGain(0, -4, -1), -1.5);

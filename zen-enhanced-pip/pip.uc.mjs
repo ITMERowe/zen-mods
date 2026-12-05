@@ -32,21 +32,13 @@ SOFTWARE.
 // Modified November 2026: ported from Natsumi Browser to run on its own in Zen.
 // This modified version is distributed under the GPLv3 (see LICENSE).
 
-const ucApi = {
-    Prefs: {
-        get(name) {
-            const type = Services.prefs.getPrefType(name);
-            return {
-                exists: () => type !== Services.prefs.PREF_INVALID,
-                get value() {
-                    if (type === Services.prefs.PREF_BOOL) return Services.prefs.getBoolPref(name);
-                    if (type === Services.prefs.PREF_INT) return Services.prefs.getIntPref(name);
-                    if (type === Services.prefs.PREF_STRING) return Services.prefs.getStringPref(name);
-                    return undefined;
-                },
-            };
-        },
-    },
+// A pref's value, or undefined when it is not set.
+const pref = name => {
+    switch (Services.prefs.getPrefType(name)) {
+        case Services.prefs.PREF_BOOL: return Services.prefs.getBoolPref(name);
+        case Services.prefs.PREF_INT: return Services.prefs.getIntPref(name);
+        case Services.prefs.PREF_STRING: return Services.prefs.getStringPref(name);
+    }
 };
 
 // Adjust this as needed
@@ -89,8 +81,8 @@ function setScrollAttribute(timeout = 100) {
 
 function zoomPictureInPicture(event) {
     let scrollToMoveDisabled = false;
-    if (ucApi.Prefs.get("natsumi.pip.disable-scroll-to-move").exists()) {
-        scrollToMoveDisabled = ucApi.Prefs.get("natsumi.pip.disable-scroll-to-move").value;
+    if (pref("natsumi.pip.disable-scroll-to-move") !== undefined) {
+        scrollToMoveDisabled = pref("natsumi.pip.disable-scroll-to-move");
     }
 
     if (scrollToMoveDisabled) {
@@ -131,7 +123,7 @@ function zoomPictureInPicture(event) {
     const flooredNewHeight = Math.floor(newHeight);
 
     // Is there any actual change?
-    if (flooredNewWidth === window.innerWidth || flooredNewHeight === window.innerHeight) {
+    if (flooredNewWidth === window.innerWidth && flooredNewHeight === window.innerHeight) {
         return;
     }
 
@@ -162,8 +154,8 @@ function zoomPictureInPicture(event) {
     let newY = event.screenY - (flooredNewHeight * originalMouseRelativeY);
 
     let shouldCenter = false;
-    if (ucApi.Prefs.get("natsumi.pip.center-scale").exists()) {
-        shouldCenter = ucApi.Prefs.get("natsumi.pip.center-scale").value;
+    if (pref("natsumi.pip.center-scale") !== undefined) {
+        shouldCenter = pref("natsumi.pip.center-scale");
     }
 
     if (shouldCenter) {
@@ -180,8 +172,8 @@ function zoomPictureInPicture(event) {
 
 function movePictureInPicture(event) {
     let scrollToMoveDisabled = false;
-    if (ucApi.Prefs.get("natsumi.pip.disable-scroll-to-move").exists()) {
-        scrollToMoveDisabled = ucApi.Prefs.get("natsumi.pip.disable-scroll-to-move").value;
+    if (pref("natsumi.pip.disable-scroll-to-move") !== undefined) {
+        scrollToMoveDisabled = pref("natsumi.pip.disable-scroll-to-move");
     }
 
     if (scrollToMoveDisabled) {
@@ -208,8 +200,8 @@ function movePictureInPicture(event) {
 
     // Account for inverted scroll
     let localMovementMulitplier = movementMultiplier;
-    if (ucApi.Prefs.get("natsumi.browser.invert-scroll").exists) {
-        if (ucApi.Prefs.get("natsumi.browser.invert-scroll").value) {
+    if (pref("natsumi.browser.invert-scroll") !== undefined) {
+        if (pref("natsumi.browser.invert-scroll")) {
             localMovementMulitplier = movementMultiplier * -1;
         }
     }
@@ -220,10 +212,10 @@ function movePictureInPicture(event) {
 
     // Calculate new positions for window
     const newX = Math.floor(Math.min(
-        Math.max(currentX + movedX, 0), movableX + minimumX
+        Math.max(currentX + movedX, minimumX), movableX + minimumX
     ));
     const newY = Math.floor(Math.min(
-        Math.max(currentY + movedY, 0), movableY + minimumY
+        Math.max(currentY + movedY, minimumY), movableY + minimumY
     ));
 
     // Move PiP window and mouse

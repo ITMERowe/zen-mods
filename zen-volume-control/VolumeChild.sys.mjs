@@ -58,12 +58,22 @@ export class ZenVolumeChild extends JSWindowActorChild {
   }
 
   async receiveMessage(message) {
+    if (message.name === "ZenVolume:Level") {
+      // The boost actually heard right now: the slider's dB minus what the limiter is holding back.
+      const levels = [...this.#routed]
+        .filter(([element, route]) => route.boosted && element.isConnected && !element.paused)
+        .map(([, route]) => this.#state.db + route.ceiling.reduction);
+      return levels.length ? Math.min(...levels) : null;
+    }
     if (message.name !== "ZenVolume:Set") return null;
     this.#state = message.data;
     const report = { media: 0, limited: 0, routed: 0, engine: "", autoDb: 0 };
     const document = this.contentWindow?.document;
     if (!document) return report;
-    const elements = new Set([...document.querySelectorAll("video, audio"), ...this.#routed.keys()]);
+    // Videos scrolled out of a feed leave the page: skip them. Their entries stay, because a page may put
+    // the element back, and a Web Audio source cannot be made twice for one element.
+    const routedHere = [...this.#routed.keys()].filter(element => element.isConnected);
+    const elements = new Set([...document.querySelectorAll("video, audio"), ...routedHere]);
     for (const element of elements) {
       report.media++;
       if (!(await this.#apply(element))) report.limited++;
@@ -97,6 +107,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
     if (route) {
       this.#level(route, normalize);
       route.gain.gain.value = volume;
+      this.#ceiling(route, db > 0);
       route.gain.channelCountMode = mono ? "explicit" : "max";
       route.gain.channelCount = mono ? 1 : 2;
       return true;
@@ -109,6 +120,30 @@ export class ZenVolumeChild extends JSWindowActorChild {
     if (!this.#own.has(element)) this.#own.set(element, element.volume);
     element.volume = Math.max(0, Math.min(1, this.#own.get(element) * volume));
     return !mono && !normalize;
+  }
+
+  // Most music already peaks near full scale, so a boost past a few dB hits the digital ceiling and only
+  // clips: it gets harsher, not louder. While boosting, a fast limiter holds peaks just under the ceiling,
+  // so the extra dB raise the quiet and middle parts instead. At 0 dB and below it is out of the path,
+  // because a compressor adds its own makeup gain and the level must stay exact there.
+  #ceiling(route, wanted) {
+    if (wanted === route.boosted) return;
+    route.gain.disconnect();
+    if (wanted) {
+      route.ceiling ??= this.#context.createDynamicsCompressor();
+      const c = route.ceiling;
+      c.threshold.value = -1;
+      c.knee.value = 0;
+      c.ratio.value = 20;
+      c.attack.value = 0.001;
+      c.release.value = 0.1;
+      route.gain.connect(c);
+      c.connect(this.#context.destination);
+    } else {
+      route.ceiling?.disconnect();
+      route.gain.connect(this.#context.destination);
+    }
+    route.boosted = wanted;
   }
 
   // Normalising puts a level meter, an automatic gain and a limiter between the media and the volume.
@@ -143,7 +178,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
   #meter() {
     const window = this.contentWindow;
     if (!window) return;
-    const active = () => [...this.#routed.values()].filter(r => r.leveller);
+    const active = () => [...this.#routed].filter(([element, r]) => r.leveller && element.isConnected).map(([, r]) => r);
     if (!active().length) {
       window.clearInterval(this.#timer);
       this.#timer = 0;
@@ -202,22 +237,23 @@ export class ZenVolumeChild extends JSWindowActorChild {
 
   async #reloadWithCors(element, src) {
     const window = this.contentWindow;
-    const loads = media =>
+    const loads = (media, timeout) =>
       new Promise(done => {
         media.addEventListener("loadedmetadata", () => done(true), { once: true });
         media.addEventListener("error", () => done(false), { once: true });
-        window.setTimeout(() => done(false), 8000);
+        if (timeout) window.setTimeout(() => done(false), timeout);
       });
     const spare = window.document.createElement("audio");
     spare.crossOrigin = "anonymous";
     spare.preload = "metadata";
-    const allowed = loads(spare);
+    const allowed = loads(spare, 8000);
     spare.src = src;
     const ok = await allowed;
     spare.removeAttribute("src");
     spare.load();
     if (!ok || element.currentSrc !== src) return false;
     const { currentTime, paused, playbackRate } = element;
+    // No time limit here: the server already allowed CORS, so a slow server must not cause a second reload.
     const ready = loads(element);
     element.crossOrigin = "anonymous";
     element.load();
@@ -257,7 +293,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
       source.connect(gain);
       gain.connect(this.#context.destination);
       this.#restore(element);
-      const route = { source, gain, leveller: null };
+      const route = { source, gain, leveller: null, ceiling: null, boosted: false };
       this.#routed.set(element, route);
       return route;
     } catch (err) {

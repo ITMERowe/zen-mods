@@ -38,7 +38,9 @@
   copyLink.setAttribute("label", "Copy Link");
   copyLink.addEventListener("command", event => {
     event.stopPropagation();
-    const urls = TabContextMenu.contextTabs.map(t => t.linkedBrowser.currentURI.spec);
+    // An unloaded tab's browser reports about:blank; its real URL is in the session store.
+    const urls = TabContextMenu.contextTabs.map(t =>
+      t.linkedPanel ? t.linkedBrowser.currentURI.spec : SessionStore.getLazyTabValue(t, "url") || t.linkedBrowser.currentURI.spec);
     Cc["@mozilla.org/widget/clipboardhelper;1"]
       .getService(Ci.nsIClipboardHelper)
       .copyString(urls.join("\n"));
