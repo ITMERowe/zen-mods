@@ -35,7 +35,7 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 | [Zen Miniplayer](zen-media-player) | 0.3.0 | Sidebar player for a video playing with sound; hides while paused | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
 | [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.0 | Restyled Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
 | [Zen Volume Control](zen-volume-control) | 0.4.2 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
-| [Zen X Scroll](zen-x-scroll) | 0.1.0 | Opens X's TikTok-style video feed on desktop: scroll or arrow keys for the next video | MIT; based on x-scroll-mode by maiki74 |
+| [Zen X Scroll](zen-x-scroll) | 0.2.0 | Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways. Also a userscript: [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll) | MIT; based on x-scroll-mode by maiki74 |
 | [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.9.0 | Restyled SponsorBlock pages with a live YouTube preview, Skip button in the category colour, and YouTube progress bar; needs the SponsorBlock extension | MIT |
 
 ## Install
