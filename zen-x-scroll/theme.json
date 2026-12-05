@@ -1,0 +1,23 @@
+{
+  "id": "zen-x-scroll",
+  "name": "Zen X Scroll",
+  "description": "Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways.",
+  "author": "ITMERowe (based on x-scroll-mode by maiki74)",
+  "version": "0.2.0",
+  "scripts": {
+    "x-scroll.uc.mjs": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "readme": "README.md",
+  "tags": [
+    "video"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-x-scroll",
+  "ai": "partial"
+}
