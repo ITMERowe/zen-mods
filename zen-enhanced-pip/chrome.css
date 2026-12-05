@@ -958,7 +958,7 @@ body #controls #controls-bottom-gradient {
   }
 }
 
-/* No hover labels on the buttons, and lighter control boxes: smaller, see-through and blurred. */
+/* No hover labels on the buttons, and lighter control boxes: tighter, see-through and blurred. */
 @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
   .tooltip-over-controls::after {
     display: none !important;
@@ -967,6 +967,6 @@ body #controls #controls-bottom-gradient {
   #controls-bottom :is(.start-controls, .center-controls, .end-controls) {
     background-color: color-mix(in srgb, var(--natsumi-mat-hz-background) 45%, transparent) !important;
     backdrop-filter: blur(16px) !important;
-    scale: 0.85;
+    padding: 0 !important; /* a tighter box; the buttons and icons keep their size */
   }
 }
