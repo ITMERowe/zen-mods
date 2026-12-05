@@ -26,14 +26,14 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
 | [Zen Color Picker](zen-color-picker) | 1.1.4 | Clearer space theme editor, with per-space gradients | MIT |
-| [Zen Essentials Gradient](zen-essentials-gradient) | 0.1.0 | Colour gradients on Essentials | From Arc 2.0 by YashjitPal, see README |
+| [Zen Essentials Gradient](zen-essentials-gradient) | 0.1.0 | Colour gradients on Essentials, with a dark overlay on the selected tile so light icons stay visible | From Arc 2.0 by YashjitPal, see README |
 
 ### Media
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Miniplayer](zen-media-player) | 0.3.0 | Sidebar player for a video playing with sound; hides while paused | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
-| [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.0 | Restyled Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
+| [Zen Miniplayer](zen-media-player) | 0.3.0 | Sidebar player for a video playing with sound, always dark; hides while paused and moves up while the downloads/library stack is open | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
+| [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.0 | Restyled, always-dark Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
 | [Zen Volume Control](zen-volume-control) | 0.4.2 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
 | [Zen X Scroll](zen-x-scroll) | 0.2.0 | Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways. Also a userscript: [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll) | MIT; based on x-scroll-mode by maiki74 |
 | [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.9.0 | Restyled SponsorBlock pages with a live YouTube preview, Skip button in the category colour, and YouTube progress bar; needs the SponsorBlock extension | MIT |
