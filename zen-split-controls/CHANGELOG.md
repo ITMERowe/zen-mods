@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2 - 2026-12-02
+- The unloaded copy of a split Essential keeps its icon in the Essentials grid (it showed an empty square).
+
 ## 0.2.1 - 2026-12-01
 - The pane volume icon has the same line thickness as the Picture-in-Picture icon.
 

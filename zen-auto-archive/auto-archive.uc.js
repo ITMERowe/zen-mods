@@ -1,8 +1,8 @@
-// Zen Auto Archive. Every few minutes, in every space:
-//  - a normal tab not opened for 12 hours is archived (saved to a file, then closed);
-//  - a pinned tab or Essential not opened for 12 hours is unloaded and sent back to its pinned page.
+// Zen Auto Archive. On start-up and after sleep, in every space:
+//  - a normal tab not opened for 8 hours is archived (saved to a file, then closed);
+//  - a pinned tab or Essential not opened for 8 hours is unloaded and sent back to its pinned page.
 // "Opened" is Firefox's own last-accessed time, which survives restarts. Anything that might lose work
-// (typed form text, "leave page?" guards, sound, picture-in-picture, camera or microphone) is left alone.
+// (typed form text, sound, picture-in-picture, camera or microphone) is left alone.
 (() => {
   "use strict";
   const HOUR = 3600e3;
@@ -20,7 +20,7 @@
     const out = { archive: [], reset: [] };
     for (const group of groups.values()) {
       if (group.some(t => t.busy)) continue;
-      // Never older than the day the mod was installed, so existing tabs get a full 12 hours first.
+      // Never older than the day the mod was installed, so existing tabs get a full 8 hours first.
       const used = Math.max(installedAt, ...group.map(t => t.lastUsed));
       if (!(now - used >= maxAge)) continue;
       for (const t of group) {
@@ -43,8 +43,8 @@
     bool: (name, fallback) => Services.prefs.getBoolPref("zaa." + name, fallback),
     // Hours may be typed as text in about:config (for example "0.5").
     hours: () => {
-      const n = parseFloat(Services.prefs.getStringPref("zaa.hours", "12"));
-      return n > 0 ? n : 12;
+      const n = parseFloat(Services.prefs.getStringPref("zaa.hours", "8"));
+      return n > 0 ? n : 8;
     },
   };
   const time = (name, fallback) => Number(Services.prefs.getStringPref("zaa." + name, "")) || fallback;
@@ -81,24 +81,16 @@
   const describe = copies => {
     const real = copies.find(c => c.tab._zenContentsVisible && c.tab.linkedPanel) || copies.find(c => c.tab.linkedPanel) || copies[0];
     const { tab, win } = real;
+    // "Leave page?" guards are ignored: sites like GitHub set them on every page. Typed text is checked below.
     let busy = copies.some(({ tab: t }) =>
       t.selected || t.closing || FLAGS.some(a => t.hasAttribute(a)) ||
-      (t.linkedPanel && (t.linkedBrowser?.hasBeforeUnload || t.linkedBrowser?._sharingState?.webRTC)));
-    let state = null;
-    try {
-      state = win.SessionStore.getTabState(tab);
-      const data = JSON.parse(state);
-      // Text typed into a page and not yet sent would be lost.
-      if (data.formdata && Object.keys(data.formdata).length) busy = true;
-    } catch (err) {
-      busy = true; // when in doubt, leave it
-    }
+      (t.linkedPanel && t.linkedBrowser?._sharingState?.webRTC));
     const pinnedUrl = tab._zenPinnedInitialState?.entry?.url || "";
     const loaded = !!tab.linkedPanel;
     const currentUrl = loaded ? tab.linkedBrowser.currentURI.spec : win.SessionStore.getLazyTabValue(tab, "url") || tab.linkedBrowser?.currentURI?.spec;
     const group = tab.group?.hasAttribute("split-view-group") ? tab.group : null;
     return {
-      copies, win, tab, state, busy, pinnedUrl,
+      copies, win, tab, state: null, busy, pinnedUrl,
       pinned: tab.pinned,
       split: group,
       lastUsed: Math.max(...copies.map(c => (Number.isFinite(c.tab.lastAccessed) ? c.tab.lastAccessed : Date.now()))),
@@ -106,6 +98,18 @@
       url: currentUrl || "",
       title: tab.label,
     };
+  };
+
+  // Reading a tab's full session state is slow, so it is done only for tabs about to be archived or reset.
+  const readState = item => {
+    try {
+      item.state = item.win.SessionStore.getTabState(item.tab);
+      const data = JSON.parse(item.state);
+      // Text typed into a page and not yet sent would be lost.
+      if (data.formdata && Object.keys(data.formdata).length) item.busy = true;
+    } catch (err) {
+      item.busy = true; // when in doubt, leave it
+    }
   };
 
   // ---- Acting ------------------------------------------------------------------------------------
@@ -172,12 +176,18 @@
     running = true;
     try {
       const items = (await allTabs()).map(describe);
-      const plan = decide(items, Date.now(), {
+      const now = Date.now();
+      const options = {
         maxAge: pref.hours() * HOUR,
-        installedAt: time("installed-at", Date.now()),
+        installedAt: time("installed-at", now),
         archive: pref.bool("archive", true),
         reset: pref.bool("reset-pinned", true),
-      });
+      };
+      let plan = decide(items, now, options);
+      const candidates = [...plan.archive, ...plan.reset];
+      candidates.forEach(readState);
+      // A tab with typed text blocks its whole split, so plan again with what was found.
+      if (candidates.some(i => i.busy)) plan = decide(items, now, options);
       await archiveTabs(plan.archive);
       await resetPinned(plan.reset);
       return { archived: plan.archive.map(i => i.title), reset: plan.reset.map(i => i.title) };
@@ -194,23 +204,21 @@
   const tick = () => {
     if (windows()[0] === window) sweep();
   };
-  let timer = null;
   let first = null;
   const soon = delay => {
     clearTimeout(first);
     first = setTimeout(tick, delay);
   };
-  const wake = { observe: () => soon(60e3) }; // after sleep, give the network and Zen a minute
+  const wake = { observe: () => soon(0) }; // right on wake
   Services.obs.addObserver(wake, "wake_notification");
   window.addEventListener("unload", () => {
     clearTimeout(first);
-    clearInterval(timer);
     Services.obs.removeObserver(wake, "wake_notification");
   }, { once: true });
 
+  // Only on start-up and wake, never while in use, so a tab never vanishes mid-session.
   SessionStore.promiseAllWindowsRestored.then(() => {
-    soon(2 * 60e3);
-    timer = setInterval(tick, 5 * 60e3);
+    soon(10e3);
   });
 
   window.zenAutoArchive = { sweep, file: FILE }; // for the browser console and the tests

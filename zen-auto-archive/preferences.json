@@ -4,11 +4,12 @@
     "label": "Time before a tab is archived or reset",
     "type": "dropdown",
     "placeholder": false,
-    "defaultValue": "12",
+    "defaultValue": "8",
     "options": [
       { "label": "1 hour", "value": "1" },
       { "label": "3 hours", "value": "3" },
       { "label": "6 hours", "value": "6" },
+      { "label": "8 hours", "value": "8" },
       { "label": "12 hours", "value": "12" },
       { "label": "24 hours", "value": "24" },
       { "label": "2 days", "value": "48" },

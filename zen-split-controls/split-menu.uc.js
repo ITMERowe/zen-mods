@@ -41,7 +41,16 @@
         `<clipPath id="c"><rect x="2.7" y="2.7" width="10.6" height="10.6" rx="1.8"/></clipPath>` +
         `<rect clip-path="url(#c)" x="${x}" y="${y}" width="${w}" height="${h}"/></g></svg>`
     );
-  const zenIcon = name => `url("chrome://browser/skin/zen-icons/${name}.svg")`;
+  // Icons from qumeqa/zen-icons; names it lacks fall back to Zen's own files. Colour comes from CSS fill.
+  const PACK_ICONS = {
+    back: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9.75 13L7.01274 10.2627C6.22071 9.47071 5.82469 9.07469 5.67631 8.61803C5.5458 8.21635 5.5458 7.78365 5.67631 7.38197C5.82469 6.92531 6.22071 6.52929 7.01274 5.73726L9.75 3' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+    forward: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6.25 13L8.98726 10.2627C9.77929 9.47071 10.1753 9.07469 10.3237 8.61803C10.4542 8.21635 10.4542 7.78365 10.3237 7.38197C10.1753 6.92531 9.77929 6.52929 8.98726 5.73726L6.25 3' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+    reload: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 13.5C4.96243 13.5 2.5 11.0376 2.5 8C2.5 4.96243 4.96243 2.5 8 2.5C11.0376 2.5 13.5 4.96243 13.5 8C13.5 9.51878 12.8844 10.8938 11.8891 11.8891L8.5 8.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+    close: "url(\"data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 9L4 4M9 9L14 14M9 9L14 4M9 9L4 14' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+    link: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.46424 8.70709L3.40358 7.64643C2.84097 7.08382 2.5249 6.32076 2.5249 5.52511C2.5249 4.72946 2.84097 3.9664 3.40358 3.40379C3.96619 2.84118 4.72925 2.52511 5.5249 2.52511C6.32055 2.52511 7.08361 2.84118 7.64622 3.40379L8.70688 4.46445M11.5353 7.29288L12.596 8.35354C13.1586 8.91615 13.4746 9.67921 13.4746 10.4749C13.4746 11.2705 13.1586 12.0336 12.596 12.5962C12.0334 13.1588 11.2703 13.4749 10.4746 13.4749C9.679 13.4749 8.91594 13.1588 8.35333 12.5962L7.29267 11.5355M6.07888 6.07909L9.96487 9.96508' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
+    sliders: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6.5 4.5C6.5 5.60457 5.60457 6.5 4.5 6.5C3.39543 6.5 2.5 5.60457 2.5 4.5C2.5 3.39543 3.39543 2.5 4.5 2.5C5.60457 2.5 6.5 3.39543 6.5 4.5ZM6.5 4.5H12.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M9.5 11.5C9.5 12.6046 10.3954 13.5 11.5 13.5C12.6046 13.5 13.5 12.6046 13.5 11.5C13.5 10.3954 12.6046 9.5 11.5 9.5C10.3954 9.5 9.5 10.3954 9.5 11.5ZM9.5 11.5H3.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\")",
+  };
+  const zenIcon = name => PACK_ICONS[name] || `url("chrome://browser/skin/zen-icons/${name}.svg")`;
   const items = [
     ["right", "Add Right Split", [8, 2, 6, 12]],
     ["left", "Add Left Split", [2, 2, 6, 12]],
@@ -123,9 +132,11 @@
     // An unloaded copy has no icon, and a loading page clears it until its own arrives. Show the
     // original's icon whenever there is none.
     const keepIcon = () => {
-      if (stand.closing || stand.getAttribute("image") || !shownImage) return;
-      stand.setAttribute("image", shownImage);
-      if (stand.hasAttribute("zen-essential") && gridImage) stand.style.setProperty("--zen-essential-tab-icon", gridImage);
+      if (stand.closing || !shownImage) return;
+      if (!stand.getAttribute("image")) stand.setAttribute("image", shownImage);
+      // The Essentials grid draws this variable, not the image attribute, so fill it on its own.
+      if (stand.hasAttribute("zen-essential") && !stand.style.getPropertyValue("--zen-essential-tab-icon"))
+        stand.style.setProperty("--zen-essential-tab-icon", gridImage || `url("${shownImage}")`);
     };
     const later = () => setTimeout(keepIcon, 0); // after Zen has redrawn the icon itself
     stand.addEventListener("TabAttrModified", later);
@@ -358,11 +369,11 @@
     await selectPane(container);
     const o = orig.getBoundingClientRect();
     const p = own.getBoundingClientRect();
-    orig._zscSaved ??= [orig.style.position, orig.style.left, orig.style.top]; // keep the true original
+    orig._zenParkedStyle ??= [orig.style.position, orig.style.left, orig.style.top]; // keep the true original; key shared with zen-center-bar
     const restore = () => {
-      if (!orig._zscSaved) return;
-      [orig.style.position, orig.style.left, orig.style.top] = orig._zscSaved;
-      orig._zscSaved = null;
+      if (!orig._zenParkedStyle) return;
+      [orig.style.position, orig.style.left, orig.style.top] = orig._zenParkedStyle;
+      orig._zenParkedStyle = null;
       window.removeEventListener("popuphidden", onHidden, true);
     };
     const onHidden = e => e.target.localName === "panel" && restore();
@@ -554,8 +565,9 @@
     try {
       let rgb = null;
       if (/^(https?|file|data):/.test(browser.currentURI?.spec || "")) {
-        // The visible part of the page, at quarter size; only its top rows are read.
-        const bitmap = await browser.browsingContext?.currentWindowGlobal?.drawSnapshot(null, 0.25, "white");
+        // Only the page's top 8px strip, at quarter size: a full-page capture every 700ms costs GPU time.
+        const strip = new DOMRect(0, 0, Math.max(1, browser.clientWidth), 8);
+        const bitmap = await browser.browsingContext?.currentWindowGlobal?.drawSnapshot(strip, 0.25, "white");
         if (bitmap?.width) {
           sampler.width = bitmap.width;
           sampler.height = Math.min(2, bitmap.height);

@@ -32,21 +32,13 @@ SOFTWARE.
 // Modified November 2026: ported from Natsumi Browser to run on its own in Zen.
 // This modified version is distributed under the GPLv3 (see LICENSE).
 
-const ucApi = {
-    Prefs: {
-        get(name) {
-            const type = Services.prefs.getPrefType(name);
-            return {
-                exists: () => type !== Services.prefs.PREF_INVALID,
-                get value() {
-                    if (type === Services.prefs.PREF_BOOL) return Services.prefs.getBoolPref(name);
-                    if (type === Services.prefs.PREF_INT) return Services.prefs.getIntPref(name);
-                    if (type === Services.prefs.PREF_STRING) return Services.prefs.getStringPref(name);
-                    return undefined;
-                },
-            };
-        },
-    },
+// A pref's value, or undefined when it is not set.
+const pref = name => {
+    switch (Services.prefs.getPrefType(name)) {
+        case Services.prefs.PREF_BOOL: return Services.prefs.getBoolPref(name);
+        case Services.prefs.PREF_INT: return Services.prefs.getIntPref(name);
+        case Services.prefs.PREF_STRING: return Services.prefs.getStringPref(name);
+    }
 };
 const getMajorFirefoxVersion = () => parseInt((Services.appinfo.platformVersion || Services.appinfo.version).split(".", 1)[0]);
 // Artwork and icon addresses come from web pages: keep them inside the quotes of url('...').
@@ -100,7 +92,7 @@ class NatsumiMiniplayerCounter {
     }
 
     updateCount() {
-        const miniplayers = this._miniplayerContainer.querySelectorAll(".natsumi-miniplayer:not([hidden])");
+        const miniplayers = this._miniplayerContainer.querySelectorAll(".natsumi-miniplayer:not([hidden]):not([playing=\"false\"])");
         this._visibleMiniplayers = miniplayers.length;
 
         while (this._visibleMiniplayers !== this.node.childElementCount) {
@@ -129,6 +121,7 @@ class NatsumiMiniplayerCounter {
         // Get scrolled amount on container element (not the event)
         let currentScroll = this._miniplayerContainer.scrollLeft;
         let containerWidth = this._miniplayerContainer.getBoundingClientRect().width;
+        if (!this._visibleMiniplayers || !containerWidth) return; // nothing shown, or the sidebar is hidden
         let shouldScroll = containerWidth + 5;
         let currentPlayerIndex = Math.floor((currentScroll + (containerWidth / 2)) / shouldScroll);
 
@@ -232,7 +225,7 @@ class NatsumiMiniplayer {
         let playPauseAvailable = availableButtons.includes("playpause");
         let nextTrackAvailable = availableButtons.includes("nexttrack");
         let prevTrackAvailable = availableButtons.includes("previoustrack");
-        let pipAvailable = ucApi.Prefs.get("media.videocontrols.picture-in-picture.video-toggle.enabled").value;
+        let pipAvailable = pref("media.videocontrols.picture-in-picture.video-toggle.enabled");
 
         // Generate node
         let nodeString = `
@@ -244,6 +237,7 @@ class NatsumiMiniplayer {
                             <div class="natsumi-miniplayer-site-name"></div>
                         </div>
                         <div class="natsumi-miniplayer-pin-button"></div>
+                        <div class="natsumi-miniplayer-close-button" tooltiptext="Close"></div>
                     </div>
                     <div class="natsumi-miniplayer-title-container">
                         <div class="natsumi-miniplayer-title-scrollable">
@@ -282,6 +276,15 @@ class NatsumiMiniplayer {
         this._node.querySelector(".natsumi-miniplayer-site-container").addEventListener("click", () => {
             window.gBrowser.selectedTab = this._tab;
         });
+        this._node.querySelector(".natsumi-miniplayer-close-button").addEventListener("click", () => {
+            // Stays closed until the tab goes to another page (see progressListener.onLocationChange).
+            this._tab.natsumiMiniplayerDismissed = true;
+            if (this._tab.linkedBrowser.browsingContext.mediaController.isPlaying) {
+                this._tab.linkedBrowser.browsingContext.mediaController.pause("user");
+            }
+            this.destroy();
+            this._tab.natsumiMiniplayer = null;
+        });
         this._node.querySelector(".natsumi-miniplayer-mute-button").addEventListener("click", () => {
             this.toggleMute();
         });
@@ -312,14 +315,17 @@ class NatsumiMiniplayer {
         this._node.querySelector(".natsumi-miniplayer-scrubber").addEventListener("wheel", (event) => {
             this.handleScrubber(event, true);
         });
+        // One signal removes every window listener in destroy().
+        this._windowListeners = new AbortController();
+        const signal = this._windowListeners.signal;
         window.addEventListener("mousemove", (event) => {
             if (this.scrubberDrag) {
                 this.handleScrubber(event);
             }
-        });
+        }, {signal});
         window.addEventListener("mouseup", () => {
             this.scrubberDrag = false;
-        })
+        }, {signal});
 
         for (let pinButton of this._node.querySelectorAll(".natsumi-miniplayer-pin-button")) {
             pinButton.addEventListener("click", () => {
@@ -342,7 +348,7 @@ class NatsumiMiniplayer {
         this._node.style.setProperty("--natsumi-miniplayer-artwork", cssUrl(this.artwork));
         this._node.style.setProperty("--natsumi-miniplayer-site-icon", cssUrl(this.siteIcon));
 
-        if (!this.artwork.endsWith("defaultFavicon.svg")) {
+        if (this.artwork && !this.artwork.endsWith("defaultFavicon.svg")) {
             // Only add has artwork attribute if the artwork is not the default favicon
             this._node.setAttribute("miniplayer-has-artwork", "");
         }
@@ -367,7 +373,7 @@ class NatsumiMiniplayer {
             }
 
             this.titleAnimationScheduler = setTimeout(() => {
-                this._node.querySelector(".natsumi-miniplayer-title-scrollable").setAttribute("animate-overflow", "");
+                this._node?.querySelector(".natsumi-miniplayer-title-scrollable").setAttribute("animate-overflow", "");
             }, 4000);
         });
         this._node.querySelector(".natsumi-miniplayer-author-scrollable").addEventListener("animationend", () => {
@@ -378,20 +384,19 @@ class NatsumiMiniplayer {
             }
 
             this.authorAnimationScheduler = setTimeout(() => {
-                this._node.querySelector(".natsumi-miniplayer-author-scrollable").setAttribute("animate-overflow", "");
+                this._node?.querySelector(".natsumi-miniplayer-author-scrollable").setAttribute("animate-overflow", "");
             }, 4000);
         });
-        Services.prefs.addObserver("natsumi.miniplayer.disable-text-scrolling", () => {
-            this.refreshMetadataAnimations();
-        })
+        this._prefObserver = () => this.refreshMetadataAnimations();
+        Services.prefs.addObserver("natsumi.miniplayer.disable-text-scrolling", this._prefObserver);
 
         // Set key event listeners
         window.addEventListener("keydown", (event) => {
             this.onKeyDown(event);
-        });
+        }, {signal});
         window.addEventListener("keyup", (event) => {
             this.onKeyUp(event);
-        });
+        }, {signal});
 
         // Set up animations
         this.refreshMetadataAnimations();
@@ -408,8 +413,8 @@ class NatsumiMiniplayer {
         );
 
         // Pin miniplayer if required
-        if (ucApi.Prefs.get("natsumi.miniplayer.pin-by-default").exists) {
-            let shouldPin = ucApi.Prefs.get("natsumi.miniplayer.pin-by-default").value;
+        if (pref("natsumi.miniplayer.pin-by-default") !== undefined) {
+            let shouldPin = pref("natsumi.miniplayer.pin-by-default");
             if (shouldPin) {
                 this.pinMiniplayer();
             }
@@ -451,8 +456,8 @@ class NatsumiMiniplayer {
             return;
         }
 
-        if (ucApi.Prefs.get("natsumi.miniplayer.disable-text-scrolling").exists) {
-            scrollingDisabled = ucApi.Prefs.get("natsumi.miniplayer.disable-text-scrolling").value;
+        if (pref("natsumi.miniplayer.disable-text-scrolling") !== undefined) {
+            scrollingDisabled = pref("natsumi.miniplayer.disable-text-scrolling");
         }
 
         // Get title and author
@@ -517,6 +522,7 @@ class NatsumiMiniplayer {
 
         if (scheduleTitleOverflow || scheduleAuthorOverflow) {
             this.globalAnimationScheduler = setTimeout(() => {
+                if (!this._node) return;
                 if (scheduleTitleOverflow) {
                     this._node.querySelector(".natsumi-miniplayer-title-scrollable").setAttribute("animate-overflow", "");
                 }
@@ -532,10 +538,10 @@ class NatsumiMiniplayer {
         this.artist = this._mediaMetadata.artist || null;
         this.album = this._mediaMetadata.album || null;
         this.title = this._mediaMetadata.title || null;
-        this.artwork = this._mediaMetadata.artwork || null;
+        // Sites may send an empty artwork list.
+        this.artwork = this._mediaMetadata.artwork?.[0]?.src || null;
 
         if (this.artwork) {
-            this.artwork = this.artwork[0].src;
 
             if (this._node) {
                 let usedArtwork;
@@ -550,7 +556,8 @@ class NatsumiMiniplayer {
                     usedArtwork = this.siteIcon;
                 }
 
-                this.getAverageColor(usedArtwork).then((averageColor) => {
+                // A broken or missing image gives no colour, which clears the old one.
+                this.getAverageColor(usedArtwork).catch(() => null).then((averageColor) => {
                     if (!this._node) return;
                     if (averageColor) {
                         this._node.style.setProperty("--natsumi-miniplayer-artwork-color", `rgb(${averageColor.r}, ${averageColor.g}, ${averageColor.b})`);
@@ -667,6 +674,11 @@ class NatsumiMiniplayer {
         temporaryCanvas.remove();
         temporaryImage.remove();
 
+        // Every sampled pixel transparent: no colour to take.
+        if (!rArray.length) {
+            return;
+        }
+
         // Calculate average color
         const averageColors = [
             Math.round(rArray.reduce((a, b) => a + b, 0) / rArray.length),
@@ -721,7 +733,7 @@ class NatsumiMiniplayer {
         let playPauseAvailable = availableButtons.includes("playpause");
         let nextTrackAvailable = availableButtons.includes("nexttrack");
         let prevTrackAvailable = availableButtons.includes("previoustrack");
-        let pipAvailable = ucApi.Prefs.get("media.videocontrols.picture-in-picture.video-toggle.enabled").value;
+        let pipAvailable = pref("media.videocontrols.picture-in-picture.video-toggle.enabled");
 
         if (this.usesAlternateButtonSet()) {
             nextTrackAvailable = availableButtons.includes("seekforward");
@@ -737,6 +749,7 @@ class NatsumiMiniplayer {
         // Set play states
         this._node.setAttribute("muted", this.isMuted);
         this._node.setAttribute("playing", this.isPlaying);
+        document.body.natsumiMiniplayerCounter?.updateCount(); // paused players are hidden (chrome.css)
 
         // Stop scrubber if not playing
         // For FF152+, this is already handled by checking for playbackRate = 0
@@ -811,6 +824,10 @@ class NatsumiMiniplayer {
     }
 
     handleScrubber(event, isScroll = false) {
+        // Live streams have no length to seek in.
+        if (!(this.duration > 0)) {
+            return;
+        }
         let newPosition;
         const scrubber = this._node.querySelector(".natsumi-miniplayer-scrubber");
 
@@ -824,8 +841,8 @@ class NatsumiMiniplayer {
                 scrollAmount = event.deltaY * -1;
             }
 
-            if (ucApi.Prefs.get("natsumi.browser.invert-scroll").exists) {
-                if (ucApi.Prefs.get("natsumi.browser.invert-scroll").value) {
+            if (pref("natsumi.browser.invert-scroll") !== undefined) {
+                if (pref("natsumi.browser.invert-scroll")) {
                     scrollAmount = scrollAmount * -1;
                 }
             }
@@ -901,6 +918,7 @@ class NatsumiMiniplayer {
         this.scrubberLoop = setInterval(() => {
             if (!this._node) {
                 this.resetScrubberUpdate();
+                return;
             }
 
             this.position++;
@@ -1018,13 +1036,17 @@ class NatsumiMiniplayer {
     }
 
     async destroy() {
-        // Remove window event handlers
-        window.removeEventListener("keydown", (event) => {
-            this.onKeyDown(event);
-        });
-        window.removeEventListener("keyup", (event) => {
-            this.onKeyUp(event);
-        });
+        // Remove window listeners, the pref observer and every timer, so nothing keeps this player alive.
+        this._windowListeners?.abort();
+        if (this._prefObserver) {
+            Services.prefs.removeObserver("natsumi.miniplayer.disable-text-scrolling", this._prefObserver);
+            this._prefObserver = null;
+        }
+        clearTimeout(this.titleAnimationScheduler);
+        clearTimeout(this.authorAnimationScheduler);
+        clearTimeout(this.globalAnimationScheduler);
+        clearTimeout(this.scrubberScrollTimeout);
+        this.resetScrubberUpdate();
 
         if (this._node && this._node.parentNode) {
             this._node.parentNode.removeChild(this._node);
@@ -1035,8 +1057,52 @@ class NatsumiMiniplayer {
     }
 }
 
+// Asks every frame of the tab, embedded players in iframes included, whether a video with a picture is
+// playing with sound (see VideoProbe.sys.mjs). Registered once for the whole browser.
+try {
+    const probe = "chrome://sine/content/zen-media-player/VideoProbe.sys.mjs";
+    ChromeUtils.registerWindowActor("NatsumiVideo", {
+        parent: { esModuleURI: probe },
+        child: { esModuleURI: probe },
+        // The browser side accepts no requests from pages, so page processes may hold this actor.
+        safeForUntrustedWebProcess: true,
+        allFrames: true,
+        matches: ["http://*/*", "https://*/*"],
+        messageManagerGroups: ["browsers"],
+    });
+} catch (e) {
+    if (e.name !== "NotSupportedError") console.error(e); // NotSupportedError: an earlier window registered it
+}
+
+async function hasPlayingVideo(tab) {
+    const ask = async context => {
+        let here = false;
+        try {
+            // A frame that never answers (it is mid-navigation) counts as no video after a second.
+            here = await Promise.race([
+                context.currentWindowGlobal?.getActor("NatsumiVideo").sendQuery("NatsumiVideo:HasVideo"),
+                new Promise(resolve => setTimeout(resolve, 1000, false)),
+            ]);
+        } catch (e) {} // frames the actor does not cover (browser pages) answer nothing
+        if (here === true) return true;
+        const answers = await Promise.all(context.children.map(ask));
+        return answers.includes(true);
+    };
+    const top = tab.linkedBrowser?.browsingContext;
+    return top ? ask(top) : false;
+}
+
 async function registerMiniplayer(tab) {
-    if (tab.natsumiMiniplayer) {
+    // Only a video playing with sound gets a player: muted autoplay (Twitter feed) sets no soundplaying,
+    // and audio-only sites (Spotify) have no <video> with a picture.
+    if (tab.natsumiMiniplayer || tab.natsumiMiniplayerDismissed || tab._natsumiChecking || !tab.hasAttribute("soundplaying")) {
+        return;
+    }
+
+    tab._natsumiChecking = true;
+    const isVideo = await hasPlayingVideo(tab);
+    tab._natsumiChecking = false;
+    if (!isVideo || tab.natsumiMiniplayer || tab.closing) {
         return;
     }
 
@@ -1137,6 +1203,7 @@ if (getMajorFirefoxVersion() >= 154) {
 } else {
     window.gBrowser.addEventListener("DOMAudioPlaybackStarted", (event) => {
         let tab = window.gBrowser.getTabForBrowser(event.target);
+        if (!tab) return; // sidebar and extension panel browsers are not tabs
 
         if (!tab.natsumiMiniplayer) {
             registerMiniplayer(tab);
@@ -1158,6 +1225,7 @@ if (getMajorFirefoxVersion() >= 154) {
     // Destroy miniplayer when audio stops playing (UNLESS metadata still exists)
     window.gBrowser.addEventListener("DOMAudioPlaybackStopped", (event) => {
         let tab = window.gBrowser.getTabForBrowser(event.target);
+        if (!tab) return;
         if (tab.natsumiMiniplayer) {
             try {
                 // If this is successful, the metadata still exists
@@ -1175,7 +1243,12 @@ if (getMajorFirefoxVersion() >= 154) {
 }
 
 // Add event listener for reloads
-let progressListener = {"onStateChange": (browser, webProgress) => {
+let progressListener = {"onLocationChange": (browser, webProgress) => {
+    // A new page or video (YouTube navigates without reloading) brings a closed player back.
+    if (!webProgress.isTopLevel) return;
+    let tab = window.gBrowser.getTabForBrowser(browser);
+    if (tab) delete tab.natsumiMiniplayerDismissed;
+}, "onStateChange": (browser, webProgress) => {
     let tab = window.gBrowser.getTabForBrowser(browser.browsingContext.topFrameElement);
     if (!tab) {
         return;
