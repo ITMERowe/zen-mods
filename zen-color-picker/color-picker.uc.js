@@ -13,12 +13,14 @@
   const $ = id => document.getElementById(id);
 
   // ---- per-space extras, kept in a pref so Zen's own theme object stays untouched ----
+  // null when the saved text cannot be read: then nothing is saved, so other spaces' gradients survive.
   const readAll = () => {
-    try { return JSON.parse(Services.prefs.getStringPref(PREF, "{}")) || {}; } catch { return {}; }
+    try { return JSON.parse(Services.prefs.getStringPref(PREF, "{}")) || {}; } catch { return null; }
   };
-  const extras = uuid => readAll()[uuid] ?? {};
+  const extras = uuid => readAll()?.[uuid] ?? {};
   const saveExtras = (uuid, patch) => {
     const all = readAll();
+    if (!all) return console.error("[zen-color-picker] saved gradients unreadable, not saving:", PREF);
     all[uuid] = { ...all[uuid], ...patch };
     Services.prefs.setStringPref(PREF, JSON.stringify(all));
   };
@@ -48,7 +50,7 @@
   };
   await P.promiseInitialized;
   // If Zen still painted a space before the hooks were in, drop those cached backgrounds and repaint.
-  for (const [uuid, x] of Object.entries(readAll())) if (x?.gradient?.on) P.invalidateGradientCache(uuid);
+  for (const [uuid, x] of Object.entries(readAll() ?? {})) if (x?.gradient?.on) P.invalidateGradientCache(uuid);
   P.onWorkspaceChange(gZenWorkspaces.getActiveWorkspace());
 
   // ---- UI helpers (textContent only) ----
