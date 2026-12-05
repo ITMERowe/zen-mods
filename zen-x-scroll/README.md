@@ -1,5 +1,13 @@
 # Zen X Scroll
 
+**X's TikTok-style video feed, on desktop.** Full-screen any video on x.com and it opens in X's
+full-screen video feed: scroll down for the next video, close to land right back where you were.
+
+- 🎬 **One click in:** the video grows out of the timeline into the feed while the page dims.
+- ⏱️ **No lost second:** the video carries on from where it was, both ways.
+- 🧹 **Just the video:** the likes / replies / views column is hidden, so the video is bigger.
+- ↩️ **Back where you were:** close (X's button, Back or Esc) and the video shrinks back into its post.
+
 Based on [x-scroll-mode](https://github.com/maiki74/x-scroll-mode) by maiki74 (MIT, see `LICENSE`).
 Also at [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll), with a userscript for other browsers: this
 folder is a copy. `x-scroll.user.js` is all of it; the mod runs that file in x.com pages.
@@ -21,6 +29,9 @@ X's internal names, so an X update can break it.
 
 ## Install
 
-Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. With Zen closed, copy
+Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add
+`https://github.com/ITMERowe/zen-mods/tree/main/zen-x-scroll`.
+
+Manual install: with Zen closed, copy
 this folder into `<profile>\chrome\sine-mods\`, back up `mods.json`, add an entry under the folder name
 (the contents of `theme.json` plus `"enabled": true` and `"no-updates": true`), then start Zen.

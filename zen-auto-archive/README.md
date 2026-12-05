@@ -1,48 +1,64 @@
 # Zen Auto Archive
 
-Keeps every space tidy, much as Arc's auto-archive does.
+**Arc's auto-archive, for Zen.** Tabs you stopped using clean themselves up, in every space, and you never
+lose one mid-session.
 
-- **Normal tabs** not opened for **8 hours** are archived: saved to a file, then closed.
-- **Pinned tabs and Essentials** not opened for 8 hours stay where they are, are **unloaded** and go back
-  to their **pinned page**.
-- It covers **all spaces**, whether you are in them or not.
+- 🧹 **Normal tabs** left unopened for **8 hours** are archived: saved to a file, then closed.
+- 📌 **Pinned tabs and Essentials** stay where they are, but are **unloaded** and reset to their
+  **pinned page**, so they are fresh the next time you click them.
+- 🌐 **Every space**, whether you are in it or not.
+- 🛡️ **Never while you browse.** It only checks about 10 seconds after start-up and the moment your
+  computer wakes, so nothing disappears while you work.
 
-It checks only about 10 seconds after start-up and the moment the computer wakes, never while you are
-using Zen, so a tab never disappears mid-session.
-The 8 hours are real time, so time with Zen closed counts. When you first install it, every existing
-tab gets a full 8 hours.
+The 8 hours are real time, so time with Zen closed counts. When you first install it, every existing tab
+gets a full 8 hours.
 
-## Left alone
+## What it never touches
 
-The selected tab; a tab playing sound, in picture-in-picture or using the camera or microphone; a page
-with typed text not yet sent ("leave page?" guards alone do not count); several tabs you have selected together; Glance
-tabs and live folder tabs. A split view counts as one: it is kept while any of its tabs is recent or must
-be left alone. These checks rely on what the browser reports, so a web app that keeps unsaved work in
-some other way can still be closed.
+- the selected tab
+- a tab playing sound, in picture-in-picture, or using the camera or microphone
+- a page with typed text not yet sent ("leave page?" guards alone do not count)
+- several tabs you have selected together
+- Glance tabs and live folder tabs
+
+A split view counts as one: it is kept while any of its tabs is recent or must be left alone. These checks
+rely on what the browser reports, so a web app that keeps unsaved work in some other way can still be
+closed.
 
 ## Getting a tab back
 
 - **Ctrl+Shift+T** reopens recently closed tabs. Zen keeps only the latest 25 per window.
 - The archive (the latest 500 tabs) is kept in `zen-auto-archive.json` in your profile folder
-  (`about:profiles`, "Root Directory"). It holds your browsing addresses and page state, so keep it private.
+  (`about:profiles`, "Root Directory"). It holds your browsing addresses and page state, so keep it
+  private.
 
 ## Settings
 
-In Sine's settings for this mod: pick the **time before a tab is archived or reset** (1 hour to 30 days,
-8 hours by default), and switch archiving or pinned-tab reset off. A new time applies from the next
-check (next start-up or wake). For another value, set the text
+In Sine's settings for this mod:
+- pick the **time before a tab is archived or reset** (1 hour to 30 days, 8 hours by default)
+- switch archiving or pinned-tab reset off
+
+A new time applies from the next check (next start-up or wake). For another value, set the text
 preference `zaa.hours` in `about:config`.
 
 ## Install
 
-Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. With Zen closed, copy
-this folder to `<profile>\chrome\sine-mods\zen-auto-archive`, back up `mods.json`, add an entry under
-`"zen-auto-archive"` (the contents of `theme.json` plus `"enabled": true` and `"no-updates": true`),
-then start Zen.
+Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add
+`https://github.com/ITMERowe/zen-mods/tree/main/zen-auto-archive`.
+
+Manual install: with Zen closed, copy this folder to `<profile>\chrome\sine-mods\zen-auto-archive`, back up
+`mods.json`, add an entry under `"zen-auto-archive"` (the contents of `theme.json` plus `"enabled": true`
+and `"no-updates": true`), then start Zen.
 
 ## Tested
 
-`node test.js` checks the rules. A headless run on Zen 1.24.3b with two spaces and aged tabs checked
-archiving, pinned and Essential reset, the typed-text and "leave page?" exceptions, and reopening an
-archived tab from recently closed. Not tested: several windows, split views, picture-in-picture, sound,
-camera or microphone, folders, restarting Zen, and waking from sleep.
+`node test.js` checks the rules. A headless run on Zen 1.24.3b with two spaces and aged tabs checked:
+- archiving
+- pinned and Essential reset
+- the typed-text and "leave page?" exceptions
+- reopening an archived tab from recently closed
+
+Not tested: several windows, split views, picture-in-picture, sound, camera or microphone, folders,
+restarting Zen, and waking from sleep.
+
+MIT licence.

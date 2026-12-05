@@ -1,17 +1,15 @@
 # Zen Find Bar
 
-A compact floating find bar for Zen Browser, styled to match Arc Tab Menu. It is based on
-[Better Find Bar](https://github.com/RobotoSkunk/ff-better-findbar) by RobotoSkunk (MIT, see
-`LICENSE`), rewritten for Zen only.
+**Ctrl+F, made calm.** Firefox's wide find toolbar becomes a single compact row that floats over the
+page, styled like Arc.
 
-## What it does
-
-- One row, as in Arc: search field, match count (`1/28`), previous, next, close.
-- With no match it shows `NOT FOUND` and hides the arrows.
-- Same surface as the right-click menus: neutral frosted background, faint outline, 10px corners,
-  13px text and a soft hover, in light or dark mode.
-- Floats at the top right of the pane being searched, so each split pane keeps its own bar.
-- A 180ms drop when opening and closing, off if the system asks for reduced motion.
+- 🔎 **One row:** search field, match count (`1/28`), previous, next, close.
+- 🚫 **Clear "no match":** it shows `NOT FOUND` and hides the arrows.
+- 🧊 **Matches your menus:** neutral frosted background, faint outline, 10px corners, 13px text and a soft
+  hover, in light or dark mode.
+- 🪟 **One bar per pane:** it floats at the top right of the pane being searched, so each split pane keeps
+  its own.
+- ✨ **A 180ms drop** when opening and closing, off if your system asks for reduced motion.
 
 **Removed:** Highlight All, Match Case, Match Diacritics, Whole Words and the "reached end of page"
 messages. To change those searches, use `findbar.highlightAll`, `findbar.matchdiacritics` and
@@ -27,9 +25,13 @@ messages. To change those searches, use `findbar.highlightAll`, `findbar.matchdi
 
 ## Install
 
-Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. Close Zen, copy this folder to
-`<profile>\chrome\sine-mods\zen-findbar`, back up `mods.json`, add an entry under `"zen-findbar"`
-(the contents of `theme.json` plus `"enabled": true` and `"no-updates": true`), then start Zen.
+Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add
+`https://github.com/ITMERowe/zen-mods/tree/main/zen-findbar`.
+
+Manual install: close Zen, copy this folder to `<profile>\chrome\sine-mods\zen-findbar`, back up
+`mods.json`, add an entry under `"zen-findbar"` (the contents of `theme.json` plus `"enabled": true` and
+`"no-updates": true`), then start Zen.
+
 Do not enable it together with another find bar mod.
 
 ## Tested
@@ -39,5 +41,10 @@ keyboard use and the animation as it plays.
 
 ## Maintain
 
-The look is in `chrome.css`; the count is in `findbar.uc.js`. They rely on Firefox's find bar internals, Zen's find bar class names and on the pane being a CSS
-grid, so check it after a Zen update.
+The look is in `chrome.css`; the count is in `findbar.uc.js`. They rely on Firefox's find bar internals,
+Zen's find bar class names and on the pane being a CSS grid, so check it after a Zen update.
+
+## Credit
+
+Based on [Better Find Bar](https://github.com/RobotoSkunk/ff-better-findbar) by RobotoSkunk (MIT, see
+`LICENSE`), rewritten for Zen only.

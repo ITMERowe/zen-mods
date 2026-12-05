@@ -1,6 +1,17 @@
 # Zen Tab Menu
 
-A compact, Arc-inspired tab right-click menu for Zen Browser.
+**Right-click menus that feel like Arc.** Short, text-only menus with the actions you actually use, in
+the order you expect, on every right-click in Zen.
+
+- ✂️ **Trimmed to what matters:** tab, page, link, image, text, toolbar, space and folder menus keep a
+  short list. Everything else is one checkbox away.
+- 🔗 **Copy Link** on any tab, one URL per line for several tabs.
+- 🗂️ **Arc's layout and wording:** a greyed header, 30px rows, Archive for closing, Remove Favorite
+  for Essentials.
+- 📌 **Arc-style Close Tab on pinned tabs:** the tab stays in place, unloads and resets to its pinned
+  page.
+- 🧊 **One look everywhere:** frosted, 10px corners, faint hover, and a 180ms drop (off with reduced
+  motion).
 
 **Status:** for Zen 1.24.3b. `node test.js` passes on a fake menu. A scripted headless run in
 Zen, in a throwaway profile with a copy of the installed Sine loader and mods, passed its checks of
@@ -93,6 +104,7 @@ Keyboard shortcuts for these actions are not affected.
 ## Install
 
 Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed (`sine.allow-unsafe-js`).
+In Sine, add `https://github.com/ITMERowe/zen-mods/tree/main/zen-right-click`, or install by hand:
 
 1. Close Zen.
 2. Open your profile folder (`about:profiles`, "Root Directory") and go to `chrome\sine-mods`.

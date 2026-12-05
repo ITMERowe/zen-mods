@@ -1,5 +1,18 @@
 # Zen SponsorBlock Bonus
 
+**SponsorBlock, polished.** A cleaner settings page with a live YouTube preview, a real colour picker, a
+YouTube-style Skip button, and sponsor segments that line up with the video's own chapters. Needs the
+[SponsorBlock](https://sponsor.ajay.app) extension.
+
+- 🖥️ **A redesigned settings page:** sidebar tabs, category cards, and a live preview of the seek bar
+  and Skip button as you change things.
+- 🎨 **A proper colour picker** for each category: square, hue, hex, SponsorBlock's colours, Undo.
+- ⏭️ **One YouTube-style Skip button** at the bottom right of the video.
+- 🔴 **The progress ball takes the segment's colour** while you are inside a segment.
+- 📖 **Sponsor chapters win:** when the video has its own sponsor chapter, the skip lands at its end.
+
+## Settings page
+
 SponsorBlock's settings page in its original greys and red: a **sidebar** for the five tabs, a title on each
 tab, categories as equal **cards** in one or two columns (Chapter, which has no colours, last at full width),
 and other settings as rows (label left, control right, description under it) in cards; Interface and Keyboard
@@ -67,7 +80,10 @@ button, one in the same style appears and stays until you leave the segment. It 
 ## Install
 
 Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed
-(`sine.allow-unsafe-js`). With Zen closed, copy this folder to
+(`sine.allow-unsafe-js`). In Sine, add
+`https://github.com/ITMERowe/zen-mods/tree/main/zen-sponsorblock-bonus`.
+
+Manual install: with Zen closed, copy this folder to
 `<profile>\chrome\sine-mods\zen-sponsorblock-bonus`, back up `mods.json`, add an entry under `"zen-sponsorblock-bonus"`
 (the contents of `theme.json` plus `"enabled": true` and `"no-updates": true`), then start Zen.
 

@@ -1,5 +1,13 @@
 # Zen Color Picker
 
+**Space themes, the way a designer would pick them.** Zen's dot grid becomes a proper colour picker,
+with real gradients for every space.
+
+- 🎨 **A real colour square** with hue slider and hex box, instead of guessing with dots.
+- 🌈 **Photoshop-style gradients per space:** 2 to 8 stops, drag to move, a round angle dial.
+- 🎚️ **Opacity and grain** sliders in a tidy Effects card.
+- 🪟 **A clear, semi-transparent panel** with labelled sections.
+
 Replaces the controls in Zen's space "Edit theme" panel with clear, labelled sections. Zen's dot grid, swatch
 row, wavy slider and grain dial are hidden; only the auto / light / dark buttons stay at the top. The
 Color square takes the grid's place and looks like it. The whole panel is semi-transparent.
@@ -59,8 +67,15 @@ The noise texture over the colour, 0–100 %. Zen's grain style is kept.
   gradient until it is shown.
 - Gradients do not sync to other devices.
 
+## Install
+
+Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add
+`https://github.com/ITMERowe/zen-mods/tree/main/zen-color-picker`.
+
 ## Test
 
 ```
 node test.js
 ```
+
+MIT licence.

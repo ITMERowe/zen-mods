@@ -1,25 +1,36 @@
 # Zen Picture-in-Picture
 
-Ported from [Natsumi Browser](https://github.com/greeeen-dev/natsumi-browser) by Green (@greeeen-dev). Natsumi is licensed under the GPLv3,
-so this mod is too (see `LICENSE`). Natsumi does not officially support Zen.
+**A picture-in-picture window that gets out of the way.** Big, clear controls in the middle, a dark
+look that suits any video, and nothing you do not need.
 
-A restyled Picture-in-Picture window. Scroll over it to move it; hold Ctrl and scroll to resize it.
-Live streams get a LIVE label. The buttons offered are the ones Zen provides for that video.
+- 🎬 **Big centre controls:** play and both skip buttons, the same size, in the middle of the video.
+- 🌑 **Always dark**, whatever your system theme, with no boxes behind the controls and rounded corners.
+- ↖️ **Back-to-tab and close** sit larger in the corners.
+- ➖ **A white progress line** along the bottom.
+- 🖱️ **Scroll to move it; hold Ctrl and scroll to resize it.**
+- 🔴 **A LIVE label** on live streams.
 
+The mute, full-screen and minimise buttons and the time are hidden. The buttons shown are the ones Zen
+offers for that video.
 
 ## Changes from Natsumi
 
-- The controls follow your light or dark theme and have no boxes behind them; the window has rounded corners.
-- Play and both skip buttons are large, the same size and in the centre of the video.
-- Back-to-tab and close are larger and sit in the corners.
-- The progress line is white and stays at the bottom.
-- The mute, full-screen and minimise buttons and the time are hidden.
-
-These changes are in the last section of `chrome.css`.
+Everything in the list above except moving, resizing and the LIVE label, which come from Natsumi. These
+changes are in the last section of `chrome.css`.
 
 ## Install
 
-Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. With Zen closed, copy
-this folder into `<profile>\chrome\sine-mods\`, back up `mods.json`, add an entry under the folder name
-(the contents of `theme.json` plus `"enabled": true` and `"no-updates": true`), then start Zen.
+Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add
+`https://github.com/ITMERowe/zen-mods/tree/main/zen-enhanced-pip`.
+
+Manual install: with Zen closed, copy this folder into `<profile>\chrome\sine-mods\`, back up `mods.json`,
+add an entry under the folder name (the contents of `theme.json` plus `"enabled": true` and
+`"no-updates": true`), then start Zen.
+
 Do not enable it together with the full Natsumi theme.
+
+## Credit
+
+Ported from [Natsumi Browser](https://github.com/greeeen-dev/natsumi-browser) by Green (@greeeen-dev).
+Natsumi is licensed under the GPLv3, so this mod is too (see `LICENSE`). Natsumi does not officially
+support Zen.
