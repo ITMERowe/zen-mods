@@ -40,6 +40,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
   #asked = new WeakMap(); // element -> the one attempt to reload it with CORS
   #rules = null;
   #timer = 0;
+  #triedResume = false; // during one ZenVolume:Set, the engine is woken at most once
 
   // Loaded on first use, so that test.mjs can import this file outside Zen.
   get #math() {
@@ -74,9 +75,14 @@ export class ZenVolumeChild extends JSWindowActorChild {
     // the element back, and a Web Audio source cannot be made twice for one element.
     const routedHere = [...this.#routed.keys()].filter(element => element.isConnected);
     const elements = new Set([...document.querySelectorAll("video, audio"), ...routedHere]);
-    for (const element of elements) {
-      report.media++;
-      if (!(await this.#apply(element))) report.limited++;
+    this.#triedResume = false;
+    try {
+      for (const element of elements) {
+        report.media++;
+        if (!(await this.#apply(element))) report.limited++;
+      }
+    } finally {
+      this.#triedResume = false;
     }
     this.#meter();
     report.routed = this.#routed.size;
@@ -279,6 +285,9 @@ export class ZenVolumeChild extends JSWindowActorChild {
     try {
       this.#context ??= new window.AudioContext();
       if (this.#context.state !== "running") {
+        // One wait per Set call: on a feed with many videos, a 400 ms wait for each added up to seconds.
+        if (this.#triedResume) return null;
+        this.#triedResume = true;
         // Moving the slider happens outside the page, so autoplay blocking does not count it as a click.
         window.document.notifyUserGestureActivation?.();
         // A sleeping audio engine would mute the element: make sure it runs before connecting.
