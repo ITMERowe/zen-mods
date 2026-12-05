@@ -958,15 +958,31 @@ body #controls #controls-bottom-gradient {
   }
 }
 
-/* No hover labels on the buttons, and lighter control boxes: tighter, see-through and blurred. */
+/* No hover labels on the buttons. On hover, the centre buttons show a small, faint, blurred circle behind
+   the icon instead of a box filling the whole (large) button. The button and icon keep their size. */
 @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
   .tooltip-over-controls::after {
     display: none !important;
   }
 
-  #controls-bottom :is(.start-controls, .center-controls, .end-controls) {
-    background-color: color-mix(in srgb, var(--natsumi-mat-hz-background) 45%, transparent) !important;
-    backdrop-filter: blur(16px) !important;
-    padding: 0 !important; /* a tighter box; the buttons and icons keep their size */
+  html body #controls #controls-bottom .center-controls > button {
+    position: relative !important;
+    isolation: isolate;
+  }
+
+  html body #controls #controls-bottom .center-controls > button:hover:not([disabled]) {
+    background-color: transparent !important;
+  }
+
+  html body #controls #controls-bottom .center-controls > button:hover:not([disabled])::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 20% !important;
+    translate: none !important;
+    border-radius: 50% !important;
+    background: light-dark(rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.22)) !important;
+    backdrop-filter: blur(10px) !important;
+    z-index: -1 !important;
   }
 }
