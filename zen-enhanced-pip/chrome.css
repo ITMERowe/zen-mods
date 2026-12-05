@@ -1072,3 +1072,12 @@ body #controls #controls-bottom-gradient {
     z-index: 0 !important;
   }
 }
+
+/* The skip icons' arrowheads sit off-centre in their artwork, which made the gap from skip-back to pause look
+   about 5px wider than from pause to skip-forward. Both skip icons move right by 3 % of their button (about
+   2.5px in a vertical window), so the three icons look evenly spaced. Only the icon moves, not the button. */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > :is(#seekBackward, #seekForward)::before {
+    translate: 3% 0 !important;
+  }
+}
