@@ -998,8 +998,10 @@ body #controls #controls-bottom-gradient {
     translate: none !important;
     transform: none !important;
     border-radius: 50% !important;
-    background: rgba(0, 0, 0, 0.35) !important; /* transparent black in light and dark mode */
+    background: rgba(0, 0, 0, 0.2) !important; /* transparent black in light and dark mode */
     backdrop-filter: blur(10px) !important;
+    /* Soft edges: the circle (and its blur) fades out towards the rim instead of ending in a hard line. */
+    mask-image: radial-gradient(circle closest-side, black 55%, transparent 100%) !important;
     z-index: 0 !important;
   }
 }
