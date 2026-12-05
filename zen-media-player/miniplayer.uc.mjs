@@ -1187,7 +1187,8 @@ if (!miniplayerContainer && zenFooter) {
     new MutationObserver(() => {
         const open = zenFooter.hasAttribute("zen-library-stack-open");
         const list = document.getElementById("zen-library-download-list");
-        const lift = open && list ? list.getBoundingClientRect().height : 0;
+        // Minus 8px: the list's own top padding already leaves a gap.
+        const lift = open && list ? Math.max(0, list.getBoundingClientRect().height - 8) : 0;
         zenFooter.parentNode.style.setProperty("--zen-mp-library-lift", `${lift}px`);
     }).observe(zenFooter, { attributes: true, attributeFilter: ["zen-library-stack-open"] });
 }
