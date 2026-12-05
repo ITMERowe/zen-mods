@@ -1,165 +1,275 @@
 // Zen X Scroll. One child per x.com page: when the page has loaded, it runs pageScript as the page itself.
 // Based on x-scroll-mode by maiki74 (MIT, see LICENSE).
 
-// Runs with the page's own access (its principal, no Xrays) because it must read X's React state and fake
-// the screen width. Window members are always reached through `window`, never as bare globals.
+// Runs with the page's own access (its principal, no Xrays), as X's own scripts would.
+// Window members are always reached through `window`, never as bare globals.
 function pageScript() {
-  const FLAG = "explore_relaunch_enable_immersive_web";
-  const inViewer = () => /\/mediaViewer$/i.test(window.location.pathname);
-
-  // X's video feed sends you back to the post when the screen is wide. Pretend it is a phone while the feed is open.
-  const realWidth = Object.getOwnPropertyDescriptor(window.Screen.prototype, "width").get;
-  Object.defineProperty(window.Screen.prototype, "width", {
-    configurable: true,
-    get() {
-      return inViewer() ? 400 : realWidth.call(this);
-    },
-  });
-
-  // X keeps its on/off switches in a redux store hanging off the React root.
-  function findStore() {
-    const root = window.document.getElementById("react-root");
-    const key = root && Object.keys(root).find(k => k.startsWith("__reactContainer"));
-    const stack = [key ? root[key] : root?._reactRootContainer?._internalRoot?.current];
-    for (let n = 0; stack.length && n < 5000; n++) {
-      const f = stack.pop();
-      if (!f) continue;
-      if (f.memoizedProps?.store?.getState) return f.memoizedProps.store;
-      stack.push(f.sibling, f.child);
-    }
-    return null;
-  }
-
+  const inViewer = () => /\/mediaviewer\/?$/i.test(window.location.pathname);
   const doc = window.document;
-  const LABEL = "▶ Scroll mode";
-  const btn = doc.createElement("button");
-  btn.textContent = LABEL;
-  btn.style.cssText =
-    "position:fixed;right:20px;bottom:20px;z-index:99999;padding:10px 16px;border:1px solid rgba(255,255,255,.16);" +
-    "border-radius:999px;background:rgba(28,28,30,.9);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;" +
-    "box-shadow:0 4px 14px rgba(0,0,0,.35)";
 
-  btn.onclick = () => {
-    const mid = window.innerHeight / 2;
-    const dist = v => {
-      const r = v.getBoundingClientRect();
-      return Math.abs((r.top + r.bottom) / 2 - mid);
-    };
-    const video = [...doc.querySelectorAll('article [data-testid="videoPlayer"], article video')].sort(
-      (a, b) => dist(a) - dist(b)
-    )[0];
-    const m = [...(video?.closest("article").querySelectorAll('a[href*="/status/"]') ?? [])]
-      .map(a => a.getAttribute("href").match(/^\/(\w+)\/status\/(\d+)/))
-      .find(Boolean);
-    if (!m) {
-      btn.textContent = "No video on screen";
-      window.setTimeout(() => (btn.textContent = LABEL), 2000);
-      return;
-    }
-    // shortcut: the switch lives in memory, so F5 inside the feed shows "page doesn't exist"; set it before X boots if that matters
-    const state = findStore()?.getState();
-    if (state) {
-      state.featureSwitch.defaultConfig[FLAG] = state.featureSwitch.user.config[FLAG] = { value: true };
-      // X only loads the next videos when it has to fetch the first post itself, so make it forget this one
-      delete state.entities?.tweets?.entities?.[m[2]];
-    }
-    window.history.pushState({}, "", `/${m[1]}/status/${m[2]}/mediaViewer?currentTweet=${m[2]}&currentTweetUser=${m[1]}`);
-    window.dispatchEvent(new window.Event("resize")); // makes X re-read the (now fake) screen width
-    window.dispatchEvent(new window.PopStateEvent("popstate")); // makes X's router notice the new URL
+  // [, user, post id] of the post that holds `el`; a post's own page has no link to itself.
+  const status = /^\/(\w+)\/status\/(\d+)/;
+  const postOf = el =>
+    [...(el.closest("article")?.querySelectorAll('a[href*="/status/"]') ?? [])]
+      .map(a => a.getAttribute("href").match(status))
+      .find(Boolean) ?? window.location.pathname.match(status);
+
+  // Opens X's video feed at the post that holds `el`, starting at `at` seconds. The feed is a full page in X's
+  // router; it loads on pushState because X's router watches it.
+  const openFeed = (el, at) => {
+    const m = postOf(el);
+    if (!m) return false;
+    openedId = m[2];
+    const key = Math.random().toString(36).slice(2);
+    // openedInApp makes the feed's close button go back in history (to where you were) instead of to the post.
+    // key / __TSR_key / __TSR_index are what X's router writes itself. ?t= is X's own start time for the
+    // feed's video: its player loads and starts at that second.
+    window.history.pushState(
+      { openedInApp: true, key, __TSR_key: key, __TSR_index: (window.history.state?.__TSR_index ?? 0) + 1 },
+      "",
+      `/${m[1]}/status/${m[2]}/mediaviewer${at > 0 ? `?t=${at.toFixed(3)}` : ""}`
+    );
+    wasInViewer = true;
+    return true;
   };
 
-  // next (1) / previous (-1) video
-  const step = dir => {
-    const feed = doc.querySelector('[data-testid="vss-scroll-view"]');
-    feed?.scrollBy({ top: dir * feed.clientHeight, behavior: "smooth" });
+  // X's router, found through React's bookkeeping on an element (X removes the global it is made under).
+  let router;
+  const routerOf = el => {
+    try {
+      for (let f = el[Object.keys(el).find(k => k.startsWith("__reactFiber$"))]; f && !router; f = f.return)
+        if (f.memoizedProps?.router?.preloadRoute) router = f.memoizedProps.router;
+    } catch {} // React's layout changed: no head start, nothing else lost
+    return router;
   };
 
-  // the video in the middle of the screen is the one playing
-  const currentVideo = () => {
+  // ---- Transition: a still of the video moves between its place in the timeline and the feed, over a
+  // backdrop that fades, so neither half-loaded page shows. ----
+  let openedId = null;
+  let feedStart = null; // the feed's video right after opening, and its source
+  const EASE = "cubic-bezier(.2,.8,.2,1)";
+  const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stage = doc.createElement("div");
+  stage.style.cssText = "position:fixed;inset:0;z-index:2147483647;pointer-events:none;contain:strict";
+  const backdrop = doc.createElement("div");
+  backdrop.style.cssText = "position:absolute;inset:0;background:#000";
+  const card = doc.createElement("canvas"); // the still: one frame of the video, drawn here
+  card.style.cssText =
+    "position:absolute;object-fit:contain;background:#000;border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.55)";
+  stage.append(backdrop, card);
+
+  const box = r => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  const place = r => Object.assign(card.style, box(r));
+  let flight; // the still's running move
+  // Moves the still from where it is to rect `to`. Only transform animates, so Firefox runs it off the main
+  // thread and it stays smooth while X builds the feed; a change of shape animates the box instead, so the
+  // picture is never stretched.
+  const move = (to, ms) => {
+    const from = card.getBoundingClientRect();
+    flight?.cancel();
+    place(to);
+    const sx = from.width / to.width;
+    const sy = from.height / to.height;
+    const frames =
+      Math.abs(sx / sy - 1) > 0.02
+        ? [box(from), box(to)]
+        : [
+            {
+              transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${
+                from.top + from.height / 2 - to.top - to.height / 2}px) scale(${sx}, ${sy})`,
+              borderRadius: `${16 / sx}px / ${16 / sy}px`, // scaled back, so the corners stay 16px all the way
+            },
+            { transform: "none", borderRadius: "16px" },
+          ];
+    flight = card.animate(frames, { duration: calm() ? 0 : ms, easing: EASE });
+    return flight.finished.catch(() => {});
+  };
+  const fadeTo = (el, to, ms) => {
+    const from = window.getComputedStyle(el).opacity;
+    el.style.opacity = to;
+    return el.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: "ease" }).finished.catch(() => {});
+  };
+  // The still shrinks a little and fades where it is.
+  const vanish = ms => {
+    card.animate([{ transform: "scale(1)" }, { transform: "scale(.92)" }], { duration: ms, easing: EASE });
+    return fadeTo(card, 0, ms);
+  };
+  const snapshot = video => {
+    try {
+      card.width = video.videoWidth || 16;
+      card.height = video.videoHeight || 9;
+      card.getContext("2d").drawImage(video, 0, 0, card.width, card.height);
+    } catch {
+      card.getContext("2d")?.clearRect(0, 0, card.width, card.height); // nothing to draw yet: a black card
+    }
+  };
+  const show = (backdropOpacity, withCard) => {
+    backdrop.style.opacity = backdropOpacity;
+    card.style.opacity = withCard ? 1 : 0;
+    if (!stage.isConnected) doc.documentElement.append(stage);
+  };
+  // Where the feed will most likely put the video, before it exists: left of the replies panel, centred.
+  const guessFeedRect = aspect => {
+    const areaW = window.innerWidth - (window.innerWidth >= 1000 ? 350 : 0) - 62;
+    const areaH = window.innerHeight - 128;
+    const width = Math.max(1, Math.min(areaW, areaH * aspect));
+    const height = width / aspect;
+    return { left: 16 + (areaW - width) / 2, top: (window.innerHeight - 48 - height) / 2, width, height };
+  };
+  const nextFrames = () =>
+    new window.Promise(done => window.requestAnimationFrame(() => window.requestAnimationFrame(done)));
+  // Resolves once the video has put a frame on screen (or after half a second, if it cannot say).
+  const painted = v =>
+    new window.Promise(done => {
+      v.requestVideoFrameCallback?.(() => done());
+      window.setTimeout(done, 500);
+    });
+
+  // Resolves when `ready()` is true, or after `max` ms whatever happens.
+  const until = (ready, max) =>
+    new window.Promise(done => {
+      const start = window.performance.now();
+      const tick = () =>
+        ready() || window.performance.now() - start > max ? done() : window.requestAnimationFrame(tick);
+      tick();
+    });
+  // The feed's own video sits in X's video frame (the element carrying --immersive-card-width); videos elsewhere
+  // in the feed belong to the replies panel.
+  const FRAME = '[style*="--immersive-card-width"]';
+  // The feed may keep the videos before and after loaded too: the one on screen is the one across the middle.
+  const mainVideo = () => {
     const mid = window.innerHeight / 2;
-    return [...doc.querySelectorAll('[data-testid="vss-scroll-view"] video')].find(v => {
+    const all = [...doc.querySelectorAll(`${FRAME} video`)];
+    return all.find(v => {
       const r = v.getBoundingClientRect();
       return r.top <= mid && r.bottom >= mid;
-    });
-  };
-  const togglePlay = () => {
-    const v = currentVideo();
-    if (v) v.paused ? v.play() : v.pause();
+    }) ?? all[0];
   };
 
-  // capture phase: X focuses its Close button when the feed opens, so a normal Space would close the feed
+  // X keeps no place for a timeline video: back from the feed, the post gets a new player at 0:00 (and another
+  // whenever X rebuilds the post). `resume` is where the opened post's video carries on, and how long that video
+  // is (a post can hold several). Each new video of it is moved there once; after that it is yours.
+  let resume = null; // { at, duration, moved }
+  const carryOn = e => {
+    const v = e.target;
+    if (!resume || v.localName !== "video" || inViewer()) return;
+    if (resume.moved.has(v)) {
+      // it has played on from there: players X builds later start as X starts them
+      if (e.type === "timeupdate" && !v.paused && v.currentTime > resume.at + 2) resume = null;
+    } else if (Math.abs(v.duration - resume.duration) < 1 && v.closest("article") && postOf(v)?.[2] === openedId) {
+      resume.moved.add(v);
+      v.currentTime = resume.at;
+    }
+  };
+  // a new player may load before X puts it in its post, so later events are taken too
+  ["loadedmetadata", "canplay", "play", "playing", "timeupdate"].forEach(type =>
+    window.addEventListener(type, carryOn, true)
+  );
+
+  let lastPress = { target: null, time: 0 };
   window.addEventListener(
-    "keydown",
+    "pointerdown",
     e => {
-      if (!inViewer() || e.target.matches?.("input, textarea, [contenteditable]")) return;
-      const dir = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-      if (dir) {
-        e.preventDefault();
-        step(dir);
-      } else if (e.code === "Space") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        togglePlay();
-      }
+      lastPress = { target: e.target, time: window.performance.now() };
+      // A press on a button of a timeline video may be the full-screen one: X starts fetching the feed now.
+      const player = !inViewer() && e.target.closest?.('[data-testid="videoPlayer"]');
+      const m = player && e.target.closest('button, [role="button"]') && postOf(player);
+      if (m) routerOf(player)?.preloadRoute({ to: `/${m[1]}/status/${m[2]}/mediaviewer` })?.catch?.(() => {});
+    },
+    true
+  );
+  // In the feed, a reply's video may only play when you clicked that reply; otherwise the feed's video plays.
+  window.addEventListener(
+    "play",
+    e => {
+      const v = e.target;
+      if (!inViewer() || v.localName !== "video" || v.closest(FRAME)) return;
+      const reply = v.closest("article") ?? v.parentElement;
+      if (reply.contains(lastPress.target) && window.performance.now() - lastPress.time < 2000) return;
+      v.pause();
+      mainVideo()?.play().catch(() => {});
     },
     true
   );
 
-  // click on the video itself pauses / plays; clicks on X's own buttons, links and the progress bar are left alone
-  window.addEventListener("click", e => {
-    if (!inViewer() || e.target.closest?.('button, a, input, [role="button"], [role="slider"], [role="link"]')) return;
-    if (e.target.closest?.('[data-testid="videoComponent"], [data-testid="videoPlayer"]')) togglePlay();
+  const enterFeed = async player => {
+    const post = player.closest("article") ?? player; // a video player may sit outside the post
+    const video = player.localName === "video" ? player : player.querySelector("video");
+    const from = (video ?? player).getBoundingClientRect();
+    const aspect = video?.videoWidth ? video.videoWidth / video.videoHeight : from.width / from.height || 16 / 9;
+    if (video) snapshot(video);
+    place(from);
+    show(0, Boolean(video));
+    video?.pause();
+    // carry on from exactly where it was playing (from the start if it had finished)
+    const at = video && video.currentTime < (video.duration || Infinity) - 0.3 ? video.currentTime : 0;
+    // X starts loading the feed right away; the feed page is black, so the swap disappears into the dimming
+    if (!openFeed(post, at)) return stage.remove();
+    const guess = guessFeedRect(aspect);
+    const flying = move(guess, 520); // keeps moving while the feed loads underneath
+    fadeTo(backdrop, 1, 200);
+    // land as soon as the feed has laid out its video: the still is a frame of that same video
+    await until(() => mainVideo()?.getBoundingClientRect().width > 0, 3000);
+    let main = mainVideo();
+    const to = main?.getBoundingClientRect();
+    // the guess is normally right: fly again only when it was not
+    const off = to && Math.abs(to.left - guess.left) + Math.abs(to.top - guess.top) + Math.abs(to.width - guess.width);
+    await (off > 2 ? move(to, 320) : flying);
+    fadeTo(backdrop, 0, 220); // the feed shows around the still while the video gets its first frame
+    await until(() => (main = mainVideo())?.readyState >= 2, 3000);
+    if (main) {
+      main.play().catch(() => {});
+      feedStart = { video: main, src: main.currentSrc };
+      await painted(main);
+    }
+    await fadeTo(card, 0, 180);
+    stage.remove();
+  };
+
+  // X's full-screen request for a timeline video opens the feed instead, so the screen never goes full screen.
+  const isVideo = el => el.matches?.('video, [data-testid="videoPlayer"], :has(video)');
+  const realRequest = window.Element.prototype.requestFullscreen;
+  window.Element.prototype.requestFullscreen = function (...args) {
+    if (inViewer() || !isVideo(this)) return realRequest.apply(this, args);
+    enterFeed(this);
+    return window.Promise.resolve();
+  };
+
+  // Leaving the feed (X's close button, Back, Esc all go back in history): the still shrinks back into its
+  // post while the timeline fades in.
+  let wasInViewer = inViewer();
+  window.addEventListener("popstate", async () => {
+    const leaving = wasInViewer && !inViewer();
+    wasInViewer = inViewer();
+    if (!leaving) return;
+    const main = mainVideo(); // X has not redrawn yet: the feed is still on screen
+    const from = main?.getBoundingClientRect();
+    // scrolled on to other videos? then this one has no place in the timeline to fly back to
+    const sameVideo = Boolean(main && feedStart && main === feedStart.video && main.currentSrc === feedStart.src);
+    // The same video: the post carries on from the feed's time, the frame the still shows (from the start if it
+    // had finished). Read now: X empties the feed's video as the feed goes, and its time is 0 from then on.
+    resume =
+      sameVideo && main.currentTime > 0 && main.currentTime < main.duration - 0.3
+        ? { at: main.currentTime, duration: main.duration, moved: new window.WeakSet() }
+        : null;
+    if (main && from.width) {
+      snapshot(main);
+      place(from);
+    }
+    show(1, Boolean(main && from.width));
+    // the timeline is back once its posts are on screen; then two frames for X to restore the scroll position
+    await until(() => !doc.querySelector("[data-immersive-viewer]") && doc.querySelector("article"), 2000);
+    await nextFrames();
+    const target = openedId &&
+      [...doc.querySelectorAll(`article a[href*="/status/${openedId}"]`)]
+        .map(a => a.closest("article")?.querySelector('[data-testid="videoPlayer"], video'))
+        .find(Boolean);
+    const r = target?.getBoundingClientRect();
+    const visible = sameVideo && card.style.opacity === "1" && r && r.width && r.bottom > 0 && r.top < window.innerHeight;
+    await window.Promise.all([fadeTo(backdrop, 0, 380), visible ? move(r, 420) : vanish(300)]);
+    if (visible) await fadeTo(card, 0, 180);
+    stage.remove();
   });
-
-  // on-screen arrows, shown only inside the video feed
-  const arrows = doc.createElement("div");
-  arrows.hidden = true;
-  // right:80px keeps clear of X's own mute / captions buttons and the Grok / chat buttons on the right edge;
-  // top:80px keeps the volume slider above X's progress bar and the post text
-  arrows.style.cssText = "position:fixed;right:80px;top:80px;z-index:99999";
-  for (const [label, name, dir] of [["▲", "Previous video", -1], ["▼", "Next video", 1]]) {
-    const b = doc.createElement("button");
-    b.textContent = label;
-    b.title = name;
-    b.setAttribute("aria-label", name);
-    b.style.cssText =
-      "display:block;width:44px;height:44px;margin:8px 0;border:0;border-radius:50%;" +
-      "background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer";
-    b.onclick = () => step(dir);
-    arrows.append(b);
-  }
-
-  // volume slider under the arrows; once touched, every video in the feed uses it
-  let volume = null;
-  const applyVolume = v => {
-    if (volume === null || !v.closest?.('[data-testid="vss-scroll-view"]')) return;
-    // only volume, never `muted`: X undoes any mute it didn't do itself and jumps back to full volume
-    if (v.volume !== volume) v.volume = volume;
-  };
-  const slider = doc.createElement("input");
-  slider.type = "range";
-  // not 0: X treats volume 0 as a mute, fights it and the video stalls; X's own speaker button still mutes
-  slider.min = 0.05;
-  slider.max = 1;
-  slider.step = 0.05;
-  slider.value = 1;
-  slider.title = "Volume";
-  slider.setAttribute("aria-label", "Volume");
-  slider.style.cssText = "display:block;height:110px;margin:12px auto 0;writing-mode:vertical-lr;direction:rtl;cursor:pointer";
-  slider.oninput = () => {
-    volume = Number(slider.value);
-    doc.querySelectorAll('[data-testid="vss-scroll-view"] video').forEach(applyVolume);
-  };
-  arrows.append(slider);
-  // the next video starts with X's own volume, so set ours again when it plays (play doesn't bubble, hence capture)
-  window.addEventListener("play", e => applyVolume(e.target), true);
-
-  doc.documentElement.append(btn, arrows);
-  // main button outside the feed, arrows inside it
-  window.setInterval(() => {
-    btn.hidden = inViewer();
-    arrows.hidden = !inViewer();
-  }, 500);
 }
 
 export class ZenXScrollChild extends JSWindowActorChild {
@@ -169,12 +279,30 @@ export class ZenXScrollChild extends JSWindowActorChild {
     win.__zenXScroll = true;
     const sandbox = Cu.Sandbox(win, { sandboxPrototype: win, wantXrays: false, sameZoneAs: win });
     Cu.evalInSandbox(`(${pageScript})()`, sandbox);
+    // Added as the browser, so x.com's content rules cannot block it.
+    win.windowUtils.loadSheetUsingURIString(`data:text/css,${encodeURIComponent(FEED_CSS)}`, win.windowUtils.AUTHOR_SHEET);
   }
 }
 
-// The browser side takes no requests from pages.
-export class ZenXScrollParent extends JSWindowActorParent {
-  receiveMessage() {
-    return null;
-  }
+// The video feed's stats column (likes, replies, reposts, views, bookmarks, share), named after X's own layout.
+const FEED_CSS = `
+[data-immersive-viewer] [class*="w-(--immersive-rail-width)"] {
+  display: none !important;
 }
+
+/* Bigger video. X's frame keeps 48px left and 80px right for its up/down arrows; 46px right is enough. */
+[data-immersive-viewer] [class*="lg:ps-12"][class*="lg:pe-20"] {
+  padding-inline: 16px 46px !important;
+}
+
+/* The arrows centred in that 46px, so the space either side of them is the same. */
+[data-immersive-viewer] [class*="end-5"][class*="top-1/2"][class*="flex-col"] {
+  inset-inline-end: 0 !important;
+  width: 46px;
+  align-items: center;
+}
+
+/* X's card width also keeps room for the hidden stats column (96px); use the full width instead. */
+[data-immersive-viewer] [style*="--immersive-card-width"] {
+  --immersive-card-width: min(100cqw, calc((100cqh - var(--spacing-immersive-controls-bar)) * var(--immersive-aspect-ratio))) !important;
+}`;

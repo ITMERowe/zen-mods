@@ -3,15 +3,18 @@
 Based on [x-scroll-mode](https://github.com/maiki74/x-scroll-mode) by maiki74 (MIT, see `LICENSE`).
 
 X's mobile app has a full-screen video feed where you scroll down to the next video. X's website has the
-same feed but keeps it switched off on desktop. This mod switches it on.
+same feed, but no way to open it from a timeline on desktop. This mod opens it.
 
-- On x.com, a **▶ Scroll mode** button sits at the bottom right. Scroll until a video is in the middle of
-  the screen and press it: that video opens in the feed.
-- In the feed: scroll, the **▲ ▼** buttons or the up/down arrow keys move between videos. Space or a click
-  on the video pauses it. The slider under the arrows sets one volume for every video in the feed.
-- Refreshing (F5) inside the feed shows "page doesn't exist": go back and press the button again.
+- On x.com, put any video in a post in full screen: instead, that video opens in the feed, which fills
+  the window. The video grows out of the timeline into the feed while the page dims, and lands on the feed's video, which carries
+  on from where it was playing.
+- In the feed, X's own controls work: scroll, its up/down arrows, the arrow keys, j / k or Page Up / Down
+  move between videos, Space pauses. The likes / replies / reposts / views / bookmarks / share column
+  beside the video is hidden.
+- Closing the feed (X's close button, Back or Esc) returns you to where you were in the timeline;
+  the video shrinks back into its post. With reduced motion turned on in the system, it only fades.
 
-It runs only on x.com and twitter.com, reads X's own page state, and sends nothing anywhere. It relies on
+It runs only on x.com and twitter.com, changes only the page's address and look, and sends nothing anywhere. It relies on
 X's internal names, so an X update can break it.
 
 ## Install
