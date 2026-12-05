@@ -1,0 +1,20 @@
+{
+  "id": "zen-floating-statusbar",
+  "homepage": "https://github.com/qumeqa/floating-statusbar",
+  "author": "qumeqa",
+  "name": "Floating Statusbar",
+  "description": "A floating statusbar for Zen",
+  "version": "1.0",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "tags": [
+    "Float",
+    "Floating",
+    "Statusbar"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "readme": "README.md"
+}
