@@ -306,7 +306,9 @@ export class ZenVolumeChild extends JSWindowActorChild {
       this.#routed.set(element, route);
       return route;
     } catch (err) {
-      return null; // for example, the page already routes this element itself
+      // InvalidStateError: the page already routes this element itself. Anything else is a real failure.
+      if (err?.name !== "InvalidStateError") console.error("[zen-volume-control] could not boost", element.currentSrc, err);
+      return null;
     }
   }
 }
