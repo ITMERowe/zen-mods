@@ -591,8 +591,12 @@
       if (browser && bar.getClientRects().length) blendBar(bar, browser);
     }
   };
-  // Pages change colour as they load and scroll, so look again regularly. It does nothing outside split view.
-  const blendTimer = setInterval(blendBars, 700);
+  // Pages change colour as they load and scroll, so look again regularly, but only while a split is open.
+  let blendTimer = 0;
+  const blendWhileSplit = split => {
+    if (split && !blendTimer) blendTimer = setInterval(blendBars, 700);
+    if (!split && blendTimer) blendTimer = clearInterval(blendTimer) ?? 0;
+  };
   window.addEventListener("unload", () => clearInterval(blendTimer), { once: true });
 
   // Pinning or unpinning an extension moves its button into or out of the toolbar: follow at once.
@@ -603,7 +607,9 @@
   const EMPTY = /^about:(blank|newtab|home)/;
   const update = () => {
     // Lets the CSS hide Zen's own top controls while a split is active.
-    document.documentElement.toggleAttribute("zsc-split", gBrowser.selectedTab.hasAttribute("split-view"));
+    const split = gBrowser.selectedTab.hasAttribute("split-view");
+    document.documentElement.toggleAttribute("zsc-split", split);
+    blendWhileSplit(split);
     button.disabled =
       !canSplit || gBrowser.selectedTab.hasAttribute("zen-empty-tab") || EMPTY.test(gBrowser.currentURI.spec);
     syncBars();
