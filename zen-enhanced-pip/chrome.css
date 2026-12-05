@@ -930,6 +930,18 @@ body #controls #controls-bottom .center-controls > button::before {
   }
 }
 
+/* Firefox's play and pause artwork fills its frame, but the skip artwork has padding, so at the same 66 %
+   play/pause looked far bigger. Draw it smaller so all three look one size. */
+body #controls #controls-bottom .center-controls > #playpause::before {
+  background-size: 40% !important;
+}
+
+@media -moz-pref("natsumi.theme.disable-sdl2") {
+  body #controls #controls-bottom .center-controls > #playpause {
+    background-size: 40% !important; /* in this style the button itself draws the icon */
+  }
+}
+
 body #controls #controls-bottom .controls-bottom-upper {
   position: absolute !important;
   left: 12px;
