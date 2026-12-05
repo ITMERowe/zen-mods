@@ -93,7 +93,8 @@
       copies, win, tab, state: null, busy, pinnedUrl,
       pinned: tab.pinned,
       split: group,
-      lastUsed: Math.max(...copies.map(c => (Number.isFinite(c.tab.lastAccessed) ? c.tab.lastAccessed : Date.now()))),
+      // An unknown last-used time counts from the install date (see decide), so the tab still ages.
+      lastUsed: Math.max(...copies.map(c => (Number.isFinite(c.tab.lastAccessed) ? c.tab.lastAccessed : 0))),
       atPinnedUrlUnloaded: !loaded && currentUrl === pinnedUrl,
       url: currentUrl || "",
       title: tab.label,
@@ -131,16 +132,24 @@
       space: i.tab.getAttribute("zen-workspace-id") || "", state: i.state,
     }));
     // Written first: if saving fails, nothing is closed.
-    await IOUtils.writeJSON(FILE, [...saved, ...(await readArchive())].slice(0, KEEP), { tmpPath: FILE + ".tmp" });
-    for (const item of items) {
+    const older = await readArchive();
+    const write = list => IOUtils.writeJSON(FILE, [...list, ...older].slice(0, KEEP), { tmpPath: FILE + ".tmp" });
+    await write(saved);
+    const kept = new Set();
+    for (const [i, item] of items.entries()) {
       try {
-        // It may have been opened while the file was being written.
-        if (item.copies.some(c => c.tab.selected || c.tab.closing)) continue;
+        // It may have been opened while the file was being written: then it stays open and off the list.
+        if (item.copies.some(c => c.tab.selected || c.tab.closing)) {
+          kept.add(i);
+          continue;
+        }
         item.win.gBrowser.removeTab(item.tab, { animate: false, skipPermitUnload: true, closeWindowWithLastTab: false });
       } catch (err) {
         fail("could not close", item.title, err);
+        kept.add(i);
       }
     }
+    if (kept.size) await write(saved.filter((_, i) => !kept.has(i)));
     // Copies in other windows can survive when the event is missed.
     await new Promise(r => setTimeout(r, 500));
     for (const item of items) {
