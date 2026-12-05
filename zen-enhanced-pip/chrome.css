@@ -973,6 +973,11 @@ body #controls #controls-bottom-gradient {
     isolation: isolate;
   }
 
+  /* The icon (drawn on ::before) sits above the hover circle (::after), never under it. */
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > button::before {
+    z-index: 1 !important;
+  }
+
   html body #controls #controls-bottom .center-controls > button:hover:not([disabled]) {
     background-color: transparent !important;
   }
@@ -982,12 +987,12 @@ body #controls #controls-bottom-gradient {
     content: "" !important;
     display: block !important;
     position: absolute !important;
-    left: 20% !important;
-    top: 20% !important;
+    left: 12% !important;
+    top: 12% !important;
     right: auto !important;
     bottom: auto !important;
-    width: 60% !important;
-    height: 60% !important;
+    width: 76% !important;
+    height: 76% !important;
     margin: 0 !important;
     padding: 0 !important;
     translate: none !important;
@@ -995,6 +1000,6 @@ body #controls #controls-bottom-gradient {
     border-radius: 50% !important;
     background: rgba(0, 0, 0, 0.35) !important; /* transparent black in light and dark mode */
     backdrop-filter: blur(10px) !important;
-    z-index: -1 !important;
+    z-index: 0 !important;
   }
 }
