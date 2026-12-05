@@ -148,10 +148,21 @@
   });
   // While boosting, show the boost actually heard: the limiter holds loud parts back near full scale.
   let levelTimer = 0;
+  let levelPending = false; // a slow frame must not let calls pile up: skip ticks until it answers
   const showLevel = async () => {
+    if (levelPending) return;
     const browser = gBrowser.selectedBrowser;
     const db = current().db;
-    const levels = db > 0 && onWebPage() ? await ask(browser, "ZenVolume:Level") : [];
+    levelPending = true;
+    let levels = [];
+    try {
+      // A frame that never answers counts as no reading after a second.
+      levels = db > 0 && onWebPage()
+        ? await Promise.race([ask(browser, "ZenVolume:Level"), new Promise(done => setTimeout(done, 1000, []))])
+        : [];
+    } finally {
+      levelPending = false;
+    }
     if (browser !== gBrowser.selectedBrowser) return;
     actual.textContent = levels.length
       ? `Actual now: ${(v => (v > 0 ? "+" : "") + v)(Math.round(Math.min(...levels)))} dB`
