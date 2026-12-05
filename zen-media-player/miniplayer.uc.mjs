@@ -1182,6 +1182,15 @@ if (!miniplayerContainer && zenFooter) {
 
     document.body.natsumiMiniplayerCounter = new NatsumiMiniplayerCounter(miniplayerContainer);
     document.body.natsumiMiniplayerCounter.init();
+
+    // Zen: when the downloads/library stack opens above the bottom buttons, lift the player clear of it.
+    new MutationObserver(() => {
+        const open = zenFooter.hasAttribute("zen-library-stack-open");
+        const list = document.getElementById("zen-library-download-list");
+        // Minus 8px: the list's own top padding already leaves a gap.
+        const lift = open && list ? Math.max(0, list.getBoundingClientRect().height - 8) : 0;
+        zenFooter.parentNode.style.setProperty("--zen-mp-library-lift", `${lift}px`);
+    }).observe(zenFooter, { attributes: true, attributeFilter: ["zen-library-stack-open"] });
 }
 
 // Register miniplayer when audio starts playing

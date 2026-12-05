@@ -1115,6 +1115,12 @@ SOFTWARE.
   padding-inline: 8px;
 }
 
+/* Pushed up while Zen's downloads/library stack is open above the bottom buttons (height set by the script). */
+:is(#natsumi-miniplayer-container, #natsumi-miniplayer-counter-container) {
+  translate: 0 calc(-1 * var(--zen-mp-library-lift, 0px));
+  transition: translate 0.22s ease;
+}
+
 /* Natsumi sizes the player inside Firefox's sidebar elements, which Zen does not have. */
 .natsumi-miniplayer {
   --natsumi-miniplayer-min-height: 36px;
