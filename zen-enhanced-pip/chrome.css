@@ -1085,15 +1085,11 @@ body #controls #controls-bottom-gradient {
   }
 }
 
-/* The skip icons' arrowheads sit off-centre in their artwork, so their circles looked farther from pause than
-   the buttons are. Each skip icon moves 3 % of its button towards pause (back moves right, forward moves left),
-   so the three icons look evenly spaced. Only the icon moves, not the button. */
+/* Exact centring of the skip icons. In Firefox's 28x28 artwork, the circle of both skip icons is centred at
+   x = 14.5, half a unit right of the middle (14), in skip-back and skip-forward alike (not mirrored). The icon
+   fills 66 % of the button, so both move left by 0.5 / 28 * 66 % of the button. Pause is centred already. */
 @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
-  html body #controls#controls #controls-bottom#controls-bottom .center-controls > #seekBackward::before {
-    translate: 3% 0 !important;
-  }
-
-  html body #controls#controls #controls-bottom#controls-bottom .center-controls > #seekForward::before {
-    translate: -3% 0 !important;
+  html body #controls#controls #controls-bottom#controls-bottom .center-controls > :is(#seekBackward, #seekForward)::before {
+    translate: calc(-0.5 / 28 * 66%) 0 !important;
   }
 }
