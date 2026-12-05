@@ -981,7 +981,7 @@ body #controls #controls-bottom-gradient {
     inset: 20% !important;
     translate: none !important;
     border-radius: 50% !important;
-    background: light-dark(rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.22)) !important;
+    background: rgba(0, 0, 0, 0.35) !important; /* transparent black in light and dark mode */
     backdrop-filter: blur(10px) !important;
     z-index: -1 !important;
   }
