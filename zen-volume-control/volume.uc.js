@@ -87,13 +87,12 @@
   const number = html("span", {}, "0");
   readout.append(number, " dB");
   const note = html("div", { class: "zvc-note", role: "status" });
-  const actual = html("div", { class: "zvc-note zvc-actual" });
   const mute = toggle("Mute tab");
   const normalize = toggle("Normalize");
   const mono = toggle("Mono");
   const main = html("div", { class: "zvc-view" },
     html("div", { class: "zvc-head" }, html("span", { class: "zvc-title" }, "Tab Volume"), readout),
-    slider, actual, note, separator(),
+    slider, note, separator(),
     mute, normalize, mono);
   panel.append(html("div", { class: "zvc-body" }, main));
   document.getElementById("mainPopupSet").append(panel);
@@ -146,39 +145,6 @@
     gBrowser.selectedTab.toggleMuteAudio();
     render();
   });
-  // While boosting, show the boost actually heard: the limiter holds loud parts back near full scale.
-  let levelTimer = 0;
-  let levelPending = false; // a slow frame must not let calls pile up: skip ticks until it answers
-  const showLevel = async () => {
-    if (levelPending) return;
-    const browser = gBrowser.selectedBrowser;
-    const db = current().db;
-    levelPending = true;
-    let levels = [];
-    try {
-      // A frame that never answers counts as no reading after a second.
-      levels = db > 0 && onWebPage()
-        ? await Promise.race([ask(browser, "ZenVolume:Level"), new Promise(done => setTimeout(done, 1000, []))])
-        : [];
-    } finally {
-      levelPending = false;
-    }
-    if (browser !== gBrowser.selectedBrowser) return;
-    actual.textContent = levels.length
-      ? `Actual now: ${(v => (v > 0 ? "+" : "") + v)(Math.round(Math.min(...levels)))} dB`
-      : "";
-  };
-  panel.addEventListener("popupshown", event => {
-    if (event.target !== panel) return;
-    showLevel().catch(fail);
-    levelTimer = setInterval(() => showLevel().catch(fail), 250);
-  });
-  panel.addEventListener("popuphidden", event => {
-    if (event.target !== panel) return;
-    clearInterval(levelTimer);
-    actual.textContent = "";
-  });
-
   const open = anchor => {
     say(null);
     render();

@@ -63,13 +63,6 @@ export class ZenVolumeChild extends JSWindowActorChild {
   }
 
   async receiveMessage(message) {
-    if (message.name === "ZenVolume:Level") {
-      // The boost actually heard right now: the slider's dB minus what the limiter is holding back.
-      const levels = [...this.#routed]
-        .filter(([element, route]) => route.boosted && element.isConnected && !element.paused)
-        .map(([, route]) => this.#state.db + route.ceiling.reduction);
-      return levels.length ? Math.min(...levels) : null;
-    }
     if (message.name !== "ZenVolume:Set") return null;
     this.#state = message.data;
     this.#known = true;
@@ -118,7 +111,6 @@ export class ZenVolumeChild extends JSWindowActorChild {
     if (route) {
       this.#level(route, normalize);
       route.gain.gain.value = volume;
-      this.#ceiling(route, db > 0);
       route.gain.channelCountMode = mono ? "explicit" : "max";
       route.gain.channelCount = mono ? 1 : 2;
       return true;
@@ -131,30 +123,6 @@ export class ZenVolumeChild extends JSWindowActorChild {
     if (!this.#own.has(element)) this.#own.set(element, element.volume);
     element.volume = Math.max(0, Math.min(1, this.#own.get(element) * volume));
     return !mono && !normalize;
-  }
-
-  // Most music already peaks near full scale, so a boost past a few dB hits the digital ceiling and only
-  // clips: it gets harsher, not louder. While boosting, a fast limiter holds peaks just under the ceiling,
-  // so the extra dB raise the quiet and middle parts instead. At 0 dB and below it is out of the path,
-  // because a compressor adds its own makeup gain and the level must stay exact there.
-  #ceiling(route, wanted) {
-    if (wanted === route.boosted) return;
-    route.gain.disconnect();
-    if (wanted) {
-      route.ceiling ??= this.#context.createDynamicsCompressor();
-      const c = route.ceiling;
-      c.threshold.value = -1;
-      c.knee.value = 0;
-      c.ratio.value = 20;
-      c.attack.value = 0.001;
-      c.release.value = 0.1;
-      route.gain.connect(c);
-      c.connect(this.#context.destination);
-    } else {
-      route.ceiling?.disconnect();
-      route.gain.connect(this.#context.destination);
-    }
-    route.boosted = wanted;
   }
 
   // Normalising puts a level meter, an automatic gain and a limiter between the media and the volume.
@@ -307,7 +275,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
       source.connect(gain);
       gain.connect(this.#context.destination);
       this.#restore(element);
-      const route = { source, gain, leveller: null, ceiling: null, boosted: false };
+      const route = { source, gain, leveller: null };
       this.#routed.set(element, route);
       return route;
     } catch (err) {
