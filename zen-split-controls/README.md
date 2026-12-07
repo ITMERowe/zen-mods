@@ -16,6 +16,8 @@ navigation, extensions and volume.
 - **Split view menu** in the toolbar: Add Right / Left / Top / Bottom Split. Each item starts Zen's own
   "pick a tab" prompt (`createEmptySplit`), the same one used when you drop a tab on a pane edge.
   The menu is greyed out on an empty tab.
+- **Arrange panes** (top of the Split view menu, while in a split): flip between side by side and top and bottom,
+  or swap panes.
 - **A control bar on every split pane**: back, forward, reload, copy link, the short address, Zen's
   site-controls panel, your pinned extensions (uBlock etc.), volume (with Zen Volume Control installed),
   Picture-in-Picture and a button that removes the pane from the split. Extension, site-controls and
