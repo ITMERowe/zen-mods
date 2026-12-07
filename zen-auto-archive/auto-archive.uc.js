@@ -131,6 +131,7 @@
 
   const archiveTabs = async items => {
     if (!items.length) return;
+    items = items.slice(0, KEEP); // never close more than the file holds; the rest go next minute
     const now = Date.now();
     const saved = items.map(i => ({
       closedAt: new Date(now).toISOString(), title: i.title, url: i.url,
