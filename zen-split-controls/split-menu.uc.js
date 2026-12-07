@@ -418,11 +418,14 @@
   };
 
   // Reading .host throws on addresses that have none (data:, about:).
+  // The base domain, so a long host cut at the end cannot show only a fake front part.
   const hostOf = browser => {
+    let host = "";
     try {
-      return (browser.currentURI?.host || "").replace(/^www\./, ""); // shown short, without "www."
+      host = (browser.currentURI?.host || "").replace(/^www\./, "");
+      return Services.eTLD.getBaseDomain(browser.currentURI);
     } catch {
-      return "";
+      return host; // IP addresses and localhost have no base domain
     }
   };
 

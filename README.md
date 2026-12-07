@@ -17,7 +17,7 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Center Bar](zen-center-bar) | 0.3.1 | Arc-like address bar: floating in the middle, short name in the toolbar | MIT |
+| [Zen Center Bar](zen-center-bar) | 0.3.2 | Arc-like address bar: floating in the middle, short name in the toolbar | MIT |
 | [Zen Logo Menu](zen-logo-menu) | 0.1.0 | Main menu button as the Zen logo, beside the sidebar toggle | MIT |
 | [Zen Find Bar](zen-findbar) | 0.1.0 | Single-row find bar | MIT; based on Better Find Bar by RobotoSkunk |
 
