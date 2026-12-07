@@ -228,6 +228,7 @@
         originTab = gBrowser.selectedTab;
         gZenViewSplitter.createEmptySplit(side);
       } catch (err) {
+        pending = false; // no picker opened, so a later new-tab pick is not a split pick
         fail(err);
       }
     }, 100);
