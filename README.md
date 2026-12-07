@@ -25,7 +25,7 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Color Picker](zen-color-picker) | 1.1.4 | Clearer space theme editor, with per-space gradients | MIT |
+| [Zen Color Picker](zen-color-picker) | 1.1.5 | Clearer space theme editor, with per-space gradients | MIT |
 | [Zen Essentials Gradient](zen-essentials-gradient) | 0.1.0 | Colour gradients on Essentials, with a dark overlay on the selected tile so light icons stay visible | From Arc 2.0 by YashjitPal, see README |
 
 ### Media
