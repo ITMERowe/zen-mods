@@ -124,10 +124,16 @@
 :root[zcb-top]:not([zen-single-toolbar="true"]):not([zsc-split]) #urlbar-container:not(:has(#notification-popup-box:not([hidden]))) {
   position: relative !important;
   background: transparent !important;
+  -moz-window-dragging: drag !important;
 
   & > #urlbar:not([zen-floating-urlbar="true"]):not([zen-newtab]) {
     opacity: 0 !important;
     pointer-events: none !important;
+
+    /* Hidden, so it must not block dragging the window either. */
+    &, & * {
+      -moz-window-dragging: drag !important;
+    }
   }
 
   & > .zcb-row {
@@ -137,7 +143,11 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    -moz-window-dragging: no-drag;
+    -moz-window-dragging: drag; /* the empty space moves the window */
+
+    & > button {
+      -moz-window-dragging: no-drag;
+    }
   }
 }
 
