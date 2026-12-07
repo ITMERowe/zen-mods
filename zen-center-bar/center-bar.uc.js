@@ -42,7 +42,9 @@
     let text = uri.spec;
     try {
       if (uri.host) text = uri.host.replace(/^www\./, "");
-    } catch {}
+      // A long host is cut at the end and could show only a fake front part: show the real domain.
+      text = Services.eTLD.getBaseDomain(uri);
+    } catch {} // IP addresses and localhost have no base domain: the host stays
     // Zen's own warning sits in the hidden field, so say it here.
     const local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(text);
     name.textContent = blank ? "Search or enter address" : (uri.scheme === "http" && !local ? "Not secure \u00b7 " : "") + text;
