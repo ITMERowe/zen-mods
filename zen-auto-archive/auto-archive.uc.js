@@ -1,8 +1,10 @@
-// Zen Auto Archive. On start-up and after sleep, in every space:
-//  - a normal tab not opened for 8 hours is archived (saved to a file, then closed);
-//  - a pinned tab or Essential not opened for 8 hours is unloaded and sent back to its pinned page.
+// Zen Auto Archive, following Arc's rules. In every space:
+//  - a normal tab not opened for more than 12 hours is archived (saved to a file, then closed), checked
+//    every minute and also on start-up and after sleep;
+//  - on start-up and after sleep only, a pinned tab or Essential that old is unloaded and sent back to its
+//    pinned page.
 // "Opened" is Firefox's own last-accessed time, which survives restarts. Anything that might lose work
-// (typed form text, sound, picture-in-picture, camera or microphone) is left alone.
+// (typed form text, sound even when muted, picture-in-picture, capture or a call) is left alone.
 (() => {
   "use strict";
   const HOUR = 3600e3;
@@ -22,7 +24,7 @@
       if (group.some(t => t.busy)) continue;
       // Never older than the day the mod was installed, so existing tabs get a full 8 hours first.
       const used = Math.max(installedAt, ...group.map(t => t.lastUsed));
-      if (!(now - used >= maxAge)) continue;
+      if (!(now - used > maxAge)) continue; // strictly longer, as in Arc
       for (const t of group) {
         if (!t.pinned) {
           if (archive) out.archive.push(t);
@@ -33,8 +35,14 @@
     }
     return out;
   };
+  // The setting is text: a number of hours, or "never".
+  const hoursFrom = text => {
+    if (text === "never") return Infinity;
+    const n = parseFloat(text);
+    return n > 0 ? n : 12;
+  };
   if (typeof module !== "undefined") {
-    module.exports = { decide };
+    module.exports = { decide, hoursFrom };
     return;
   }
 
@@ -42,10 +50,7 @@
   const pref = {
     bool: (name, fallback) => Services.prefs.getBoolPref("zaa." + name, fallback),
     // Hours may be typed as text in about:config (for example "0.5").
-    hours: () => {
-      const n = parseFloat(Services.prefs.getStringPref("zaa.hours", "8"));
-      return n > 0 ? n : 8;
-    },
+    hours: () => hoursFrom(Services.prefs.getStringPref("zaa.hours", "12")),
   };
   const time = (name, fallback) => Number(Services.prefs.getStringPref("zaa." + name, "")) || fallback;
   const setTime = (name, value) => Services.prefs.setStringPref("zaa." + name, String(value));
@@ -76,7 +81,7 @@
   };
 
   const FLAGS = ["multiselected", "zen-empty-tab", "zen-glance-tab", "glance-id", "zen-live-folder-item-id",
-    "customizemode", "undiscardable", "soundplaying", "pictureinpicture"];
+    "customizemode", "undiscardable", "soundplaying", "muted", "pictureinpicture"];
 
   const describe = copies => {
     const real = copies.find(c => c.tab._zenContentsVisible && c.tab.linkedPanel) || copies.find(c => c.tab.linkedPanel) || copies[0];
@@ -180,7 +185,7 @@
   };
 
   let running = false;
-  const sweep = async () => {
+  const sweep = async ({ reset = true } = {}) => {
     if (running) return null;
     running = true;
     try {
@@ -190,7 +195,7 @@
         maxAge: pref.hours() * HOUR,
         installedAt: time("installed-at", now),
         archive: pref.bool("archive", true),
-        reset: pref.bool("reset-pinned", true),
+        reset: reset && pref.bool("reset-pinned", true),
       };
       let plan = decide(items, now, options);
       const candidates = [...plan.archive, ...plan.reset];
@@ -210,11 +215,18 @@
 
   // ---- When --------------------------------------------------------------------------------------
   // The script runs in every window; only the oldest one does the work.
-  const tick = () => {
-    if (windows()[0] === window) sweep();
+  // Pinned tabs are reset only on start-up and wake, so the flag waits out a sweep already running.
+  let resetDue = false;
+  const tick = async () => {
+    if (running) return;
+    const reset = resetDue;
+    resetDue = false;
+    if (windows()[0] === window) await sweep({ reset });
   };
   let first = null;
+  let every = null;
   const soon = delay => {
+    resetDue = true;
     clearTimeout(first);
     first = setTimeout(tick, delay);
   };
@@ -222,12 +234,14 @@
   Services.obs.addObserver(wake, "wake_notification");
   window.addEventListener("unload", () => {
     clearTimeout(first);
+    clearInterval(every);
     Services.obs.removeObserver(wake, "wake_notification");
   }, { once: true });
 
-  // Only on start-up and wake, never while in use, so a tab never vanishes mid-session.
+  // shortcut: Arc's timer interval is unknown, one minute is our own choice.
   SessionStore.promiseAllWindowsRestored.then(() => {
     soon(10e3);
+    every = setInterval(tick, 60e3);
   });
 
   window.zenAutoArchive = { sweep, file: FILE }; // for the browser console and the tests

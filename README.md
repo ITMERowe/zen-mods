@@ -9,7 +9,7 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Auto Archive](zen-auto-archive) | 0.3.0 | Archives tabs left unused for 8 hours and resets idle pinned tabs, in every space. Runs on start-up and on wake, never while you browse | MIT |
+| [Zen Auto Archive](zen-auto-archive) | 0.4.0 | Archives tabs left unused for more than 12 hours, in every space, checked every minute. Resets idle pinned tabs on start-up and wake | MIT |
 | [Zen Split Controls](zen-split-controls) | 0.2.2 | Split view menu and a control bar on every pane | MIT, see THIRD_PARTY.md |
 | [Zen Tab Menu](zen-right-click) | 0.2.0 | Compact, Arc-style right-click menus | MIT |
 

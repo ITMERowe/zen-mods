@@ -1,6 +1,6 @@
 // Self-check for the rules about which tabs are archived or reset. Run: node test.js
 const assert = require("assert");
-const { decide } = require("./auto-archive.uc.js");
+const { decide, hoursFrom } = require("./auto-archive.uc.js");
 
 const H = 3600e3;
 const now = 1000 * H;
@@ -9,7 +9,7 @@ const tab = (name, hoursAgo, extra = {}) => ({ name, lastUsed: now - hoursAgo * 
 const names = list => list.map(t => t.name).join(" ");
 
 let r = decide([tab("old", 13), tab("edge", 12), tab("recent", 11.9), tab("busy", 99, { busy: true })], now, opts);
-assert.strictEqual(names(r.archive), "old edge");
+assert.strictEqual(names(r.archive), "old", "exactly 12 hours is not yet old enough");
 assert.strictEqual(r.reset.length, 0);
 
 r = decide([
@@ -31,5 +31,10 @@ assert.strictEqual(r.archive.length, 0);
 
 r = decide([tab("old", 13), tab("pin", 13, { pinned: true, pinnedUrl: "https://a/" })], now, { ...opts, archive: false, reset: false });
 assert.strictEqual(r.archive.length + r.reset.length, 0, "both can be switched off");
+
+assert.strictEqual(hoursFrom("24"), 24);
+assert.strictEqual(hoursFrom("junk"), 12);
+r = decide([tab("old", 9999)], now * 100, { ...opts, maxAge: hoursFrom("never") * H });
+assert.strictEqual(r.archive.length, 0, "never means never");
 
 console.log("ok");

@@ -1,22 +1,21 @@
 # Zen Auto Archive
 
-Archives tabs you have not opened for 8 hours, in every space, as Arc does. It never runs while you are
-browsing.
+Archives tabs you have not opened for more than 12 hours, in every space, following Arc's rules.
 
-- **Normal tabs** left unopened for **8 hours** are archived: saved to a file, then closed.
+- **Normal tabs** left unopened for more than **12 hours** are archived: saved to a file, then closed.
 - **Pinned tabs and Essentials** stay where they are, but are **unloaded** and reset to their
   **pinned page**, so they are fresh the next time you click them.
 - **Every space**, whether you are in it or not.
-- **Never while you browse.** It only checks about 10 seconds after start-up and the moment your
-  computer wakes, so nothing disappears while you work.
+- **Checked every minute**, about 10 seconds after start-up and when your computer wakes, so a tab can
+  close while you are browsing. Pinned tabs and Essentials are reset only on start-up and wake.
 
-The 8 hours are real time, so time with Zen closed counts. When you first install it, every existing tab
-gets a full 8 hours.
+The hours are real time, so time with Zen closed counts. When you first install it, every existing tab
+gets the full time.
 
 ## What it never touches
 
 - the selected tab
-- a tab playing sound, in picture-in-picture, or using the camera or microphone
+- a tab playing sound (muted or not), in picture-in-picture, sharing the screen, or using the camera or microphone
 - a page with typed text not yet sent ("leave page?" guards alone do not count)
 - several tabs you have selected together
 - Glance tabs and live folder tabs
@@ -35,10 +34,10 @@ closed.
 ## Settings
 
 In Sine's settings for this mod:
-- pick the **time before a tab is archived or reset** (1 hour to 30 days, 8 hours by default)
+- pick the **time before a tab is archived or reset** (1, 6, 12 or 24 hours, 7 or 30 days, or never; 12 hours by default)
 - switch archiving or pinned-tab reset off
 
-A new time applies from the next check (next start-up or wake). For another value, set the text
+A new time applies from the next check. For another value, set the text
 preference `zaa.hours` in `about:config`.
 
 ## Install
@@ -52,13 +51,14 @@ and `"no-updates": true`), then start Zen.
 
 ## Tested
 
-`node test.js` checks the rules. A headless run on Zen 1.24.3b with two spaces and aged tabs checked:
+`node test.js` checks the rules. A headless run of version 0.3.0 on Zen 1.24.3b with two spaces and aged tabs
+checked:
 - archiving
 - pinned and Essential reset
 - the typed-text and "leave page?" exceptions
 - reopening an archived tab from recently closed
 
-Not tested: several windows, split views, picture-in-picture, sound, camera or microphone, folders,
+Not tested: the one-minute timer, muted tabs, several windows, split views, picture-in-picture, sound, camera or microphone, folders,
 restarting Zen, and waking from sleep.
 
 MIT licence.
