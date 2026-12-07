@@ -236,14 +236,14 @@
     };
     const up = () => {
       gTrack.removeEventListener("pointermove", move);
-      gTrack.removeEventListener("pointerup", up);
+      gTrack.removeEventListener("lostpointercapture", up);
       const final = (removing ? work.filter(s => s !== stop) : work).sort(byLoc);
       gSel = removing ? 0 : final.indexOf(stop);
       setGradient({ stops: final });
       syncColorTarget();
     };
     gTrack.addEventListener("pointermove", move);
-    gTrack.addEventListener("pointerup", up);
+    gTrack.addEventListener("lostpointercapture", up); // also fires when a drag is cancelled
     syncColorTarget();
   });
   function editingStop() {
