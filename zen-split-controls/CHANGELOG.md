@@ -2,7 +2,6 @@
 
 ## 0.3.0 - 2026-12-07
 - While in a split, the Split view menu has Flip (side by side or top and bottom) and Swap Panes.
-- The pane buttons use Zen's own icons.
 
 ## 0.2.2 - 2026-12-02
 - The unloaded copy of a split Essential keeps its icon in the Essentials grid (it showed an empty square).
