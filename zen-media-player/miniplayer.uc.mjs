@@ -1257,8 +1257,8 @@ let progressListener = {"onLocationChange": (browser, webProgress) => {
     if (!webProgress.isTopLevel) return;
     let tab = window.gBrowser.getTabForBrowser(browser);
     if (tab) delete tab.natsumiMiniplayerDismissed;
-}, "onStateChange": (browser, webProgress) => {
-    let tab = window.gBrowser.getTabForBrowser(browser.browsingContext.topFrameElement);
+}, "onStateChange": browser => {
+    let tab = window.gBrowser.getTabForBrowser(browser);
     if (!tab) {
         return;
     }
@@ -1283,7 +1283,7 @@ let progressListener = {"onLocationChange": (browser, webProgress) => {
     }
 }};
 
-window.gBrowser.addProgressListener(progressListener);
+window.gBrowser.addTabsProgressListener(progressListener);
 
 // Add event listeners to handle tab closing and unload
 window.gBrowser.tabContainer.addEventListener("TabClose", (event) => {
