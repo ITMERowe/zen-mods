@@ -3,7 +3,7 @@
   "name": "Zen Color Picker",
   "description": "Exact colour entry, opacity %, frost and gradients for Zen's space theme picker.",
   "author": "ITMERowe",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "style": {
     "chrome": "chrome.css"
   },

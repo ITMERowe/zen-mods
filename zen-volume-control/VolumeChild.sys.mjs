@@ -50,6 +50,13 @@ export class ZenVolumeChild extends JSWindowActorChild {
   }
 
   async handleEvent(event) {
+    // A page restored by Back keeps its old boost: ask for the tab's setting again.
+    if (event.type === "pageshow") {
+      if (!event.persisted || !this.#known) return;
+      const data = await this.sendQuery("ZenVolume:Get").catch(() => null);
+      if (data) await this.receiveMessage({ name: "ZenVolume:Set", data });
+      return;
+    }
     const element = event.target;
     if (!element || (element.localName !== "video" && element.localName !== "audio")) return;
     if (!this.#known) {

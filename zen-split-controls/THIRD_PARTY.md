@@ -74,3 +74,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## qumeqa/zen-icons
+
+The back, forward, reload, close, link and sliders icons in `split-menu.uc.js` are from https://github.com/qumeqa/zen-icons. That repository has no licence file; the icons remain its author's.

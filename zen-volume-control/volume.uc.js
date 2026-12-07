@@ -11,7 +11,7 @@
       parent: { esModuleURI: BASE + "VolumeParent.sys.mjs" },
       child: {
         esModuleURI: BASE + "VolumeChild.sys.mjs",
-        events: { play: { capture: true }, playing: { capture: true }, loadeddata: { capture: true } },
+        events: { play: { capture: true }, playing: { capture: true }, loadeddata: { capture: true }, pageshow: { createActor: false } },
       },
       // Web page processes are untrusted. The browser side accepts one request, "what is this tab's
       // volume", and answers only with that, so it is safe to expose to them.

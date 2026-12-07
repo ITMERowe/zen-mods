@@ -3,7 +3,7 @@
   "name": "Zen Split Controls",
   "description": "Arc-style split view for Zen: an Add Right/Left/Top/Bottom Split menu and a control bar on every split pane (back, forward, reload, address field, copy link, site controls, extensions).",
   "author": "ITMERowe",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "style": {
     "chrome": "chrome.css"
   },
