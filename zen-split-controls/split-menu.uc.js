@@ -255,9 +255,57 @@
     item.addEventListener("command", () => addSplit(side));
     popup.appendChild(item);
   }
+  // Flip the split or move the selected pane, as in Arc: shown above the Add items while in a split.
+  // Works on Zen's own layout tree (_data, getSplitNodeFromTab, swapNodes, activateSplitView), which Zen
+  // saves with the session.
+  const flip = node => {
+    if (!node.children) return;
+    node.direction = node.direction === "row" ? "column" : "row";
+    node.children.forEach(flip);
+  };
+  let arrangeItems = [];
+  const buildArrange = () => {
+    arrangeItems.forEach(el => el.remove());
+    arrangeItems = [];
+    const tab = gBrowser.selectedTab;
+    if (!inRealSplit(tab)) return;
+    const data = gZenViewSplitter._data.find(g => g.tabs.includes(tab));
+    const node = gZenViewSplitter.getSplitNodeFromTab?.(tab);
+    if (!node?.parent) return;
+    const add = (label, panel, enabled, change) => {
+      const item = document.createXULElement("menuitem");
+      item.setAttribute("class", "menuitem-iconic");
+      item.setAttribute("label", label);
+      item.panel = panel;
+      if (!enabled) item.setAttribute("disabled", "true");
+      item.addEventListener("command", () =>
+        safely(() => {
+          change();
+          gZenViewSplitter.activateSplitView(data, true); // redraws the panes and their dividers
+        })
+      );
+      arrangeItems.push(item);
+    };
+    const side = panel => items.find(([name]) => name === panel)[2];
+    const stacked = data.layoutTree.direction === "column";
+    add(stacked ? "Flip to Side by Side" : "Flip to Top and Bottom", side(stacked ? "right" : "bottom"), true, () => {
+      flip(data.layoutTree);
+      if (data.gridType === "vsep") data.gridType = "hsep";
+      else if (data.gridType === "hsep") data.gridType = "vsep";
+    });
+    // One item: trade places with the next pane (the last one trades with the one before it).
+    const siblings = node.parent.children;
+    const at = siblings.indexOf(node);
+    const other = siblings[at + 1] || siblings[at - 1];
+    add("Swap Panes", side("left"), !!other, () => gZenViewSplitter.swapNodes(node, other));
+    arrangeItems.push(document.createXULElement("menuseparator"));
+    title.after(...arrangeItems);
+  };
+
   // A popup menu does not pass the theme's text colour on to context-fill, so the icons come out black
   // on a dark theme. Each time the menu opens, repaint them in the menu's real text colour.
   popup.addEventListener("popupshowing", () => {
+    safely(buildArrange);
     for (const item of popup.querySelectorAll("menuitem.menuitem-iconic")) {
       item.setAttribute("image", icon(item.panel, getComputedStyle(item).color));
     }
