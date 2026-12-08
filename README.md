@@ -32,7 +32,7 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Miniplayer](zen-media-player) | 0.3.1 | Sidebar player for a video playing with sound, always dark; hides while paused and moves up while the downloads/library stack is open | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
+| [Zen Miniplayer](zen-media-player) | 0.4.0 | Sidebar player for a video playing with sound, always dark; hides while paused and moves up while the downloads/library stack is open | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
 | [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.0 | Restyled, always-dark Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
 | [Zen Volume Control](zen-volume-control) | 0.4.3 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
 | [Zen X Scroll](zen-x-scroll) | 0.2.0 | Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways. Also a userscript: [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll) | MIT; based on x-scroll-mode by maiki74 |
