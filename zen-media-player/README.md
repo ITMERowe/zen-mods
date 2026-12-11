@@ -11,7 +11,6 @@ another tab.
 - **Expands on hover:** the artwork blurs more so the text is easier to read. The small collapsed
   player keeps its mute button.
 - **Moves up** while Zen's downloads/library stack is open.
-- **Closable:** the X at the top right closes it until the tab goes to another page or video.
 
 Audio-only sites (Spotify) and muted autoplay get no player. Zen's own media player is hidden.
 `natsumi.miniplayer.pin-by-default` keeps it visible on the playing tab too. It loads the artwork address
@@ -21,7 +20,7 @@ that the playing site supplies.
 
 - The pin, picture-in-picture and site-icon parts of Natsumi's player are removed; open
   picture-in-picture from the video or with Zen's shortcut.
-- Expanded, the site name and mute button are left out.
+- The site name row and close button are removed. Expanded, the mute button is left out.
 - The progress bar and its knob are white instead of the accent colour (last section of `chrome.css`).
 - Always dark, and the lift above the downloads stack.
 

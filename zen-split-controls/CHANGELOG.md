@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1 - 2026-12-07
+- "Flip to Vertical" and "Flip to Horizontal".
+
 ## 0.3.0 - 2026-12-07
 - While in a split, the Split view menu has Flip (side by side or top and bottom) and Swap Panes.
 
