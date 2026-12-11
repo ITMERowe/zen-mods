@@ -221,19 +221,6 @@ SOFTWARE.
       }
     }
 
-    @media -moz-pref("natsumi.pip.rounded") {
-      /* This won't work on Linux (sadly), might be just a Gnome thing. */
-      /* If you're seeing this, create an issue if it does indeed work */
-
-      @media (-moz-platform: windows) {
-        window, html, body {
-          /* Share same radius as macOS for the sake of simplicity later */
-          border-radius: 9px !important;
-          background: transparent !important;
-        }
-      }
-    }
-
     /* Set material */
     * {
       --natsumi-material-background: var(--natsumi-mat-hz-background);
@@ -584,43 +571,6 @@ SOFTWARE.
           margin: 0 !important;
         }
 
-        @media -moz-pref("natsumi.pip.legacy-style") {
-          border-radius: 18px !important;
-          background-color: var(--natsumi-material-background) !important;
-          border: var(--natsumi-material-border) !important;
-          backdrop-filter: var(--natsumi-material-backdrop) !important;
-          box-shadow: var(--natsumi-material-shadow) !important;
-
-          .start-controls, .center-controls, .end-controls {
-            border-color: transparent !important;
-            background-color: transparent !important;
-            backdrop-filter: none !important;
-            box-shadow: none !important;
-            border-radius: 0 !important;
-          }
-
-          @media -moz-pref("natsumi.theme.disable-sdl2") {
-            #seekBackward, #audio, #fullscreen {
-              border-radius: 4px !important;
-            }
-          }
-
-          #timestamp {
-            padding: 0 !important;
-          }
-
-          #scrubber {
-            border: none !important;
-            background-color: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.2)) !important;
-            backdrop-filter: none !important;
-            box-shadow: none !important;
-
-            &::-moz-range-thumb {
-              border: none !important;
-              backdrop-filter: none !important;
-            }
-          }
-        }
       }
 
       #settings {
@@ -697,7 +647,7 @@ SOFTWARE.
       }
     }
 
-    body:fullscreen #controls[showing]:hover, body:not(:fullscreen) #controls:hover {
+    body:fullscreen #controls[showing]:hover, body:not(:fullscreen) #controls:hover, body #controls:has(:focus-visible) {
       #controls-bottom-gradient {
         opacity: 1 !important;
       }

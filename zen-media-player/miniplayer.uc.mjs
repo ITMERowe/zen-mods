@@ -231,14 +231,6 @@ class NatsumiMiniplayer {
         let nodeString = `
             <div id="natsumi-miniplayer-${this._tab.linkedPanel}" class="natsumi-miniplayer" muted="${this.isMuted}" playing="${this.isPlaying}">
                 <div class="natsumi-miniplayer-info-container">
-                    <div class="natsumi-miniplayer-top-container">
-                        <div class="natsumi-miniplayer-site-container">
-                            <div class="natsumi-miniplayer-site-icon"></div>
-                            <div class="natsumi-miniplayer-site-name"></div>
-                        </div>
-                        <div class="natsumi-miniplayer-pin-button"></div>
-                        <div class="natsumi-miniplayer-close-button" tooltiptext="Close"></div>
-                    </div>
                     <div class="natsumi-miniplayer-title-container">
                         <div class="natsumi-miniplayer-title-scrollable">
                             <div class="natsumi-miniplayer-title"></div>
@@ -273,18 +265,6 @@ class NatsumiMiniplayer {
         this.registerEventHandlers();
 
         // Add event listeners to buttons
-        this._node.querySelector(".natsumi-miniplayer-site-container").addEventListener("click", () => {
-            window.gBrowser.selectedTab = this._tab;
-        });
-        this._node.querySelector(".natsumi-miniplayer-close-button").addEventListener("click", () => {
-            // Stays closed until the tab goes to another page (see progressListener.onLocationChange).
-            this._tab.natsumiMiniplayerDismissed = true;
-            if (this._tab.linkedBrowser.browsingContext.mediaController.isPlaying) {
-                this._tab.linkedBrowser.browsingContext.mediaController.pause("user");
-            }
-            this.destroy();
-            this._tab.natsumiMiniplayer = null;
-        });
         this._node.querySelector(".natsumi-miniplayer-mute-button").addEventListener("click", () => {
             this.toggleMute();
         });
@@ -356,8 +336,7 @@ class NatsumiMiniplayer {
         // Set up debugging
         this._node.natsumiMiniplayerController = this;
 
-        // Set site data and media metadata
-        this._node.querySelector(".natsumi-miniplayer-site-name").textContent = this.siteName || "Unknown site";
+        // Set media metadata
         this._node.querySelector(".natsumi-miniplayer-title-container").setAttribute("text", this.title || "Unknown");
         this._node.querySelector(".natsumi-miniplayer-author-container").setAttribute("text", this.artist || "Unknown artist");
         if (this.album) {
@@ -707,9 +686,6 @@ class NatsumiMiniplayer {
                 // This is not critical, so we can skip it
             }
         }
-
-        // Update site name
-        this._node.querySelector(".natsumi-miniplayer-site-name").textContent = this.siteName || "Unknown site";
 
         // Update metadata if required
         let currentTitle = this._node.querySelector(".natsumi-miniplayer-title-container").getAttribute("text");
@@ -1095,7 +1071,7 @@ async function hasPlayingVideo(tab) {
 async function registerMiniplayer(tab) {
     // Only a video playing with sound gets a player: muted autoplay (Twitter feed) sets no soundplaying,
     // and audio-only sites (Spotify) have no <video> with a picture.
-    if (tab.natsumiMiniplayer || tab.natsumiMiniplayerDismissed || tab._natsumiChecking || !tab.hasAttribute("soundplaying")) {
+    if (tab.natsumiMiniplayer || tab._natsumiChecking || !tab.hasAttribute("soundplaying")) {
         return;
     }
 
@@ -1255,12 +1231,7 @@ if (getMajorFirefoxVersion() >= 154) {
 }
 
 // Add event listener for reloads
-let progressListener = {"onLocationChange": (browser, webProgress) => {
-    // A new page or video (YouTube navigates without reloading) brings a closed player back.
-    if (!webProgress.isTopLevel) return;
-    let tab = window.gBrowser.getTabForBrowser(browser);
-    if (tab) delete tab.natsumiMiniplayerDismissed;
-}, "onStateChange": browser => {
+let progressListener = {"onStateChange": browser => {
     let tab = window.gBrowser.getTabForBrowser(browser);
     if (!tab) {
         return;
