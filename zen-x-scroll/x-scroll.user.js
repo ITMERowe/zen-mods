@@ -270,8 +270,12 @@
     const leaving = wasInViewer && !inViewer();
     wasInViewer = inViewer();
     // after a visit to another page the feed is not on screen: nothing to animate, no black flash
-    if (!leaving || !mainVideo()) return;
-    const me = ++run;
+    if (!leaving) return;
+    const me = ++run; // stops an open that is still loading
+    if (!mainVideo()) {
+      resume = null;
+      return stage.remove();
+    }
     const main = mainVideo(); // X has not redrawn yet: the feed is still on screen
     const from = main?.getBoundingClientRect();
     // scrolled on to other videos? then this one has no place in the timeline to fly back to
