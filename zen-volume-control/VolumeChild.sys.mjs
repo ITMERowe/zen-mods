@@ -33,6 +33,7 @@ export function needsProof(element) {
 
 export class ZenVolumeChild extends JSWindowActorChild {
   #state = { db: 0, mono: false, normalize: false };
+  // shortcut: routed elements are kept until the page navigates; free them if an endless feed shows memory growth.
   #routed = new Map(); // element -> { source, gain, leveller }
   #own = new WeakMap(); // element -> the page's own volume, while this mod holds it lower
   #context = null;

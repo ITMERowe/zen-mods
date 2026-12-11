@@ -159,6 +159,7 @@
   };
   button.addEventListener("wheel", event => {
     event.preventDefault();
+    if (!event.deltaY) return; // a sideways swipe is not a volume change
     change({ db: current().db + (event.deltaY < 0 ? 1 : -1) }).then(describe).catch(fail);
   }, { passive: false });
 
