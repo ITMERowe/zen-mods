@@ -47,7 +47,11 @@
     } catch {} // IP addresses and localhost have no base domain: the host stays
     // Zen's own warning sits in the hidden field, so say it here.
     const local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(text);
-    name.textContent = blank ? "Search or enter address" : (uri.scheme === "http" && !local ? "Not secure \u00b7 " : "") + text;
+    const { STATE_IS_BROKEN, STATE_CERT_USER_OVERRIDDEN } = Ci.nsIWebProgressListener;
+    const unsafe =
+      (uri.scheme === "http" && !local) ||
+      gBrowser.selectedBrowser.securityUI?.state & (STATE_IS_BROKEN | STATE_CERT_USER_OVERRIDDEN);
+    name.textContent = blank ? "Search or enter address" : (unsafe ? "Not secure \u00b7 " : "") + text;
     row.toggleAttribute("zcb-blank", blank);
   };
 
@@ -68,22 +72,26 @@
     try {
       const orig = document.getElementById("zen-site-data-icon-button");
       if (!orig) return;
+      orig._zenRestore?.();
       const o = orig.getBoundingClientRect();
       const p = site.getBoundingClientRect();
       // Key shared with zen-split-controls, which parks the same button: the first save keeps the true original.
       orig._zenParkedStyle ??= [orig.style.position, orig.style.left, orig.style.top];
+      let timer = 0;
       const restore = () => {
+        clearTimeout(timer);
+        window.removeEventListener("popuphidden", onHidden, true);
         if (!orig._zenParkedStyle) return;
         [orig.style.position, orig.style.left, orig.style.top] = orig._zenParkedStyle;
         orig._zenParkedStyle = null;
-        window.removeEventListener("popuphidden", onHidden, true);
       };
       const onHidden = e => e.target.localName === "panel" && restore();
       orig.style.position = "relative";
       orig.style.left = `${p.left + p.width / 2 - (o.left + o.width / 2)}px`;
       orig.style.top = `${p.top + p.height / 2 - (o.top + o.height / 2)}px`;
       window.addEventListener("popuphidden", onHidden, true);
-      setTimeout(restore, 60000);
+      orig._zenRestore = restore;
+      timer = setTimeout(restore, 60000);
       orig.click();
     } catch (err) {
       fail(err);
@@ -98,7 +106,8 @@
     }
   };
   gBrowser.tabContainer.addEventListener("TabSelect", refresh);
-  const progress = { onLocationChange: browser => browser === gBrowser.selectedBrowser && refresh() };
+  const onChange = browser => browser === gBrowser.selectedBrowser && refresh();
+  const progress = { onLocationChange: onChange, onSecurityChange: onChange };
   gBrowser.addTabsProgressListener(progress);
   window.addEventListener("unload", () => gBrowser.removeTabsProgressListener(progress), { once: true });
   refresh();
