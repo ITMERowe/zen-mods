@@ -536,7 +536,8 @@ class NatsumiMiniplayer {
                 }
 
                 // A broken or missing image gives no colour, which clears the old one.
-                this.getAverageColor(usedArtwork).catch(() => null).then((averageColor) => {
+                // Page loads call this often: only a new picture is worth sampling.
+                if (usedArtwork !== this._colorSource) this.getAverageColor(this._colorSource = usedArtwork).catch(() => null).then((averageColor) => {
                     if (!this._node) return;
                     if (averageColor) {
                         this._node.style.setProperty("--natsumi-miniplayer-artwork-color", `rgb(${averageColor.r}, ${averageColor.g}, ${averageColor.b})`);
@@ -916,7 +917,8 @@ class NatsumiMiniplayer {
 
     // Events
     onPositionUpdate(event) {
-        if (isNaN(event.duration)) {
+        if (!Number.isFinite(event.duration)) { // a live stream has no end to seek to
+            this.duration = 0;
             this.hideScrubber();
             this.resetScrubberUpdate();
         } else {
@@ -1023,6 +1025,12 @@ class NatsumiMiniplayer {
         clearTimeout(this.globalAnimationScheduler);
         clearTimeout(this.scrubberScrollTimeout);
         this.resetScrubberUpdate();
+
+        try {
+            const controller = this._tab.linkedBrowser.browsingContext.mediaController;
+            controller.onpositionstatechange = controller.onplaybackstatechange =
+                controller.onmetadatachange = controller.onsupportedkeyschange = null;
+        } catch(e) {} // a discarded tab has no controller left
 
         if (this._node && this._node.parentNode) {
             this._node.parentNode.removeChild(this._node);
@@ -1144,7 +1152,7 @@ function configureMiniplayerCreator(tab) {
     });
 
     try {
-        tab.miniplayerCreator.observe(tab, {attributes: true, attributeFilter: ["soundplaying"]})
+        tab.miniplayerCreator.observe(tab, {attributes: true, attributeFilter: ["soundplaying", "muted"]})
     } catch(e) {
         console.error(e);
     }
