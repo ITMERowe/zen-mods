@@ -171,7 +171,6 @@ SOFTWARE.
 
 /* ==== Picture-in-picture ==== */
 
-@media not -moz-pref("natsumi.pip.disabled") {
   @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
     /*noinspection CssInvalidFunction*/
 
@@ -669,7 +668,6 @@ SOFTWARE.
       }
     }
   }
-}
 
 /* ============================ Changes for Zen (not part of Natsumi), December 2026 ============= */
 @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
