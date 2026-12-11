@@ -43,8 +43,7 @@ to the same panel when SponsorBlock shows it on a video.
 
 SponsorBlock's skip popup becomes one YouTube-style button at the bottom right of the video. On hover,
 SponsorBlock's default colour for the category fills it from the left; a custom colour shows green. The label stays
-"Skip (Enter)" because CSS cannot edit text. The separate extension in the parent folder also shortens
-the label and reads custom colours; you do not need both.
+"Skip (Enter)" because CSS cannot edit text.
 
 ## Progress ball
 
