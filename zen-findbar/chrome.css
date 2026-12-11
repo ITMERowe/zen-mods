@@ -7,10 +7,6 @@
 }
 
 .browserContainer > findbar {
-  /* Your space's accent colour, mixed into a dark or light card. */
-  --zfind-accent: var(--zen-primary-color, AccentColor);
-  --zfind-bg: light-dark(color-mix(in srgb, var(--zfind-accent) 10%, rgba(250, 250, 252, 0.94)),
-                         color-mix(in srgb, var(--zfind-accent) 20%, rgba(24, 23, 28, 0.92)));
   --zfind-text: light-dark(rgb(24, 24, 27), rgb(244, 244, 246));
   --zfind-hover: color-mix(in srgb, var(--zfind-text) 12%, transparent);
 
@@ -31,7 +27,7 @@
 
   color: var(--zfind-text) !important;
   background: var(--zfind-bg) !important;
-  border: 1px solid color-mix(in srgb, var(--zfind-accent) 75%, transparent) !important;
+  border: 1px solid !important; /* colour: see the surface rules below */
   border-radius: 10px !important;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(24px) saturate(1.4);
@@ -205,8 +201,6 @@
 
 @media -moz-pref("zfind.solid") {
   .browserContainer > findbar {
-    --zfind-bg: light-dark(color-mix(in srgb, var(--zfind-accent) 10%, rgb(250, 250, 252)),
-                           color-mix(in srgb, var(--zfind-accent) 20%, rgb(24, 23, 28)));
     backdrop-filter: none;
   }
 }
@@ -216,11 +210,6 @@
   display: flex;
   align-self: center;
   align-items: center;
-}
-
-/* Lift the accent towards the text colour, so a dark space colour still gives a visible outline. */
-.browserContainer > findbar {
-  border-color: color-mix(in srgb, var(--zfind-accent) 65%, var(--zfind-text)) !important;
 }
 
 /* --- Same surface as the right-click menus (Arc Tab Menu): neutral frosted card, hairline edge,
