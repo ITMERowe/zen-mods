@@ -124,8 +124,14 @@
       const list = await IOUtils.readJSON(FILE);
       return Array.isArray(list) ? list : [];
     } catch (err) {
-      if (err.name !== "NotFoundError") throw err; // an unreadable file must not be overwritten
-      return [];
+      if (err.name === "NotFoundError") return [];
+      // Broken JSON: set the file aside, so archiving carries on and nothing in it is lost.
+      if (err.name === "SyntaxError" || err.name === "DataError") {
+        await IOUtils.move(FILE, `${FILE}.corrupt-${Date.now()}`);
+        fail("archive file was unreadable and has been set aside", err);
+        return [];
+      }
+      throw err; // an unreadable file must not be overwritten
     }
   };
 
