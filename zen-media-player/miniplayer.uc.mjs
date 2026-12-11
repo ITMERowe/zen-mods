@@ -538,7 +538,8 @@ class NatsumiMiniplayer {
                 // A broken or missing image gives no colour, which clears the old one.
                 // Page loads call this often: only a new picture is worth sampling.
                 if (usedArtwork !== this._colorSource) this.getAverageColor(this._colorSource = usedArtwork).catch(() => null).then((averageColor) => {
-                    if (!this._node) return;
+                    // a slower, older picture must not overwrite the newer one's colour
+                    if (!this._node || this._colorSource !== usedArtwork) return;
                     if (averageColor) {
                         this._node.style.setProperty("--natsumi-miniplayer-artwork-color", `rgb(${averageColor.r}, ${averageColor.g}, ${averageColor.b})`);
                         this._node.setAttribute("miniplayer-has-custom-color", "");
