@@ -209,7 +209,9 @@
     true
   );
 
-  const enterFeed = async player => {
+  let run = 0; // a newer open or close takes over the still and the backdrop
+  const enterFeed = async (player, args) => {
+    const me = ++run;
     const post = player.closest("article") ?? player; // a video player may sit outside the post
     const video = player.localName === "video" ? player : player.querySelector("video");
     const from = (video ?? player).getBoundingClientRect();
@@ -217,30 +219,40 @@
     if (video) snapshot(video);
     place(from);
     show(0, Boolean(video));
+    const wasPlaying = video && !video.paused;
     video?.pause();
     // carry on from exactly where it was playing (from the start if it had finished)
     const at = video && video.currentTime < (video.duration || Infinity) - 0.3 ? video.currentTime : 0;
     // X starts loading the feed right away; the feed page is black, so the swap disappears into the dimming
-    if (!openFeed(post, at)) return stage.remove();
+    // No feed for this video (a broadcast, a message): give it ordinary full screen.
+    if (!openFeed(post, at)) {
+      stage.remove();
+      if (wasPlaying) video.play().catch(() => {});
+      return realRequest.apply(player, args);
+    }
     const guess = guessFeedRect(aspect);
     const flying = move(guess, 520); // keeps moving while the feed loads underneath
     fadeTo(backdrop, 1, 200);
     // land as soon as the feed has laid out its video: the still is a frame of that same video
     await until(() => mainVideo()?.getBoundingClientRect().width > 0, 3000);
+    if (me !== run) return;
     let main = mainVideo();
     const to = main?.getBoundingClientRect();
     // the guess is normally right: fly again only when it was not
     const off = to && Math.abs(to.left - guess.left) + Math.abs(to.top - guess.top) + Math.abs(to.width - guess.width);
     await (off > 2 ? move(to, 320) : flying);
+    if (me !== run) return;
     fadeTo(backdrop, 0, 220); // the feed shows around the still while the video gets its first frame
     await until(() => (main = mainVideo())?.readyState >= 2, 3000);
+    if (me !== run) return;
     if (main) {
       main.play().catch(() => {});
       feedStart = { video: main, src: main.currentSrc };
       await painted(main);
     }
+    if (me !== run) return;
     await fadeTo(card, 0, 180);
-    stage.remove();
+    if (me === run) stage.remove();
   };
 
   // X's full-screen request for a timeline video opens the feed instead, so the screen never goes full screen.
@@ -248,8 +260,7 @@
   const realRequest = window.Element.prototype.requestFullscreen;
   window.Element.prototype.requestFullscreen = function (...args) {
     if (inViewer() || !isVideo(this)) return realRequest.apply(this, args);
-    enterFeed(this);
-    return window.Promise.resolve();
+    return enterFeed(this, args);
   };
 
   // Leaving the feed (X's close button, Back, Esc all go back in history): the still shrinks back into its
@@ -258,7 +269,9 @@
   window.addEventListener("popstate", async () => {
     const leaving = wasInViewer && !inViewer();
     wasInViewer = inViewer();
-    if (!leaving) return;
+    // after a visit to another page the feed is not on screen: nothing to animate, no black flash
+    if (!leaving || !mainVideo()) return;
+    const me = ++run;
     const main = mainVideo(); // X has not redrawn yet: the feed is still on screen
     const from = main?.getBoundingClientRect();
     // scrolled on to other videos? then this one has no place in the timeline to fly back to
@@ -277,6 +290,7 @@
     // the timeline is back once its posts are on screen; then two frames for X to restore the scroll position
     await until(() => !doc.querySelector("[data-immersive-viewer]") && doc.querySelector("article"), 2000);
     await nextFrames();
+    if (me !== run) return;
     const target = openedId &&
       [...doc.querySelectorAll(`article a[href*="/status/${openedId}"]`)]
         .map(a => a.closest("article")?.querySelector('[data-testid="videoPlayer"], video'))
@@ -285,7 +299,7 @@
     const visible = sameVideo && card.style.opacity === "1" && r && r.width && r.bottom > 0 && r.top < window.innerHeight;
     await window.Promise.all([fadeTo(backdrop, 0, 380), visible ? move(r, 420) : vanish(300)]);
     if (visible) await fadeTo(card, 0, 180);
-    stage.remove();
+    if (me === run) stage.remove();
   });
 
   // The video feed's stats column (likes, replies, reposts, views, bookmarks, share), named after X's own layout.
