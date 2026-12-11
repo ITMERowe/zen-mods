@@ -424,52 +424,6 @@ SOFTWARE.
     padding: 4px !important;
   }
 
-  .natsumi-miniplayer-top-container {
-    gap: 4px;
-  }
-
-  .natsumi-miniplayer-site-container {
-    padding: 4px !important;
-    border-radius: 8px !important;
-    transition: background-color var(--animation-duration) ease, box-shadow var(--animation-duration) ease;
-    flex: 1;
-
-    .natsumi-miniplayer-site-icon {
-      width: 16px;
-      height: 16px;
-      background-image: var(--natsumi-miniplayer-site-icon);
-      background-size: 16px;
-    }
-
-    .natsumi-miniplayer-site-name {
-      margin: auto 0 !important;
-      margin-left: 4px !important;
-      font-size: 10px;
-      color: white;
-
-      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
-        color: light-dark(black, white);
-      }
-    }
-
-    &:hover {
-      background-color: var(--natsumi-button-hover-color-dark);
-
-      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
-        background-color: var(--natsumi-button-hover-color);
-      }
-    }
-
-    &:active {
-      background-color: var(--natsumi-button-active-color-dark);
-      box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
-
-      @media -moz-pref("natsumi.miniplayer.disable-artwork") {
-        background-color: var(--natsumi-button-active-color);
-      }
-    }
-  }
-
   .natsumi-miniplayer-pin-button {
     min-width: 24px;
     height: 24px;
@@ -859,20 +813,6 @@ SOFTWARE.
       background-image: none !important;
     }
 
-    .natsumi-miniplayer-site-container {
-      .natsumi-miniplayer-site-name {
-        color: light-dark(black, white);
-      }
-
-      &:hover {
-        background-color: var(--natsumi-button-hover-color);
-      }
-
-      &:active {
-        background-color: var(--natsumi-button-active-color);
-      }
-    }
-
     .natsumi-miniplayer-pin-button {
       stroke: light-dark(black, white);
 
@@ -1121,14 +1061,15 @@ SOFTWARE.
   transition: translate 0.22s ease;
 }
 
-/* Natsumi sizes the player inside Firefox's sidebar elements, which Zen does not have. */
+/* Natsumi sizes the player inside Firefox's sidebar elements, which Zen does not have.
+   24px shorter than Natsumi: there is no site name and close row. */
 .natsumi-miniplayer {
   --natsumi-miniplayer-min-height: 36px;
-  --natsumi-miniplayer-max-height: 128px;
+  --natsumi-miniplayer-max-height: 104px;
 }
 
 .natsumi-miniplayer[natsumi-no-scrubber] {
-  --natsumi-miniplayer-max-height: 110px;
+  --natsumi-miniplayer-max-height: 86px;
 }
 
 :root:not([zen-sidebar-expanded="true"]) .natsumi-miniplayer {
@@ -1136,11 +1077,7 @@ SOFTWARE.
   --natsumi-miniplayer-max-height: 172px;
 }
 
-/* No site (platform) icon: not beside the site name, and the collapsed player shows the PiP icon. */
-.natsumi-miniplayer .natsumi-miniplayer-site-icon {
-  display: none !important;
-}
-
+/* The collapsed player shows the PiP icon. */
 .natsumi-miniplayer.natsumi-miniplayer.natsumi-miniplayer:not(:hover):not([pinned]) .natsumi-miniplayer-pip-button::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 class=%22lucide lucide-picture-in-picture-icon lucide-picture-in-picture%22%3E%3Cpath d=%22M2 10h6V4%22/%3E%3Cpath d=%22m2 4 6 6%22/%3E%3Cpath d=%22M21 10V7a2 2 0 0 0-2-2h-7%22/%3E%3Cpath d=%22M3 14v2a2 2 0 0 0 2 2h3%22/%3E%3Crect x=%2212%22 y=%2214%22 width=%2210%22 height=%227%22 rx=%221%22/%3E%3C/svg%3E") !important;
 }
@@ -1187,32 +1124,6 @@ SOFTWARE.
   }
 }
 
-/* Close button (top right): hides this tab's player until the tab goes to another page. */
-.natsumi-miniplayer .natsumi-miniplayer-close-button {
-  min-width: 24px;
-  height: 24px;
-  border-radius: 8px !important;
-  transition: background-color var(--animation-duration) ease;
-
-  &::before {
-    content: "";
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-color: white;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 12px no-repeat;
-  }
-
-  &:hover { background-color: var(--natsumi-button-hover-color-dark); }
-  &:active { background-color: var(--natsumi-button-active-color-dark); }
-
-  @media -moz-pref("natsumi.miniplayer.disable-artwork") {
-    &::before { background-color: light-dark(black, white); }
-    &:hover { background-color: var(--natsumi-button-hover-color); }
-    &:active { background-color: var(--natsumi-button-active-color); }
-  }
-}
-
 /* Only playing media gets a player: a paused one is hidden until it plays again. */
 .natsumi-miniplayer[playing="false"] {
   display: none !important;
@@ -1224,7 +1135,6 @@ SOFTWARE.
     filter: blur(12px) brightness(0.45);
   }
 
-  .natsumi-miniplayer-site-name,
   .natsumi-miniplayer-mute-button {
     display: none !important;
   }
