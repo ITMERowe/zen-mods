@@ -10,7 +10,7 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
 | [Zen Auto Archive](zen-auto-archive) | 0.4.1 | Archives tabs left unused for more than 12 hours, in every space, checked every minute. Resets idle pinned tabs on start-up and wake | MIT |
-| [Zen Split Controls](zen-split-controls) | 0.3.0 | Split view menu and a control bar on every pane | MIT, see THIRD_PARTY.md |
+| [Zen Split Controls](zen-split-controls) | 0.3.1 | Split view menu and a control bar on every pane | MIT, see THIRD_PARTY.md |
 | [Zen Tab Menu](zen-right-click) | 0.2.0 | Compact, Arc-style right-click menus | MIT |
 
 ### Toolbar and sidebar
@@ -33,8 +33,8 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
 | [Zen Miniplayer](zen-media-player) | 0.4.0 | Sidebar player for a video playing with sound, always dark; hides while paused and moves up while the downloads/library stack is open | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
-| [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.0 | Restyled, always-dark Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
-| [Zen Volume Control](zen-volume-control) | 0.4.3 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
+| [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.1 | Restyled, always-dark Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
+| [Zen Volume Control](zen-volume-control) | 0.4.4 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
 | [Zen X Scroll](zen-x-scroll) | 0.2.0 | Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways. Also a userscript: [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll) | MIT; based on x-scroll-mode by maiki74 |
 | [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.9.0 | Restyled SponsorBlock pages with a live YouTube preview, Skip button in the category colour, and YouTube progress bar; needs the SponsorBlock extension | MIT |
 

@@ -65,6 +65,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
       this.#state = state;
       this.#known = true;
     }
+    this.#triedResume = false; // a blocked start must not stop later plays from trying
     await this.#apply(element);
     this.#meter();
   }
