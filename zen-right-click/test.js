@@ -8,6 +8,7 @@ class El {
     Object.assign(this, { localName, id, className: "", hidden: false, attrs: {}, children: [], on: {}, parent: null });
   }
   get isConnected() { return !!this.parent; }
+  closest(name) { return this.localName === name ? this : this.parent?.closest(name) ?? null; }
   setAttribute(k, v) { this.attrs[k] = v; }
   hasAttribute(k) { return k in this.attrs; }
   removeAttribute(k) { delete this.attrs[k]; }
@@ -98,7 +99,7 @@ assert(!page.children[0].hasAttribute("accesskey") && !page.children[0].hasAttri
 for (const f of ["theme.json", "preferences.json"]) JSON.parse(fs.readFileSync(path.join(__dirname, f), "utf8"));
 const css = fs.readFileSync(path.join(__dirname, "chrome.css"), "utf8");
 assert.strictEqual(css.split("{").length, css.split("}").length);
-// zarc.show.linkmenu is read by the script; every other preference is read by the CSS.
+// Every preference is read by the CSS or the script.
 const js = fs.readFileSync(path.join(__dirname, "tab-menu.uc.js"), "utf8");
 for (const { property } of require("./preferences.json").filter(p => p.type !== "separator")) assert(css.includes(`-moz-pref("${property}")`) || js.includes(`"${property}"`), property);
 console.log("ok");

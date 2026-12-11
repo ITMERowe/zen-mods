@@ -215,7 +215,8 @@
   // the menu has opened, so watch for that too. Dropdown lists are left alone.
   const HINTS = ["accesskey", "acceltext"];
   const stripHints = el => {
-    if (el.closest?.("menulist")) return;
+    // menus only: a permission popup keeps its Allow and Block keys
+    if (el.closest?.("menulist") || !el.closest?.("menupopup")) return;
     for (const name of HINTS) if (el.hasAttribute(name)) el.removeAttribute(name);
   };
   const popupSet = document.getElementById("mainPopupSet");
