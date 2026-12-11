@@ -6,8 +6,8 @@ The selected Essential gets a soft glow in its icon's colours, as Arc's favourit
 - **A dark overlay** on the selected tile keeps light icons visible, even on a light space theme.
 - **A faint tile** behind every Essential that darkens or lightens on hover.
 
-It needs Zen's `zen.theme.essentials-favicon-bg` setting, which is on by default. To change the glow
-strength, set `--arc-essentials-opacity` (default 0.6) in `chrome.css`.
+It needs Zen's `zen.theme.essentials-favicon-bg` setting, which is on by default. To change how far the
+selected tile is darkened over its glow, set `--arc-essentials-opacity` (default 0.6) in `chrome.css`.
 
 ## Install
 
