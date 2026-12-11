@@ -97,7 +97,7 @@
     return {
       copies, win, tab, state: null, busy, pinnedUrl,
       pinned: tab.pinned,
-      split: group,
+      split: group?.id || group, // synced windows hold their own element for one group
       // An unknown last-used time counts from the install date (see decide), so the tab still ages.
       lastUsed: Math.max(...copies.map(c => (Number.isFinite(c.tab.lastAccessed) ? c.tab.lastAccessed : 0))),
       atPinnedUrlUnloaded: !loaded && currentUrl === pinnedUrl,
