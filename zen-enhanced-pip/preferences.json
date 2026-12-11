@@ -1,15 +1,5 @@
 [
   {
-    "property": "natsumi.pip.legacy-style",
-    "label": "Merge the controls into one island",
-    "type": "checkbox"
-  },
-  {
-    "property": "natsumi.pip.rounded",
-    "label": "Round the window corners",
-    "type": "checkbox"
-  },
-  {
     "property": "natsumi.pip.disable-scroll-to-move",
     "label": "Do not move or resize the window by scrolling",
     "type": "checkbox"

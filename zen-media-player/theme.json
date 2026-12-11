@@ -3,7 +3,7 @@
   "name": "Zen Miniplayer",
   "description": "Natsumi's sidebar miniplayer, ported to Zen.",
   "author": "ITMERowe (from Natsumi by greeeen-dev)",
-  "version": "0.3.2",
+  "version": "0.4.2",
   "style": {
     "chrome": "chrome.css"
   },
