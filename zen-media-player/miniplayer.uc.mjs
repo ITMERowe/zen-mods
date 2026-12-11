@@ -1085,10 +1085,13 @@ async function registerMiniplayer(tab) {
     try {
         tab.natsumiMiniplayer = new NatsumiMiniplayer(tab);
         tab.natsumiMiniplayer.init();
+        // init gives up when the media stops meanwhile: forget it, so this tab can try again.
+        if (!tab.natsumiMiniplayer._initialized) tab.natsumiMiniplayer = null;
     } catch(e) {
         console.error(e);
         return;
     }
+    if (!tab.natsumiMiniplayer) return;
 
     if (tab.selected && !tab.natsumiMiniplayer.pinned) {
         tab.natsumiMiniplayer.hideMiniplayer();
@@ -1255,6 +1258,11 @@ let progressListener = {"onStateChange": browser => {
 }};
 
 window.gBrowser.addTabsProgressListener(progressListener);
+
+// A closing window fires no TabClose: without this its players stay in memory (global pref observers).
+window.addEventListener("unload", () => {
+    for (const tab of window.gBrowser.tabs) tab.natsumiMiniplayer?.destroy();
+}, {once: true});
 
 // Add event listeners to handle tab closing and unload
 window.gBrowser.tabContainer.addEventListener("TabClose", (event) => {
