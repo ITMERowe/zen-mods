@@ -416,21 +416,25 @@
   // open, then put it back.
   const popupFrom = async (container, own, orig, activate) => {
     await selectPane(container);
+    orig._zenRestore?.();
     const o = orig.getBoundingClientRect();
     const p = own.getBoundingClientRect();
     orig._zenParkedStyle ??= [orig.style.position, orig.style.left, orig.style.top]; // keep the true original; key shared with zen-center-bar
+    let timer = 0;
     const restore = () => {
+      clearTimeout(timer);
+      window.removeEventListener("popuphidden", onHidden, true);
       if (!orig._zenParkedStyle) return;
       [orig.style.position, orig.style.left, orig.style.top] = orig._zenParkedStyle;
       orig._zenParkedStyle = null;
-      window.removeEventListener("popuphidden", onHidden, true);
     };
     const onHidden = e => e.target.localName === "panel" && restore();
     orig.style.position = "relative";
     orig.style.left = `${p.left + p.width / 2 - (o.left + o.width / 2)}px`;
     orig.style.top = `${p.top + p.height / 2 - (o.top + o.height / 2)}px`;
     window.addEventListener("popuphidden", onHidden, true);
-    setTimeout(restore, 60000); // safety net if the popup never reports closing
+    orig._zenRestore = restore;
+    timer = setTimeout(restore, 60000); // safety net if the popup never reports closing
     activate();
   };
 
@@ -472,10 +476,15 @@
     let host = "";
     try {
       host = (browser.currentURI?.host || "").replace(/^www\./, "");
-      return Services.eTLD.getBaseDomain(browser.currentURI);
-    } catch {
-      return host; // IP addresses and localhost have no base domain
-    }
+      host = Services.eTLD.getBaseDomain(browser.currentURI);
+    } catch {} // IP addresses and localhost have no base domain
+    // Zen's own warning is in the hidden top bar, so say it here.
+    const local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(host);
+    const { STATE_IS_BROKEN, STATE_CERT_USER_OVERRIDDEN } = Ci.nsIWebProgressListener;
+    const unsafe =
+      (browser.currentURI?.scheme === "http" && !local) ||
+      browser.securityUI?.state & (STATE_IS_BROKEN | STATE_CERT_USER_OVERRIDDEN);
+    return host && unsafe ? `Not secure \u00b7 ${host}` : host;
   };
 
   // Zen's address bar acts on the selected tab, so select the pane first, then open the bar as Ctrl+L
@@ -573,7 +582,7 @@
       syncExts(bar, container);
       // Loading indicator in this pane's own pill: Firefox marks a loading tab with the "busy" attribute.
       bar.pill.toggleAttribute("loading", !!gBrowser.getTabForBrowser(browser)?.hasAttribute("busy"));
-      const text = hostOf(browser) || gBrowser.getTabForBrowser(browser)?.label || "";
+      const text = hostOf(browser) || browser.currentURI?.spec || "";
       if (bar.label.value !== text && bar.label !== document.activeElement) bar.label.value = text;
     }
   };
@@ -670,6 +679,7 @@
   gBrowser.tabContainer.addEventListener("TabSelect", update);
   gBrowser.addTabsProgressListener({
     // Background tabs navigate constantly; only a split's panes or the selected tab matter.
+    onSecurityChange: () => syncBars(),
     onLocationChange: browser => {
       if (browser === gBrowser.selectedBrowser || document.documentElement.hasAttribute("zsc-split")) update();
     },

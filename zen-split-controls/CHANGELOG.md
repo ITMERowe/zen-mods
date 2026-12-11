@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 - 2026-12-11
+
+- The pill falls back to the real address and says "Not secure" for http and bad certificates. Reopening Site controls cancels the old timer.
+
 ## 0.3.1 - 2026-12-07
 - "Flip to Vertical" and "Flip to Horizontal".
 
