@@ -289,7 +289,7 @@
     };
     const side = panel => items.find(([name]) => name === panel)[2];
     const stacked = data.layoutTree.direction === "column";
-    add(stacked ? "Flip to Side by Side" : "Flip to Top and Bottom", side(stacked ? "right" : "bottom"), true, () => {
+    add(stacked ? "Flip to Horizontal" : "Flip to Vertical", side(stacked ? "right" : "bottom"), true, () => {
       flip(data.layoutTree);
       if (data.gridType === "vsep") data.gridType = "hsep";
       else if (data.gridType === "hsep") data.gridType = "vsep";
