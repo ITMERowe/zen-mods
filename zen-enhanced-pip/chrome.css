@@ -647,7 +647,7 @@ SOFTWARE.
       }
     }
 
-    body:fullscreen #controls[showing]:hover, body:not(:fullscreen) #controls:hover {
+    body:fullscreen #controls[showing]:hover, body:not(:fullscreen) #controls:hover, body #controls:has(:focus-visible) {
       #controls-bottom-gradient {
         opacity: 1 !important;
       }
