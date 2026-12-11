@@ -953,14 +953,14 @@ class NatsumiMiniplayer {
     }
 
     onKeyDown(event) {
-        if (event.shiftKey) {
+        if (event.shiftKey && !this.alternateButtonSet) {
             this.alternateButtonSet = true;
             this.updateUI();
         }
     }
 
     onKeyUp(event) {
-        if (!event.shiftKey) {
+        if (!event.shiftKey && this.alternateButtonSet) {
             this.alternateButtonSet = false;
             this.updateUI();
         }
