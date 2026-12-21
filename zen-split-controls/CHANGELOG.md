@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6 - 2026-12-21
+- Pinned tabs stay pinned when Zen refuses a split; split Essentials keep their tile style; a double-click on close is safe.
+
+## 0.3.3 - 2026-12-14
+- A thin line marks the active pane; Zen's split dots, developer bar and full-screen bars are hidden. YouTube panes use a plain bar.
+
 ## 0.3.2 - 2026-12-11
 
 - The pill falls back to the real address and says "Not secure" for http and bad certificates. Reopening Site controls cancels the old timer.
