@@ -154,3 +154,17 @@ menupopup > [zarc-off] {
 #mainPopupSet menupopup:not(menulist > menupopup) :is(menu, menuitem) > .menu-accel {
   display: none !important;
 }
+
+/* --- Unroll. tab-menu.uc.js sets [zarc-roll] while a menu or panel rolls open or shut. -------- */
+/* The window takes the height in --zarc-h. The script keeps the content at its full height, so the
+   window edge clips it: no squeezing, no scroll arrows. */
+:is(menupopup, panel)[zarc-roll] {
+  height: var(--zarc-h) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+/* Firefox's own fade and slide for panels would run under the roll and hold a closing panel open. */
+panel {
+  transition: none !important;
+}
