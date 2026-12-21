@@ -37,8 +37,14 @@
 
   const BLANK = /^about:(blank|newtab|home|privatebrowsing)/;
   const update = () => {
-    const uri = gBrowser.selectedBrowser.currentURI;
+    let uri = gBrowser.selectedBrowser.currentURI;
     const blank = BLANK.test(uri.spec) || gBrowser.selectedTab.hasAttribute("zen-empty-tab");
+    // A blob page belongs to the site inside its address: name and judge that one.
+    if (uri.schemeIs("blob")) {
+      try {
+        uri = Services.io.newURI(uri.pathQueryRef);
+      } catch {} // blob:null has no site: the address stays
+    }
     let text = uri.spec;
     try {
       if (uri.host) text = uri.host.replace(/^www\./, "");
@@ -111,6 +117,37 @@
   gBrowser.addTabsProgressListener(progress);
   window.addEventListener("unload", () => gBrowser.removeTabsProgressListener(progress), { once: true });
   refresh();
+
+  // Zen puts the floating bar away at once, so what fades is an empty card left where it was.
+  const field = document.getElementById("urlbar");
+  const back = field?.querySelector(".urlbar-background");
+  if (back) {
+    let last = null; // its place and look, noted while it is up: they are gone once it closes
+    const floating = () => field.hasAttribute("open") && field.getAttribute("zen-floating-urlbar") === "true";
+    const note = () => {
+      if (!floating()) return;
+      const look = getComputedStyle(back);
+      const { left, top, width, height } = back.getBoundingClientRect();
+      last = { left, top, width, height, radius: look.borderRadius, fill: look.backgroundColor, border: look.border };
+    };
+    const sizes = new ResizeObserver(note);
+    sizes.observe(back);
+    const state = new MutationObserver(() => {
+      if (floating()) return requestAnimationFrame(note);
+      if (!last || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const ghost = make("div", "zcb-ghost");
+      ghost.style.cssText = `position: fixed; pointer-events: none; z-index: 2147483647;
+        left: ${last.left}px; top: ${last.top}px; width: ${last.width}px; height: ${last.height}px;
+        border-radius: ${last.radius}; background: ${last.fill}; border: ${last.border}`;
+      last = null;
+      document.documentElement.append(ghost);
+      const unroll = [{ clipPath: "inset(0 0 100% 0 round 10px)" }, { clipPath: "inset(0 0 0 0 round 10px)" }];
+      ghost.animate(unroll, { duration: 220, easing: "cubic-bezier(0.2, 0, 0, 1)", direction: "reverse", fill: "forwards" }).onfinish =
+        () => ghost.remove();
+    });
+    state.observe(field, { attributes: true, attributeFilter: ["open", "zen-floating-urlbar"] });
+    window.addEventListener("unload", () => (sizes.disconnect(), state.disconnect()), { once: true });
+  }
   document.documentElement.setAttribute("zcb-top", "true"); // the stylesheet hides Zen's field only now
 })();
 

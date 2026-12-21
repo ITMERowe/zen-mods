@@ -86,14 +86,16 @@
 /* A quick drop, like the menus. */
 @media (prefers-reduced-motion: no-preference) {
   #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
-    animation: zcb-drop 180ms cubic-bezier(0, 0, 0, 1);
+    animation: zcb-drop 220ms cubic-bezier(0.2, 0, 0, 1);
   }
 }
 
 @keyframes zcb-drop {
   from {
-    opacity: 0;
-    transform: translateY(-8px);
+    clip-path: inset(0 0 100% 0 round 10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 10px);
   }
 }
 
@@ -126,7 +128,7 @@
   background: transparent !important;
   -moz-window-dragging: drag !important;
 
-  & > #urlbar:not([zen-floating-urlbar="true"]):not([zen-newtab]) {
+  & > #urlbar:not([zen-floating-urlbar="true"]):not([zen-newtab]):not([focused]) {
     opacity: 0 !important;
     pointer-events: none !important;
 
@@ -149,6 +151,11 @@
       -moz-window-dragging: no-drag;
     }
   }
+}
+
+/* Editing in place (zen.urlbar.behavior "normal"): the field takes the row's spot. */
+#urlbar-container:has(> #urlbar[focused]:not([zen-floating-urlbar="true"]):not([zen-newtab])) > .zcb-row {
+  visibility: hidden;
 }
 
 .zcb-row > button {
@@ -229,3 +236,17 @@
   }
 }
 
+/* The tick after "Copy link" pops in. */
+@media (prefers-reduced-motion: no-preference) {
+  .zcb-row > .zcb-copy[zcb-done] {
+    animation: zcb-pop 220ms ease-out;
+  }
+}
+@keyframes zcb-pop {
+  from {
+    scale: 0.5;
+  }
+  60% {
+    scale: 1.25;
+  }
+}
