@@ -8,7 +8,15 @@
     bar.zfindPatched = true;
     field.after(count); // chrome.css lays it over the right end of the field
 
+    const motion = (el, frames) =>
+      matchMedia("(prefers-reduced-motion: reduce)").matches || el.animate(frames, { duration: 220, easing: "ease-out" });
     const showCount = (text, notFound) => {
+      // A changed count pops; running out of matches shakes the bar.
+      if (notFound && !bar.hasAttribute("zfind-notfound")) {
+        motion(bar, [0, -6, 6, -4, 4, 0].map(x => ({ translate: `${x}px` })));
+      } else if (text && text !== count.getAttribute("value")) {
+        motion(count, [{ scale: "1" }, { scale: "1.25" }, { scale: "1" }]);
+      }
       bar.toggleAttribute("zfind-notfound", notFound);
       // A plain value replaces Firefox's translated text.
       count.removeAttribute("data-l10n-id");
