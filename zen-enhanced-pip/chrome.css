@@ -845,7 +845,7 @@ body #controls #controls-bottom .center-controls {
   justify-content: center;
   /* Play and both skips share one size. Three must fit across the window: on a tall, narrow window (a vertical
      video) the short side alone made them wider than the window, so the skips were cut off at the edges. */
-  --zpip-center: clamp(44px, min(39vmin, calc((100vw - 72px) / 3.6)), 145px);
+  --zpip-center: clamp(44px, min(46vmin, calc((100vw - 24px) / 3.4)), 170px);
   gap: calc(var(--zpip-center) * 0.2) !important; /* spacing scales with the buttons */
   width: auto !important;
   padding: 0 !important;
@@ -1039,5 +1039,35 @@ body #controls #controls-bottom-gradient {
 @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
   html body #controls#controls #controls-bottom#controls-bottom .center-controls > :is(#seekBackward, #seekForward)::before {
     translate: calc(-0.5 / 28 * 66%) 0 !important;
+  }
+}
+
+/* Small windows: Zen hides both skips at 300px and below. Keep them (still hidden where the video cannot seek)
+   and draw play/pause bigger, at least the size of the close button's X. */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+  @media (width <= 440px) {
+    html body #controls#controls #controls-bottom#controls-bottom .center-controls > :is(#seekBackward, #seekForward):not([hidden]) {
+      display: inline-block !important;
+    }
+  }
+
+  /* Three buttons need about 150px: narrower than that, only play/pause. */
+  @media (width < 150px) {
+    html body #controls#controls #controls-bottom#controls-bottom .center-controls > :is(#seekBackward, #seekForward):not([hidden]) {
+      display: none !important;
+    }
+  }
+}
+
+/* One visible size for all three: the skip artwork has wide padding and pause almost none, so they are
+   drawn at different scales. (The skips' half-unit centring follows their scale.) */
+@-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
+  html body #controls#controls#controls #controls-bottom#controls-bottom .center-controls > :is(#seekBackward, #seekForward)::before {
+    background-size: 92% !important;
+    translate: calc(-0.5 / 28 * 92%) 0 !important;
+  }
+
+  html body #controls#controls#controls #controls-bottom#controls-bottom .center-controls > #playpause::before {
+    background-size: 52% !important;
   }
 }
