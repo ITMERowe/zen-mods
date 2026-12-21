@@ -1,8 +1,16 @@
 /* Split Controls. Selectors come from Zen 1.24.3b; a later Zen may rename them. */
 
 /* Zen's own split-pane overlay (drag handle and unsplit button): each pane has its own bar instead. */
-.zen-view-splitter-header-container {
+.zen-view-splitter-header-container,
+.zen-split-view-dots,
+/* Zen's developer bar on localhost would sit as a second bar under a pane's own. */
+:root[zsc-split] .browserSidebarContainer[is-zen-split] .zen-browser-toolbar,
+#zen-split-view-actions {
   display: none !important;
+}
+/* ...and drop the 40px Zen keeps under it for that hidden bar. */
+:root[zsc-split] .browserSidebarContainer[is-zen-split] .browserStack > browser {
+  margin-top: 0 !important;
 }
 
 /* Toolbar button icon. (The menu icons are painted by the script, in the menu's real text colour.) */
@@ -216,7 +224,7 @@ div.zsc-ext {
 
 /* Split tabs in the sidebar, as in Arc: one box for the group, no box around each tab inside it, and a
    thin line between neighbours. */
-:root[zen-sidebar-expanded="true"] tab-group[split-view-group] .tab-group-container > .tabbrowser-tab {
+:root[zen-sidebar-expanded="true"] tab-group[split-view-group]:not([zen-essential]) .tab-group-container > .tabbrowser-tab {
   & .tab-background {
     background: transparent !important;
     box-shadow: none !important;
@@ -253,4 +261,47 @@ div.zsc-ext {
 }
 :root[zvc] .zsc-bar > div.zsc-vol {
   display: block;
+}
+
+/* A full-screen video gets the whole window: no pane bar, and no room kept for it. */
+:root[inDOMFullscreen] .zsc-bar {
+  display: none !important;
+}
+:root[inDOMFullscreen] .browserSidebarContainer:has(> .zsc-bar) > .browserContainer {
+  margin-top: 0 !important;
+}
+
+/* The active pane gets a solid line without Zen's glow. */
+#tabbrowser-tabpanels[zen-split-view="true"] .browserSidebarContainer.deck-selected {
+  --zen-split-active-shadow: 0 0 transparent;
+}
+#tabbrowser-tabpanels[zen-split-view="true"] .browserSidebarContainer.deck-selected::after {
+  z-index: 102 !important; /* above the pane bar (101), so the line goes round bar and page */
+  /* Mixed with mid-grey: light-dark() follows the space theme, which gave a near-black line on a dark page. */
+  border: 2px solid color-mix(in srgb, var(--zen-primary-color, AccentColor) 60%, #999) !important;
+}
+
+/* Zen squircles its corners, which leaves a thin line looking thinner on the curve: use plain round ones,
+   on the pane and on its line alike. */
+#tabbrowser-tabpanels[zen-split-view="true"] .browserSidebarContainer[is-zen-split],
+#tabbrowser-tabpanels[zen-split-view="true"] .browserSidebarContainer[is-zen-split]::after {
+  corner-shape: round !important;
+}
+
+/* Motion: buttons grow a little under the pointer, and the active pane's line fades in. */
+@media (prefers-reduced-motion: no-preference) {
+  div.zsc-btn {
+    transition: background-color 0.15s ease, scale 0.15s ease;
+  }
+  div.zsc-btn:not([disabled]):hover {
+    scale: 1.15;
+  }
+  #tabbrowser-tabpanels[zen-split-view="true"] .browserSidebarContainer.deck-selected::after {
+    animation: zsc-ring 0.25s ease-out;
+  }
+}
+@keyframes zsc-ring {
+  from {
+    opacity: 0;
+  }
 }

@@ -148,6 +148,10 @@
     const tabs = list.filter(live);
     // A split Zen is restoring after a restart is already as it should be.
     if (tabs.length < 2 || gZenViewSplitter._sessionRestoring) return;
+    // Zen refuses these splits, so converting pinned tabs first would unpin them for nothing.
+    const joined = gZenViewSplitter._data?.find(d => tabs.some(t => t.splitView && d.tabs.includes(t)));
+    const total = new Set([...(joined?.tabs ?? []), ...tabs].filter(live)).size;
+    if (gZenViewSplitter.canSplit === false || total > (gZenViewSplitter.MAX_TABS ?? 4)) return;
     for (const tab of tabs) replaceSlot(tab);
   };
   // Every way of making a split ends here (tab picker, tab menu, dropping a tab on a page).
@@ -163,9 +167,10 @@
     const drop = gZenViewSplitter.moveTabToSplitView;
     gZenViewSplitter.moveTabToSplitView = function (...args) {
       const duplicate = gBrowser.duplicateTab;
-      gBrowser.duplicateTab = tab => {
+      gBrowser.duplicateTab = (tab, ...rest) => {
         safely(() => replaceSlot(tab));
-        return tab;
+        // Still pinned (a live folder item, or the copy failed): let Zen copy it as usual.
+        return tab.pinned ? duplicate.call(gBrowser, tab, ...rest) : tab;
       };
       try {
         return drop.apply(this, args);
@@ -190,7 +195,7 @@
         // Before Zen looks at the pick: it rejects an Essential, which belongs to no space.
         const picked = gBrowser.selectedTab;
         const space = t => t.getAttribute("zen-workspace-id") || gZenWorkspaces.activeWorkspace;
-        if (picked !== originTab && live(picked) && live(originTab) && space(picked) === space(originTab)) {
+        if (picked !== originTab && !picked.splitView && live(picked) && live(originTab) && space(picked) === space(originTab)) {
           matchUp([originTab, picked]);
         }
       }
@@ -227,6 +232,8 @@
         before = new Set(gBrowser.tabs);
         originTab = gBrowser.selectedTab;
         gZenViewSplitter.createEmptySplit(side);
+        // Zen returns silently at the pane limit: then no picker opened and nothing is pending.
+        pending = !!gZenViewSplitter._data?.some(g => g.tabs.some(t => t.hasAttribute("zen-empty-tab")));
       } catch (err) {
         pending = false; // no picker opened, so a later new-tab pick is not a split pick
         fail(err);
@@ -364,11 +371,19 @@
   // Takes one pane out of its split and keeps the other pane(s) on screen. Zen's own handler selects the
   // removed tab; shiftKey makes it leave the selection alone, then we select a remaining tab. The removed
   // tab stays open as a normal tab.
-  const removePane = container => {
+  // Every animation here is skipped when the system asks for reduced motion.
+  const motion = (el, frames, duration) =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches ? null : el.animate(frames, { duration, easing: "ease-out" });
+  const removePane = async container => {
     if (typeof gZenViewSplitter?.removeTabFromSplit !== "function") return;
+    // The pane fades out first; the fill is cancelled so the tab is never left invisible.
+    const fade = motion(container, [{ opacity: 1 }, { opacity: 0, transform: "scale(0.97)" }], 150);
+    await fade?.finished.catch(() => {});
     const tab = gBrowser.getTabForBrowser(container.querySelector("browser"));
     const group = gZenViewSplitter._data.find(g => g.tabs.includes(tab));
-    const other = group?.tabs.find(t => t !== tab);
+    // A second click during the fade: the pane is already out, and Zen would hide the remaining split.
+    if (!group) return;
+    const other = group.tabs.find(t => t !== tab);
     gZenViewSplitter.removeTabFromSplit({ shiftKey: true }, container);
     if (other) gBrowser.selectedTab = other;
   };
@@ -473,16 +488,23 @@
   // Reading .host throws on addresses that have none (data:, about:).
   // The base domain, so a long host cut at the end cannot show only a fake front part.
   const hostOf = browser => {
+    let uri = browser.currentURI;
     let host = "";
+    // A blob page belongs to the site inside its address: name and judge that one.
+    if (uri?.schemeIs("blob")) {
+      try {
+        uri = Services.io.newURI(uri.pathQueryRef);
+      } catch {} // blob:null has no site: the address stays
+    }
     try {
-      host = (browser.currentURI?.host || "").replace(/^www\./, "");
-      host = Services.eTLD.getBaseDomain(browser.currentURI);
+      host = (uri?.host || "").replace(/^www\./, "");
+      host = Services.eTLD.getBaseDomain(uri);
     } catch {} // IP addresses and localhost have no base domain
     // Zen's own warning is in the hidden top bar, so say it here.
     const local = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(host);
     const { STATE_IS_BROKEN, STATE_CERT_USER_OVERRIDDEN } = Ci.nsIWebProgressListener;
     const unsafe =
-      (browser.currentURI?.scheme === "http" && !local) ||
+      (uri?.scheme === "http" && !local) ||
       browser.securityUI?.state & (STATE_IS_BROKEN | STATE_CERT_USER_OVERRIDDEN);
     return host && unsafe ? `Not secure \u00b7 ${host}` : host;
   };
@@ -513,7 +535,10 @@
     bar.className = "zsc-bar";
     bar.back = iconButton("back", "Back", () => browserOf().goBack());
     bar.forward = iconButton("forward", "Forward", () => browserOf().goForward());
-    bar.reload = iconButton("reload", "Reload", () => browserOf().reload());
+    bar.reload = iconButton("reload", "Reload", () => {
+      motion(bar.reload, [{ rotate: "0deg" }, { rotate: "360deg" }], 500);
+      browserOf().reload();
+    });
 
     // This pane's address: shows the host. Clicking it edits the address in Zen's own address bar, in
     // the middle of the screen, so suggestions and autocomplete work.
@@ -576,7 +601,10 @@
       const browser = container.querySelector("browser");
       if (!browser) continue;
       let bar = container.querySelector(":scope > .zsc-bar");
-      if (!bar) container.prepend((bar = makeBar(container)));
+      if (!bar) {
+        container.prepend((bar = makeBar(container)));
+        motion(container, [{ opacity: 0, transform: "scale(0.97)" }, { opacity: 1, transform: "none" }], 180);
+      }
       setDisabled(bar.back, !browser.canGoBack);
       setDisabled(bar.forward, !browser.canGoForward);
       syncExts(bar, container);
@@ -625,10 +653,18 @@
     sampling.add(bar);
     try {
       let rgb = null;
-      if (/^(https?|file|data):/.test(browser.currentURI?.spec || "")) {
+      if (/^https:\/\/(www\.|m\.)?youtube\.com\//.test(browser.currentURI?.spec || "")) {
+        // YouTube's glow keeps changing: a plain bar that follows the system theme instead.
+        rgb = matchMedia("(-moz-system-dark-theme)").matches ? [0, 0, 0] : [255, 255, 255];
+      } else if (/^(https?|file|data):/.test(browser.currentURI?.spec || "")) {
         // Only the page's top 8px strip, at quarter size: a full-page capture every 700ms costs GPU time.
-        const strip = new DOMRect(0, 0, Math.max(1, browser.clientWidth), 8);
-        const bitmap = await browser.browsingContext?.currentWindowGlobal?.drawSnapshot(strip, 0.25, "white");
+        // Taken from the browser window: a page's own drawSnapshot rect is in document coordinates, so once
+        // scrolled it would read the top of the document, not what is on screen under the bar.
+        const { x, y, width: w } = browser.getBoundingClientRect();
+        // A toolbar or sidebar hovering over the pane would be sampled too: keep the old colour meanwhile.
+        if (document.elementFromPoint(x + w / 2, y + 4) !== browser) return;
+        const strip = new DOMRect(x, y, Math.max(1, w), 8);
+        const bitmap = await window.browsingContext.currentWindowGlobal.drawSnapshot(strip, 0.25, "white");
         if (bitmap?.width) {
           sampler.width = bitmap.width;
           sampler.height = Math.min(2, bitmap.height);
@@ -662,6 +698,46 @@
 
   // Pinning or unpinning an extension moves its button into or out of the toolbar: follow at once.
   new MutationObserver(() => syncBars()).observe(parent, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+
+  // --- A pane cannot be dragged narrower than half its height --------------------------------------
+  // Zen has one minimum, in percent, for every splitter. It is set for the splitter being grabbed.
+  let narrowest = null;
+  const zenMinimum = canSplit ? gZenViewSplitter.minResizeWidth : 0;
+  if (canSplit) {
+    Object.defineProperty(gZenViewSplitter, "minResizeWidth", { configurable: true, get: () => narrowest ?? zenMinimum });
+  }
+  // One bounce each time a drag runs into the limit.
+  let bumping = false;
+  const bumpAtLimit = node => {
+    const stuck = node.children.find(c => c.sizeInParent <= narrowest + 0.01);
+    if (stuck && !bumping) {
+      const pane = stuck.tab && document.getElementById(stuck.tab.linkedPanel);
+      if (pane) motion(pane, [{ scale: "1" }, { scale: "1.04 1" }, { scale: "0.985 1" }, { scale: "1" }], 260);
+    }
+    bumping = !!stuck;
+  };
+  window.addEventListener(
+    "mousedown",
+    event => {
+      narrowest = null;
+      bumping = false;
+      const node = event.target.parentSplitNode;
+      if (!node || event.target.getAttribute("orient") !== "vertical") return; // only side-by-side panes
+      const area = document.getElementById("tabbrowser-tabpanels").getBoundingClientRect();
+      const { left, right, top, bottom } = node.positionToRoot;
+      const width = (area.width * (100 - left - right)) / 100;
+      const height = (area.height * (100 - top - bottom)) / 100;
+      const wanted = (height / 2 / width) * 100;
+      // Never above an equal share or the narrowest pane there is: Zen would widen one mid-drag.
+      narrowest = Math.min(wanted, 100 / node.children.length, ...node.children.map(c => c.sizeInParent));
+      narrowest = Math.max(narrowest, zenMinimum);
+      // After Zen's own mousemove handler and the frame in which it resizes the panes.
+      const watch = () => requestAnimationFrame(() => bumpAtLimit(node));
+      window.addEventListener("mousemove", watch);
+      window.addEventListener("mouseup", () => window.removeEventListener("mousemove", watch), { once: true });
+    },
+    true
+  );
 
   // --- Keep everything in step with the browser ----------------------------------------------------
   // The menu is disabled on an empty tab (new tab page or blank): there is nothing to split.
