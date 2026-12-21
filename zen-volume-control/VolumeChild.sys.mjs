@@ -38,7 +38,7 @@ export class ZenVolumeChild extends JSWindowActorChild {
   #own = new WeakMap(); // element -> the page's own volume, while this mod holds it lower
   #context = null;
   #waiting = new WeakSet(); // streaming elements to try again once they have played
-  #asked = new WeakMap(); // element -> the one attempt to reload it with CORS
+  #asked = new WeakMap(); // element -> { src, attempt }: one CORS reload per file
   #rules = null;
   #timer = 0;
   #known = false; // the setting has been asked for once; ZenVolume:Set keeps it current after that
@@ -107,8 +107,6 @@ export class ZenVolumeChild extends JSWindowActorChild {
   // Returns true when the element has exactly the asked-for sound.
   async #apply(element) {
     const { isNeutral, gainOf } = this.#math;
-    const { db, mono, normalize } = this.#state;
-    const volume = gainOf(db);
     let route = this.#routed.get(element);
     if (!route) {
       if (isNeutral(this.#state)) {
@@ -116,7 +114,12 @@ export class ZenVolumeChild extends JSWindowActorChild {
         return true;
       }
       route = await this.#route(element);
+    } else if (element.currentSrc && !canRoute(element, this.contentWindow?.location.origin)) {
+      await this.#askCors(element); // a new file from another site would play silent through Web Audio
     }
+    // Read after the waits: the setting may have changed meanwhile.
+    const { db, mono, normalize } = this.#state;
+    const volume = gainOf(db);
     if (route) {
       this.#level(route, normalize);
       route.gain.gain.value = volume;
@@ -215,12 +218,12 @@ export class ZenVolumeChild extends JSWindowActorChild {
     if (element.mediaKeys || element.srcObject || element.crossOrigin !== null) return false;
     const src = element.currentSrc;
     if (!/^https?:/.test(src)) return false;
-    let attempt = this.#asked.get(element);
-    if (!attempt) {
-      attempt = this.#reloadWithCors(element, src);
-      this.#asked.set(element, attempt);
+    let asked = this.#asked.get(element);
+    if (asked?.src !== src) {
+      asked = { src, attempt: this.#reloadWithCors(element, src) };
+      this.#asked.set(element, asked);
     }
-    return attempt;
+    return asked.attempt;
   }
 
   async #reloadWithCors(element, src) {
@@ -241,18 +244,22 @@ export class ZenVolumeChild extends JSWindowActorChild {
     spare.load();
     if (!ok || element.currentSrc !== src) return false;
     const { currentTime, paused, playbackRate } = element;
+    const resume = () => {
+      element.currentTime = currentTime;
+      element.playbackRate = playbackRate;
+      if (!paused) element.play().catch(() => {});
+    };
     // No time limit here: the server already allowed CORS, so a slow server must not cause a second reload.
     const ready = loads(element);
     element.crossOrigin = "anonymous";
     element.load();
     if (!(await ready)) {
       element.removeAttribute("crossorigin");
+      element.addEventListener("loadedmetadata", resume, { once: true });
       element.load();
       return false;
     }
-    element.currentTime = currentTime;
-    element.playbackRate = playbackRate;
-    if (!paused) element.play().catch(() => {});
+    resume();
     return true;
   }
 
