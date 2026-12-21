@@ -10,13 +10,13 @@ Archives tabs you have not opened for more than 12 hours, in every space, follow
   close while you are browsing. Pinned tabs and Essentials are reset only on start-up and wake.
 
 The hours are real time, so time with Zen closed counts. When you first install it, every existing tab
-gets the full time.
+gets the full time, and again after a week in which the mod did not run.
 
 ## What it never touches
 
 - the selected tab
 - a tab playing sound (muted or not), in picture-in-picture, sharing the screen, or using the camera or microphone
-- a page with typed text not yet sent ("leave page?" guards alone do not count)
+- a page with typed text not yet sent, including rich-text boxes such as mail and chat ("leave page?" guards alone do not count)
 - several tabs you have selected together
 - Glance tabs and live folder tabs
 
