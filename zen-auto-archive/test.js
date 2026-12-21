@@ -1,6 +1,6 @@
 // Self-check for the rules about which tabs are archived or reset. Run: node test.js
 const assert = require("assert");
-const { decide, hoursFrom } = require("./auto-archive.uc.js");
+const { decide, hoursFrom, installTime } = require("./auto-archive.uc.js");
 
 const H = 3600e3;
 const now = 1000 * H;
@@ -37,4 +37,14 @@ assert.strictEqual(hoursFrom("junk"), 12);
 r = decide([tab("old", 9999)], now * 100, { ...opts, maxAge: hoursFrom("never") * H });
 assert.strictEqual(r.archive.length, 0, "never means never");
 
-console.log("ok");
+const DAY = 24 * H;
+assert.strictEqual(installTime(0, 0, now), now, "first install starts now");
+assert.strictEqual(installTime(1, now - DAY, now), 1, "a day closed keeps the date");
+assert.strictEqual(installTime(1, now - 8 * DAY, now), now, "a week without running starts over");
+
+import("./DraftChild.sys.mjs").then(({ hasDraft }) => {
+  const page = (...texts) => ({ querySelectorAll: () => texts.map(textContent => ({ textContent })) });
+  assert.strictEqual(hasDraft(page(" ")), false);
+  assert.strictEqual(hasDraft(page("", "hi")), true);
+  console.log("ok");
+});

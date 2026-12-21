@@ -41,8 +41,13 @@
     const n = parseFloat(text);
     return n > 0 ? n : 12;
   };
+  // When every existing tab's time started. It starts over after a week without the mod running, so
+  // switching it back on later does not archive everything at once.
+  // shortcut: a week with Zen closed looks the same and also starts over; fine, it only delays.
+  const installTime = (installed, lastRun, now) =>
+    !installed || (lastRun && now - lastRun > 168 * HOUR) ? now : installed;
   if (typeof module !== "undefined") {
-    module.exports = { decide, hoursFrom };
+    module.exports = { decide, hoursFrom, installTime };
     return;
   }
 
@@ -54,7 +59,36 @@
   };
   const time = (name, fallback) => Number(Services.prefs.getStringPref("zaa." + name, "")) || fallback;
   const setTime = (name, value) => Services.prefs.setStringPref("zaa." + name, String(value));
-  if (!time("installed-at", 0)) setTime("installed-at", Date.now());
+  setTime("installed-at", installTime(time("installed-at", 0), time("last-run", 0), Date.now()));
+  setTime("last-run", Date.now());
+
+  // Rich-text drafts (mail, chat) are not in Firefox's saved form data, so the page is asked.
+  const ACTOR = "ZenAutoArchive";
+  const BASE = "chrome://sine/content/zen-auto-archive/";
+  try {
+    ChromeUtils.registerWindowActor(ACTOR, {
+      parent: { esModuleURI: BASE + "DraftParent.sys.mjs" },
+      child: { esModuleURI: BASE + "DraftChild.sys.mjs" },
+      allFrames: true,
+      matches: ["http://*/*", "https://*/*"],
+      messageManagerGroups: ["browsers"],
+    });
+  } catch (err) {
+    if (err.name !== "NotSupportedError") fail(err);
+  }
+  const hasDraft = async tab => {
+    if (!tab.linkedPanel) return false; // unloaded: there is no page to hold a draft
+    for (const context of tab.linkedBrowser.browsingContext?.getAllBrowsingContextsInSubtree() ?? []) {
+      let actor;
+      try {
+        actor = context.currentWindowGlobal?.getActor(ACTOR);
+      } catch {
+        continue; // not a web page
+      }
+      if (actor && (await actor.sendQuery("HasDraft"))) return true;
+    }
+    return false;
+  };
 
   const FILE = PathUtils.join(PathUtils.profileDir, "zen-auto-archive.json");
   const KEEP = 500; // archived tabs remembered in the file
@@ -107,12 +141,13 @@
   };
 
   // Reading a tab's full session state is slow, so it is done only for tabs about to be archived or reset.
-  const readState = item => {
+  const readState = async item => {
     try {
       item.state = item.win.SessionStore.getTabState(item.tab);
       const data = JSON.parse(item.state);
       // Text typed into a page and not yet sent would be lost.
       if (data.formdata && Object.keys(data.formdata).length) item.busy = true;
+      else if (await hasDraft(item.tab)) item.busy = true;
     } catch (err) {
       item.busy = true; // when in doubt, leave it
     }
@@ -122,11 +157,12 @@
   const readArchive = async () => {
     try {
       const list = await IOUtils.readJSON(FILE);
-      return Array.isArray(list) ? list : [];
+      if (Array.isArray(list)) return list;
+      throw new DOMException("not a list", "DataError"); // set aside below, never overwritten
     } catch (err) {
       if (err.name === "NotFoundError") return [];
       // Broken JSON: set the file aside, so archiving carries on and nothing in it is lost.
-      if (err.name === "SyntaxError" || err.name === "DataError") {
+      if (["SyntaxError", "DataError", "NotReadableError"].includes(err.name)) {
         await IOUtils.move(FILE, `${FILE}.corrupt-${Date.now()}`);
         fail("archive file was unreadable and has been set aside", err);
         return [];
@@ -206,7 +242,7 @@
       };
       let plan = decide(items, now, options);
       const candidates = [...plan.archive, ...plan.reset];
-      candidates.forEach(readState);
+      await Promise.all(candidates.map(readState));
       // A tab with typed text blocks its whole split, so plan again with what was found.
       if (candidates.some(i => i.busy)) plan = decide(items, now, options);
       await archiveTabs(plan.archive);
@@ -228,7 +264,9 @@
     if (running) return;
     const reset = resetDue;
     resetDue = false;
-    if (windows()[0] === window) await sweep({ reset });
+    if (windows()[0] !== window) return;
+    setTime("last-run", Date.now());
+    await sweep({ reset });
   };
   let first = null;
   let every = null;
