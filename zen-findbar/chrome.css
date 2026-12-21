@@ -43,8 +43,6 @@
 /* Closed: kept in the layout so it can animate, but invisible and out of the tab order. */
 .browserContainer > findbar[hidden] {
   visibility: hidden;
-  opacity: 0;
-  transform: translateY(-8px);
   clip-path: inset(0 0 100% 0 round 10px);
   pointer-events: none;
 }
@@ -52,10 +50,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .browserContainer > findbar:not([noanim]) {
     transition:
-      transform 180ms cubic-bezier(0, 0, 0, 1),
-      clip-path 180ms cubic-bezier(0, 0, 0, 1),
-      opacity 90ms ease-out,
-      visibility 180ms !important;
+      clip-path 220ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 220ms !important;
   }
 }
 
