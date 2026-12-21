@@ -302,7 +302,7 @@
     const r = target?.getBoundingClientRect();
     const visible = sameVideo && card.style.opacity === "1" && r && r.width && r.bottom > 0 && r.top < window.innerHeight;
     await window.Promise.all([fadeTo(backdrop, 0, 380), visible ? move(r, 420) : vanish(300)]);
-    if (visible) await fadeTo(card, 0, 180);
+    if (visible && me === run) await fadeTo(card, 0, 180);
     if (me === run) stage.remove();
   });
 
