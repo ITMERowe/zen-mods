@@ -110,7 +110,9 @@
         ? ""
         : !report.media
           ? "No audio or video found yet. The setting applies when it starts."
-          : "";
+          : report.limited === report.media && (current().db > 0 || current().mono || current().normalize)
+            ? "This player can only be made quieter."
+            : "";
   };
 
   const render = () => {
