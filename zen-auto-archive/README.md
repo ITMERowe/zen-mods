@@ -67,7 +67,10 @@ checked:
 - the typed-text and "leave page?" exceptions
 - reopening an archived tab from recently closed
 
-Not tested in Zen: hiding old tabs at start-up and archiving split views (both new in 0.5.0), the one-minute timer, muted tabs, several windows, picture-in-picture, sound, camera or microphone, folders,
-restarting Zen, and waking from sleep.
+A headless run of 0.5.0 on Zen 1.28b checked that old tabs and an old split are not shown after a restart and are saved to the
+archive file, that pinned tabs and Essentials stay, and that a tab with a typed draft stays open.
+
+Not tested: a visible window with a large session, the one-minute timer, muted tabs, several windows, picture-in-picture, sound, camera or microphone, folders,
+and waking from sleep.
 
 MIT licence.

@@ -56,7 +56,7 @@ In Sine, add `https://github.com/ITMERowe/zen-mods/tree/main/zen-split-controls`
 ## Requirements
 
 - [Sine](https://github.com/CosmoCreeper/Sine) (this mod ships JavaScript).
-- Zen 1.28b: 0.3.7 was checked against its sources, not yet run in it. Earlier versions were tested on Zen
+- Zen 1.28b: 0.3.7 was checked against its sources and loaded in a headless run (menu and pane icons), not yet tried by hand. Earlier versions were tested on Zen
   1.24.3b. It uses private Zen/Firefox internals, so a newer Zen may break parts of it;
   if the split menu's internals are missing, the button greys out instead of failing.
 
