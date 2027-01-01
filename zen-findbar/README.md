@@ -36,7 +36,8 @@ Do not enable it together with another find bar mod.
 ## Changes
 
 **0.1.3**, checked against the Zen 1.28b sources: the bar opens below Zen's new pane toolbar (split view,
-localhost pages) instead of covering it. Not yet tried in a running Zen 1.28.
+localhost pages) instead of covering it. The arrow and close icons are now files, so they show on a clean profile. Only loading and
+the icons were checked in a headless Zen 1.28b.
 
 ## Tested
 

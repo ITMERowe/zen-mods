@@ -42,6 +42,7 @@ Manual install: with Zen closed, copy this folder to `<profile>\chrome\sine-mods
 - Opened from a split pane's toolbar, the bar keeps its normal width instead of the pane's.
 - Suggestions: one highlight on hover instead of two, readable labels on the highlighted row in light mode,
   and the small gap between rows is back.
+- The site-controls icon is a file, so it does not depend on an `about:config` setting.
 - A blank home page no longer shows "browser" as its site name.
 
 ## Tested
