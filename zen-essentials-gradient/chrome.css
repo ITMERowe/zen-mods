@@ -37,6 +37,9 @@
         width: 200% !important;
         height: 200% !important;
         filter: blur(20px) !important;
+        /* Zen masks this layer into a ring; resized, its hole shows as a dark bottom-right corner */
+        mask-image: none !important;
+        padding: 0 !important;
       }
 
       &::before {
