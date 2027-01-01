@@ -401,6 +401,14 @@ class NatsumiMiniplayer {
 
         this._initialized = true;
         document.body.natsumiMiniplayerCounter.updateCount();
+
+        // The position event fired before this player existed: read it now, or the seek bar stays empty.
+        try {
+            this.getMediaMetadata(); // also takes the artwork colour
+            this.onPositionUpdate(this._tab.linkedBrowser.browsingContext.mediaController.getPositionState());
+        } catch(e) {
+            console.error(e);
+        }
     }
 
     registerEventHandlers() {
@@ -549,6 +557,8 @@ class NatsumiMiniplayer {
                     }
                 });
             }
+        } else {
+            this._node?.removeAttribute("miniplayer-has-artwork"); // do not keep the previous track's picture
         }
 
         // Re-add media controller event handlers in case the media controller was reset
@@ -918,7 +928,8 @@ class NatsumiMiniplayer {
 
     // Events
     onPositionUpdate(event) {
-        if (!Number.isFinite(event.duration)) { // a live stream has no end to seek to
+        // A live stream has no end to seek to. Some report a huge length: same limit as Zen's own player.
+        if (!(event.duration < 900_000)) {
             this.duration = 0;
             this.hideScrubber();
             this.resetScrubberUpdate();
@@ -1119,7 +1130,7 @@ function configureMiniplayerCreator(tab) {
     }
 
     tab.miniplayerCreator = new MutationObserver(() => {
-        if (tab.linkedBrowser.browsingContext.mediaController.isPlaying) {
+        if (tab.linkedBrowser?.browsingContext?.mediaController?.isPlaying) { // a discarded tab has none
             if (!tab.natsumiMiniplayer) {
                 registerMiniplayer(tab);
             } else {
@@ -1157,8 +1168,6 @@ function configureMiniplayerCreator(tab) {
     } catch(e) {
         console.error(e);
     }
-
-    console.log("Configured miniplayer creator for", tab);
 }
 
 let miniplayerContainer = document.getElementById("natsumi-miniplayer-container");
@@ -1188,9 +1197,9 @@ if (getMajorFirefoxVersion() >= 154) {
         configureMiniplayerCreator(tab);
     });
 
-    // Also do this for any open tabs
-    for (let tab of gBrowser.tabs) {
-        if (!tab.linkedBrowser.browsingContext) {
+    // Also do this for any open tabs (in Zen, gBrowser.tabs holds only the current space)
+    for (let tab of document.querySelectorAll(".tabbrowser-tab")) {
+        if (!tab.linkedBrowser?.browsingContext) {
             // Defer for now
             continue;
         }
@@ -1270,7 +1279,7 @@ window.gBrowser.addTabsProgressListener(progressListener);
 
 // A closing window fires no TabClose: without this its players stay in memory (global pref observers).
 window.addEventListener("unload", () => {
-    for (const tab of window.gBrowser.tabs) tab.natsumiMiniplayer?.destroy();
+    for (const node of document.querySelectorAll(".natsumi-miniplayer")) node.natsumiMiniplayerController?.destroy();
 }, {once: true});
 
 // Add event listeners to handle tab closing and unload

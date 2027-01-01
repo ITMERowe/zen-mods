@@ -2,6 +2,8 @@
 // the volume (-32 to +32 dB), mono, normalize and mute of the current tab only.
 (() => {
   "use strict";
+  // Sine can run this before the window is ready, and then runs it again once it is.
+  if (document.readyState !== "complete") return;
   const BASE = "chrome://sine/content/zen-volume-control/";
   const fail = err => console.error("[zen-volume-control]", err);
 
@@ -102,6 +104,7 @@
   button.className = "toolbarbutton-1";
   button.setAttribute("label", "Tab volume");
   button.setAttribute("tooltiptext", "Tab volume");
+  button.setAttribute("badged", "true"); // read only once, when the button is first put in the page
 
   const say = report => {
     note.textContent = !onWebPage()
@@ -115,11 +118,31 @@
             : "";
   };
 
+  const signed = db => (db > 0 ? "+" : "") + db;
+
+  // The toolbar button: the level as a badge, and a dot for each switch that is on.
+  const describe = () => {
+    const state = current();
+    const muted = !!gBrowser.selectedTab.muted;
+    if (muted || !isNeutral(state)) button.setAttribute("badge", signed(state.db));
+    else button.removeAttribute("badge");
+    button.toggleAttribute("zvc-mute", muted);
+    button.toggleAttribute("zvc-normalize", state.normalize);
+    button.toggleAttribute("zvc-mono", state.mono);
+    button.setAttribute("tooltiptext", [
+      `Tab volume: ${signed(state.db)} dB`,
+      muted && "Muted",
+      state.normalize && "Normalize on",
+      state.mono && "Mono",
+    ].filter(Boolean).join(" · "));
+  };
+
   const render = () => {
+    describe();
     const state = current();
     slider.value = state.db;
     slider.style.setProperty("--zvc-fill", ((state.db - MIN_DB) / (MAX_DB - MIN_DB)) * 100 + "%");
-    number.textContent = (state.db > 0 ? "+" : "") + state.db;
+    number.textContent = signed(state.db);
     mute.setAttribute("aria-checked", String(!!gBrowser.selectedTab.muted));
     normalize.setAttribute("aria-checked", String(state.normalize));
     mono.setAttribute("aria-checked", String(state.mono));
@@ -143,9 +166,10 @@
   slider.addEventListener("dblclick", () => change({ db: 0 }).catch(fail));
   mono.addEventListener("click", () => change({ mono: !current().mono }).catch(fail));
   normalize.addEventListener("click", () => change({ normalize: !current().normalize }).catch(fail));
-  mute.addEventListener("click", () => {
-    gBrowser.selectedTab.toggleMuteAudio();
-    render();
+  mute.addEventListener("click", () => gBrowser.selectedTab.toggleMuteAudio());
+  // Also when the tab is muted elsewhere: its speaker icon, the tab menu, a shortcut.
+  gBrowser.tabContainer.addEventListener("TabAttrModified", event => {
+    if (event.target === gBrowser.selectedTab && event.detail.changed.includes("muted")) render();
   });
   const open = anchor => {
     say(null);
@@ -154,15 +178,10 @@
   };
   button.addEventListener("command", () => open(button));
   // The scroll wheel over the button changes the volume too.
-  const describe = () => {
-    const db = current().db;
-    button.setAttribute("tooltiptext", "Tab volume: " + (db > 0 ? "+" : "") + db + " dB");
-    button.toggleAttribute("zvc-changed", !isNeutral(current()));
-  };
   button.addEventListener("wheel", event => {
     event.preventDefault();
     if (!event.deltaY) return; // a sideways swipe is not a volume change
-    change({ db: current().db + (event.deltaY < 0 ? 1 : -1) }).then(describe).catch(fail);
+    change({ db: current().db + (event.deltaY < 0 ? 1 : -1) }).catch(fail);
   }, { passive: false });
 
   gBrowser.tabContainer.addEventListener("TabSelect", () => {
@@ -172,7 +191,6 @@
   const progress = { onLocationChange: browser => browser === gBrowser.selectedBrowser && describe() };
   gBrowser.addTabsProgressListener(progress);
   window.addEventListener("unload", () => gBrowser.removeTabsProgressListener(progress), { once: true });
-  panel.addEventListener("popuphidden", event => event.target === panel && describe());
   // A tab dragged to another window closes here but lives on there with the same browserId: keep its setting.
   gBrowser.tabContainer.addEventListener("TabClose", event => {
     if (!event.detail?.adoptedBy) tabs.delete(event.target.linkedBrowser?.browserId);

@@ -1,6 +1,9 @@
 // Zen Color Picker: replaces the controls under Zen's "Edit theme" dot grid with labelled sections:
 // Color (with Gradient) and Effects (Opacity, Grain). Hooks gZenThemePicker (modules/zen/ZenGradientGenerator.mjs).
 (async () => {
+  // Sine can run this before the window is ready, or twice.
+  if (document.readyState !== "complete" || window.zcpLoaded) return;
+  window.zcpLoaded = true;
   const BASE = "chrome://sine/content/zen-color-picker/";
   const PREF = "zen-color-picker.spaces"; // JSON: { [workspace uuid]: { gradient: { on, angle, stops } } }
   const HTML = "http://www.w3.org/1999/xhtml";
@@ -14,6 +17,7 @@
     await new Promise(r => requestAnimationFrame(r));
   }
   const P = gZenThemePicker;
+  if (!P.promiseInitialized) return; // private and blank windows have no theme panel
   const $ = id => document.getElementById(id);
 
   // ---- per-space extras, kept in a pref so Zen's own theme object stays untouched ----
@@ -72,7 +76,6 @@
       el("span", { className: "zcp-title", text: title }),
       ...kids);
   const field = (label, ...kids) => el("label", { className: "zcp-field" }, el("span", { className: "zcp-label", text: label }), ...kids);
-  const textButton = (text, title) => el("button", { className: "zcp-button", text, title });
 
   // ---- Color: square + hue + hex, for the selected dot ----
   let hsv = [0, 0, 100], selected = null;
@@ -162,6 +165,7 @@
   const grain = slider(0, 100), grainOut = out();
   grain.addEventListener("input", () => {
     P.currentTexture = +grain.value / 100;
+    if (P.currentTexture && P.currentTextureType === "none") P.currentTextureType = "grain"; // "none" draws nothing
     grainOut.textContent = `${grain.value}%`;
     P.updateCurrentWorkspace(true);
   });

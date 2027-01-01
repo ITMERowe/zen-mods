@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.7 - 2027-01-02
+- Zen 1.28: Site controls opens under the pane's button again in the single toolbar layout, and no gap is left for Zen's own pane toolbar.
+- Pinned splits that Zen copies from another window or device stay pinned. Adding a pane to a pinned split no longer unpins its tabs or leaves a copy.
+
 ## 0.3.6 - 2026-12-21
 - Pinned tabs stay pinned when Zen refuses a split; split Essentials keep their tile style; a double-click on close is safe.
 

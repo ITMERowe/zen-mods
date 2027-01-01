@@ -3,8 +3,9 @@
   "name": "Zen Auto Archive",
   "description": "Archives tabs, and resets pinned tabs, that have not been opened for 12 hours, in every space.",
   "author": "ITMERowe",
-  "version": "0.4.5",
+  "version": "0.5.0",
   "scripts": {
+    "ArchiveStartup.sys.mjs": {},
     "auto-archive.uc.js": {
       "include": [
         "chrome://browser/content/browser.xhtml"

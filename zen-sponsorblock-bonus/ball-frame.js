@@ -236,7 +236,8 @@
       const start = Number(mark.dataset.sbxStart);
       const end = Number(mark.dataset.sbxEnd);
       const chapterEnd = Number(mark.dataset.sbxChapterEnd);
-      if (from >= start - 2 && from < end - 0.3 && Math.abs(to - end) <= 1 && Math.abs(chapterEnd - to) > 0.5) {
+      // Past the chapter's end already: let the skip through, or it would only jump back to the same spot.
+      if (from >= start - 2 && from < Math.min(end, chapterEnd) - 0.3 && Math.abs(to - end) <= 1 && Math.abs(chapterEnd - to) > 0.5) {
         const target = Math.min(chapterEnd, video.duration - 0.1);
         lastTime.set(video, target); // so this jump is not treated as another skip
         video.currentTime = target;

@@ -15,12 +15,14 @@ A toolbar button that opens a panel, styled like Arc Tab Menu's right-click menu
 - **Level:** -32 to +32 dB. Double-click the slider, or click the number, to return to 0. The scroll wheel over the toolbar button
   changes it by 1 dB.
 - **Mute:** mutes the tab.
-- **Normalize:** evens out loudness, aiming for -16 dBFS: quiet sound comes up slowly (at most 12 dB,
-  never into clipping), loud sound comes down quickly (at most 18 dB), with a limiter for peaks.
+- **Normalize:** evens out loudness, aiming for about -16 dB: quiet sound comes up by 1 dB a second (at most
+  12 dB), loud sound comes down by 6 dB a second (at most 18 dB). It follows the overall loudness, weighted
+  roughly as the ear hears it, and holds still in pauses. A limiter after the volume catches the peaks.
 - **Mono:** mixes both channels into one.
 
-Two tabs on the same site never change each other. A dot marks the toolbar button while the tab's sound
-is changed.
+Two tabs on the same site never change each other. While the tab's sound
+is changed, the toolbar button shows its level in dB, and a dot for each switch that is on: mute (left),
+normalize (middle), mono (right). Hover over it to read them in words.
 
 ## Credit
 
@@ -64,6 +66,7 @@ then start Zen. Disable other volume extensions, so that two do not process the 
 
 ## Tested
 
-`node test.mjs` checks the routing and normalising rules. A headless run on Zen 1.24.3b with
-local test tones checked the level range, mono, normalize starting to raise a quiet tone, separate tabs and mute. Not tested: real sites such as YouTube, how it sounds, embedded players,
+`node test.mjs` checks the routing and normalising rules. A headless run on Zen 1.28b with local test
+tones checked normalize (raising a quiet tone with loud peaks, lowering a loud one), the level and dots on the
+button, mono and mute. An earlier one on 1.24.3b checked the level range and separate tabs. Not tested: real sites such as YouTube, how it sounds, embedded players,
 the scroll wheel and the panel's look on screen.

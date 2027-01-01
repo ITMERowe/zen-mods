@@ -20,6 +20,11 @@ add an entry under the folder name (the contents of `theme.json` plus `"enabled"
 
 Do not enable it together with the full Arc 2.0 theme.
 
+## Changes
+
+**0.1.2**, checked against the Zen 1.28b sources: split-view Essentials keep Zen's own tiles, without a second
+tint on top. Not yet tried in a running Zen 1.28.
+
 ## Credit
 
 Taken from [Arc 2.0](https://github.com/YashjitPal/Arc-2.0) by YashjitPal, whose README allows forking and

@@ -12,9 +12,16 @@ Short, text-only right-click menus in Arc's layout and wording, for every right-
 - **The same look on every menu:** frosted, 10px corners, faint hover, and a 180ms drop (off with reduced
   motion).
 
-**Status:** for Zen 1.24.3b. `node test.js` passes on a fake menu. A scripted headless run in
-Zen, in a throwaway profile with a copy of the installed Sine loader and mods, passed its checks of
-the menus and main actions (see Testing for what it does not cover).
+**Status:** 0.2.4 was checked against the Zen 1.28b sources, not yet run in it. `node test.js` passes on
+a fake menu. A scripted headless run of an earlier version in Zen 1.24.3b, in a throwaway profile with a
+copy of the installed Sine loader and mods, passed its checks of the menus and main actions (see Testing
+for what it does not cover).
+
+## New in 0.2.4
+
+- Move to: the Essentials row follows its checkbox again, and no line is left at the bottom.
+- "Add to Group" follows the tab group checkbox.
+- Zen 1.28's hover buttons on split panes keep their own animation.
 
 ## What changed
 
@@ -85,7 +92,7 @@ selecting and closing; sharing and extras; other right-click menus.
 | Ungroup | `zarc.show.ungroup` |
 | New Tab Below | `zarc.show.newtab` |
 | Unload Tab | `zarc.show.unload` |
-| Add to Essentials | `zarc.show.essentials` |
+| Move to Essentials (inside Move to) | `zarc.show.essentials` |
 | Change Tab Icon | `zarc.show.icon` |
 | Add to group, new group | `zarc.show.groups` |
 | Bookmark Tab, tab notes | `zarc.show.bookmark` |

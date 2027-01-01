@@ -1,6 +1,8 @@
 // Arc Find Bar: shows "1/28" or "NOT FOUND" inside the bar, as Arc does.
 // Relies on Firefox's findbar internals (onMatchesCountResult, _updateStatusUI, _foundMatches). Zen 1.24.3b.
 (() => {
+  // Sine can run this before the window is ready, and then runs it again once it is.
+  if (document.readyState !== "complete") return;
   const patch = bar => {
     const count = bar?._foundMatches;
     const field = bar?._findField;

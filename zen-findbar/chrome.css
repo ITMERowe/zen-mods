@@ -14,7 +14,7 @@
   align-items: center !important;
   grid-area: auto !important; /* the pane is a grid: position against the whole pane, not the findbar row */
   position: absolute !important;
-  top: 10px;
+  top: calc(10px + var(--zen-browser-toolbar-inset, 0px)); /* below Zen's own pane toolbar, if shown */
   right: 14px;
   box-sizing: border-box;
   width: min(360px, calc(100% - 28px));
@@ -154,15 +154,15 @@
 }
 
 .browserContainer > findbar .findbar-find-previous {
-  list-style-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 3.5L5.5 8l4.5 4.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  list-style-image: url("chrome://sine/content/zen-findbar/icons/previous.svg") !important;
 }
 
 .browserContainer > findbar .findbar-find-next {
-  list-style-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 3.5L10.5 8 6 12.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  list-style-image: url("chrome://sine/content/zen-findbar/icons/next.svg") !important;
 }
 
 .browserContainer > findbar > .findbar-closebutton {
-  list-style-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  list-style-image: url("chrome://sine/content/zen-findbar/icons/close.svg") !important;
   flex: none;
 }
 

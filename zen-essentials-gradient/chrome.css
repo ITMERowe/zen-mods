@@ -13,7 +13,8 @@
 }
 
 /* --- ZEN ESSENTIALS UNHOVERED & HOVERED STATES --- */
-#zen-essentials .tab-background {
+/* Not in a split-view Essential: Zen paints those tiles itself and keeps this layer clear. */
+#zen-essentials .tab-background:not(tab-group[split-view-group] *) {
   background-color: light-dark(
     rgb(0 0 0 / 5%),
     rgb(255 255 255 / 5%)
@@ -21,7 +22,7 @@
 }
 
 /* Trigger background change when an essential tab element is hovered */
-#zen-essentials .tabbrowser-tab:hover .tab-background {
+#zen-essentials .tabbrowser-tab:hover .tab-background:not(tab-group[split-view-group] *) {
   background-color: light-dark(
     rgb(0 0 0 / 10%),
     rgb(255 255 255 / 10%)

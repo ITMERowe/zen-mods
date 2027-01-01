@@ -1,16 +1,22 @@
-/* Split Controls. Selectors come from Zen 1.24.3b; a later Zen may rename them. */
+/* Split Controls. Selectors checked against the Zen 1.28b sources; a later Zen may rename them. */
 
 /* Zen's own split-pane overlay (drag handle and unsplit button): each pane has its own bar instead. */
-.zen-view-splitter-header-container,
 .zen-split-view-dots,
-/* Zen's developer bar on localhost would sit as a second bar under a pane's own. */
+/* Zen's own pane toolbar (every split in the single toolbar layout, and the developer bar on localhost)
+   would sit as a second bar under a pane's own. */
 :root[zsc-split] .browserSidebarContainer[is-zen-split] .zen-browser-toolbar,
 #zen-split-view-actions {
   display: none !important;
 }
-/* ...and drop the 40px Zen keeps under it for that hidden bar. */
-:root[zsc-split] .browserSidebarContainer[is-zen-split] .browserStack > browser {
-  margin-top: 0 !important;
+/* ...and drop the room Zen keeps for that hidden bar, above the page and everything drawn over it. */
+:root[zsc-split] .browserSidebarContainer[is-zen-split] {
+  --zen-browser-toolbar-inset: 0px !important;
+}
+/* While Zen thinks its pane toolbar is in charge, it takes these out of the top toolbar. Site controls
+   opens its panel from the first one, and the others hold their space (see below). */
+:root[zsc-split][zen-browser-toolbar-navigation]:not([zen-has-empty-tab="true"]) #urlbar:not([breakout-extend]) #zen-site-data-icon-button,
+:root[zsc-split][zen-browser-toolbar-navigation] :is(#back-button, #forward-button, #reload-button:not([displaystop])) {
+  display: flex !important;
 }
 
 /* Toolbar button icon. (The menu icons are painted by the script, in the menu's real text colour.) */
@@ -254,7 +260,7 @@ div.zsc-ext {
 .zsc-bar > div.zsc-vol {
   display: none;
   margin-inline-end: 7px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.11' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6h2L8 3v10L4.5 10h-2z'/%3E%3Cpath d='M10.5 6a3 3 0 0 1 0 4'/%3E%3Cpath d='M12.5 4a6 6 0 0 1 0 8'/%3E%3C/svg%3E");
+  background-image: url("chrome://sine/content/zen-split-controls/icons/volume.svg");
   background-size: 16px;
   -moz-context-properties: fill, fill-opacity;
   fill: currentColor;

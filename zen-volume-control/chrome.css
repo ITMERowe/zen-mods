@@ -1,8 +1,9 @@
 /* Zen Volume Control: the same look as Arc Tab Menu's right-click menus: neutral frosted surface,
    10px corners, 13px text, 30px rows with a faint highlight. */
 
+/* A file, not a data: address: Zen colours (context-fill) only chrome:// pictures by default. */
 #zvc-button {
-  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.11' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6h2L8 3v10L4.5 10h-2z'/%3E%3Cpath d='M10.5 6a3 3 0 0 1 0 4'/%3E%3Cpath d='M12.5 4a6 6 0 0 1 0 8'/%3E%3C/svg%3E");
+  list-style-image: url("chrome://sine/content/zen-volume-control/volume.svg");
   -moz-context-properties: fill, fill-opacity;
   fill: var(--toolbarbutton-icon-fill);
 }
@@ -12,9 +13,43 @@
   display: none !important;
 }
 
-/* A small dot while this tab's volume is not the normal one. */
-#zvc-button[zvc-changed] {
-  background-image: radial-gradient(circle at calc(100% - 6px) 6px, var(--zen-primary-color, #8ab4f8) 2.5px, transparent 3px);
+/* While this tab's sound is changed: its level in dB at the top, and a dot at the bottom for each switch that
+   is on, always in the panel's order: mute (left), normalize (middle), mono (right).
+   !important: Sine loads this as a user sheet, which otherwise loses to Zen's own badge style. */
+#zvc-button > .toolbarbutton-badge-stack > .toolbarbutton-badge {
+  margin: -6px -6px 0 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 1px 3px !important;
+  border-radius: 4px !important;
+  background: light-dark(#1b1b1f, #f4f4f6) !important;
+  color: light-dark(#ffffff, #1b1b1f) !important;
+  box-shadow: none !important;
+  font-size: 9px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+#zvc-button:not([badge]) > .toolbarbutton-badge-stack > .toolbarbutton-badge {
+  display: none;
+}
+
+#zvc-button > .toolbarbutton-badge-stack {
+  background-image:
+    radial-gradient(circle at calc(50% - 6px) calc(100% - 3px), var(--zvc-dot-mute, transparent) 1.5px, transparent 2px),
+    radial-gradient(circle at 50% calc(100% - 3px), var(--zvc-dot-normalize, transparent) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(50% + 6px) calc(100% - 3px), var(--zvc-dot-mono, transparent) 1.5px, transparent 2px);
+}
+
+#zvc-button[zvc-mute] {
+  --zvc-dot-mute: currentColor;
+}
+
+#zvc-button[zvc-normalize] {
+  --zvc-dot-normalize: currentColor;
+}
+
+#zvc-button[zvc-mono] {
+  --zvc-dot-mono: currentColor;
 }
 
 #zvc-panel {

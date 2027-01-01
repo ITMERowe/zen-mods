@@ -1,7 +1,7 @@
 // Arc Tab Menu: regroups Zen's tab right-click menu, adds "Copy Link", and trims the link menu.
 // Native items are moved, never cloned, so their commands and enabled/hidden states stay Zen's own.
 // The order is changed in the DOM (not with CSS "order") so arrow keys follow what you see.
-// Tested against the Zen 1.24.3b sources.
+// Checked against the Zen 1.28b sources.
 (() => {
   const menu = document.getElementById("tabContextMenu");
   if (!menu || menu.hasAttribute("zarc")) return;
@@ -22,7 +22,6 @@
       "context_reloadTab", "context_reloadSelectedTabs",
       "context_duplicateTab", "context_duplicateTabs",
       "context_pinTab", "context_unpinTab", "context_pinSelectedTabs", "context_unpinSelectedTabs",
-      "context_zen-add-essential",
       "context_moveTabOptions",
       "context_ungroupTab", "context_ungroupSplitView",
     ],
@@ -137,10 +136,7 @@
     }
     closePinned.hidden = !loadedPinned().length;
     menu.toggleAttribute("zarc-essential", tab.hasAttribute("zen-essential"));
-    // "Move Tab" holds the workspace list; only reword it when that list is there.
     const move = document.getElementById("context_moveTabOptions");
-    const hasWorkspaces = !!move?.querySelector("menuitem.zen-workspace-context-menu-item");
-    move?.toggleAttribute("zarc-workspaces", hasWorkspaces);
     // Arc has one "Move to" row, so Zen's folder submenu goes inside it. Zen 1.27 builds folders in itself.
     const folder = document.getElementById("context_zenMoveToFolder");
     const popup = document.getElementById("moveTabOptionsMenu");
@@ -243,7 +239,9 @@
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const content = popup => popup.shadowRoot?.querySelector("[part~='content']");
   const rolls = popup =>
-    ["menupopup", "panel"].includes(popup.localName) && popup.getAttribute("type") !== "autocomplete-richlistbox" &&
+    ["menupopup", "panel"].includes(popup.localName) &&
+    popup.id !== "zen-split-view-actions" && // Zen animates this one and reopens it at once on the next pane
+    popup.getAttribute("type") !== "autocomplete-richlistbox" &&
     !popup.closest("menulist") && !!content(popup);
   const parentPopup = popup => popup.parentElement?.closest("menupopup, panel");
   // Another popup is open beside this one (not its submenu or parent menu).

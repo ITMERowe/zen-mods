@@ -108,7 +108,7 @@
   };
   // The still shrinks a little and fades where it is.
   const vanish = ms => {
-    card.animate([{ transform: "scale(1)" }, { transform: "scale(.92)" }], { duration: ms, easing: EASE });
+    if (!calm()) card.animate([{ transform: "scale(1)" }, { transform: "scale(.92)" }], { duration: ms, easing: EASE });
     return fadeTo(card, 0, ms);
   };
   const snapshot = video => {

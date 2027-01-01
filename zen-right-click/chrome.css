@@ -54,7 +54,9 @@
 
 /* Move to lists workspaces and folders only. */
 @media not -moz-pref("zarc.show.movepositions") {
-  #context_moveTabOptions :is(#context_moveToStart, #context_moveToEnd, #context_openTabInWindow, #context_openTabInMiniWindow, #moveTabSeparator, menuseparator.zen-workspace-context-menu-item) {
+  #context_moveTabOptions :is(#context_moveToStart, #context_moveToEnd, #context_openTabInWindow, #context_openTabInMiniWindow, #moveTabSeparator, menuseparator.zen-workspace-context-menu-item),
+  /* Zen ends its list of spaces with a line: drop it when nothing else follows. */
+  #moveTabOptionsMenu > menuseparator:not([id]):not(:has(~ :is(menu, menuitem):not(#context_moveToStart, #context_moveToEnd, #context_openTabInWindow, #context_openTabInMiniWindow))) {
     display: none !important;
   }
 }
@@ -69,7 +71,8 @@
 }
 
 @media not -moz-pref("zarc.show.essentials") {
-  #tabContextMenu[zarc] > #context_zen-add-essential { display: none !important; }
+  /* Zen keeps it in Move to, with a greyed copy (told by its badge) for each other profile. */
+  #moveTabOptionsMenu > :is(#context_zen-add-essential, menuitem[disabled][badge]) { display: none !important; }
 }
 
 @media not -moz-pref("zarc.show.icon") {
@@ -77,7 +80,7 @@
 }
 
 @media not -moz-pref("zarc.show.groups") {
-  #tabContextMenu[zarc] > :is(#context_moveTabToNewGroup, #context_moveSplitViewToNewGroup, #context_moveTabToGroup) { display: none !important; }
+  #tabContextMenu[zarc] > :is(#context_moveTabToNewGroup, #context_moveSplitViewToNewGroup, #context_moveTabToGroup, #context_addTabToGroup) { display: none !important; }
 }
 
 @media not -moz-pref("zarc.show.bookmark") {

@@ -1,7 +1,7 @@
 # Zen mods
 
 Mods for [Zen Browser](https://zen-browser.app), loaded with [Sine](https://github.com/CosmoCreeper/Sine).
-Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what was and was not tested.
+Written for Zen on Windows; last checked against Zen 1.28b. Each mod's README says what was and was not tested.
 
 ## Mods
 
@@ -9,34 +9,35 @@ Written for and checked on Zen 1.24.3b on Windows. Each mod's README says what w
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Auto Archive](zen-auto-archive) | 0.4.5 | Archives tabs left unused for more than 12 hours, in every space, checked every minute. Resets idle pinned tabs on start-up and wake | MIT |
-| [Zen Split Controls](zen-split-controls) | 0.3.6 | Split view menu and a control bar on every pane | MIT, see THIRD_PARTY.md |
-| [Zen Tab Menu](zen-right-click) | 0.2.3 | Compact, Arc-style right-click menus | MIT |
+| [Zen Auto Archive](zen-auto-archive) | 0.5.0 | Archives tabs left unused for more than 12 hours, in every space, checked every minute. Resets idle pinned tabs on start-up and wake | MIT |
+| [Zen Split Controls](zen-split-controls) | 0.3.7 | Split view menu and a control bar on every pane | MIT, see THIRD_PARTY.md |
+| [Zen Tab Menu](zen-right-click) | 0.2.4 | Compact, Arc-style right-click menus | MIT |
 
 ### Toolbar and sidebar
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Center Bar](zen-center-bar) | 0.3.6 | Arc-like address bar: floating in the middle, short name in the toolbar | MIT |
-| [Zen Logo Menu](zen-logo-menu) | 0.1.0 | Main menu button as the Zen logo, beside the sidebar toggle | MIT |
-| [Zen Find Bar](zen-findbar) | 0.1.2 | Single-row find bar | MIT; based on Better Find Bar by RobotoSkunk |
+| [Zen Center Bar](zen-center-bar) | 0.3.7 | Arc-like address bar: floating in the middle, short name in the toolbar | MIT |
+| [Zen Logo Menu](zen-logo-menu) | 0.1.1 | Main menu button as the Zen logo, beside the sidebar toggle | MIT |
+| [Zen Find Bar](zen-findbar) | 0.1.3 | Single-row find bar | MIT; based on Better Find Bar by RobotoSkunk |
 
 ### Look
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Color Picker](zen-color-picker) | 1.1.5 | Clearer space theme editor, with per-space gradients | MIT |
-| [Zen Essentials Gradient](zen-essentials-gradient) | 0.1.1 | Colour gradients on Essentials, with a dark overlay on the selected tile so light icons stay visible | From Arc 2.0 by YashjitPal, see README |
+| [Zen Color Picker](zen-color-picker) | 1.1.6 | Clearer space theme editor, with per-space gradients | MIT |
+| [Zen Essentials Gradient](zen-essentials-gradient) | 0.1.2 | Colour gradients on Essentials, with a dark overlay on the selected tile so light icons stay visible | From Arc 2.0 by YashjitPal, see README |
 
 ### Media
 
 | Mod | Version | What it does | Licence and credit |
 |---|---|---|---|
-| [Zen Miniplayer](zen-media-player) | 0.4.4 | Sidebar player for a video playing with sound, always dark; hides while paused and moves up while the downloads/library stack is open | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
-| [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.4 | Restyled, always-dark Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
-| [Zen Volume Control](zen-volume-control) | 0.4.7 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
-| [Zen X Scroll](zen-x-scroll) | 0.2.3 | Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways. Also a userscript: [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll) | MIT; based on x-scroll-mode by maiki74 |
-| [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.9.0 | Restyled SponsorBlock pages with a live YouTube preview, Skip button in the category colour, and YouTube progress bar; needs the SponsorBlock extension | MIT |
+| [Zen Miniplayer](zen-media-player) | 0.4.5 | Sidebar player for a video playing with sound, always dark; hides while paused and moves up while the downloads/library stack is open | GPL-3.0; from Natsumi by greeeen-dev; icons from Lucide (ISC) |
+| [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.5 | Restyled, always-dark Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
+| [Zen Volume Control](zen-volume-control) | 0.5.0 | Per-tab volume in dB, boost, mute, mono, normalize | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
+| [Zen X Scroll](zen-x-scroll) | 0.2.4 | Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways. Also a userscript: [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll) | MIT; based on x-scroll-mode by maiki74 |
+| [Zen Shorts Scroll](zen-shorts-scroll) | 0.1.0 | On/off button that moves to the next YouTube Short when one finishes | MIT |
+| [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.9.1 | Restyled SponsorBlock pages with a live YouTube preview, Skip button in the category colour, and YouTube progress bar; needs the SponsorBlock extension | MIT |
 
 ## Install
 

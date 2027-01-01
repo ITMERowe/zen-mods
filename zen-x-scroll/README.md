@@ -22,7 +22,8 @@ same feed, but no way to open it from a timeline on desktop. This mod opens it.
   move between videos, Space pauses. The likes / replies / reposts / views / bookmarks / share column
   beside the video is hidden.
 - Closing the feed (X's close button, Back or Esc) returns you to where you were in the timeline;
-  the video shrinks back into its post. With reduced motion turned on in the system, it only fades.
+  the video shrinks back into its post. With reduced motion turned on in the system, it only fades
+  (0.2.4: also when there is no post to shrink into).
 
 It runs only on x.com and twitter.com, changes only the page's address and look, and sends nothing anywhere. It relies on
 X's internal names, so an X update can break it.

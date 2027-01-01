@@ -35,7 +35,7 @@
   row.append(copy, name, site);
   host.append(row);
 
-  const BLANK = /^about:(blank|newtab|home|privatebrowsing)/;
+  const BLANK = /^(about:(blank|newtab|home|privatebrowsing)|chrome:\/\/browser\/content\/blanktab\.html)/;
   const update = () => {
     let uri = gBrowser.selectedBrowser.currentURI;
     const blank = BLANK.test(uri.spec) || gBrowser.selectedTab.hasAttribute("zen-empty-tab");
@@ -123,7 +123,8 @@
   const back = field?.querySelector(".urlbar-background");
   if (back) {
     let last = null; // its place and look, noted while it is up: they are gone once it closes
-    const floating = () => field.hasAttribute("open") && field.getAttribute("zen-floating-urlbar") === "true";
+    const floating = () =>
+      !document.documentElement.hasAttribute("zen-little-window-urlbar-only") && field.hasAttribute("open") && field.getAttribute("zen-floating-urlbar") === "true";
     const note = () => {
       if (!floating()) return;
       const look = getComputedStyle(back);

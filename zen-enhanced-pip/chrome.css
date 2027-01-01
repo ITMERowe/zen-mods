@@ -426,13 +426,6 @@ SOFTWARE.
           }
         }
 
-        .center-controls {
-          &:has(#seekBackward[hidden]):has(#seekForward[hidden]) {
-            display: flex !important;
-            width: 32px !important;
-          }
-        }
-
         .end-controls {
           display: flex !important;
         }
@@ -839,6 +832,14 @@ body #controls #controls-bottom .controls-bottom-lower {
   margin: 0 !important;
 }
 
+/* Left of the centre buttons and out of the row, so the LIVE label does not push play off centre. */
+body #controls #controls-bottom .start-controls {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  translate: 0 -50%;
+}
+
 body #controls #controls-bottom .center-controls {
   display: flex !important;
   align-items: center;
@@ -916,8 +917,9 @@ body #controls #controls-bottom-gradient {
 @-moz-document url("chrome://global/content/pictureinpicture/player.xhtml") {
   #playbackRate,
   #playbackRateSettings,
-  #closed-caption {
-    display: none !important;
+  #closed-caption,
+  html body #controls #settings {
+    display: none !important; /* #settings: the captions panel, or Tab reaches its invisible switches */
   }
 }
 

@@ -252,7 +252,7 @@ function movePictureInPicture(event) {
 
     // Move mouse position to allow further scrolling
     if (!(currentX === screenX && currentY === screenY) && !brokenRelative) {
-        window.windowUtils.sendNativeMouseEvent(nativeNewX + relativeDifferenceX, nativeNewY + relativeDifferenceY, 3, 0, 0, null);
+        window.windowUtils.sendNativeMouseEvent(nativeNewX + relativeDifferenceX, nativeNewY + relativeDifferenceY, window.windowUtils.NATIVE_MOUSE_MESSAGE_MOVE, 0, 0, null);
     }
 
     // Store current mouse data

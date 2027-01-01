@@ -1,5 +1,7 @@
 // Loads ball-frame.js into YouTube pages, and into no other site.
 (() => {
+  // Sine can run this before the window is ready, and then runs it again once it is.
+  if (document.readyState !== "complete") return;
   const FRAME = "chrome://sine/content/zen-sponsorblock-bonus/ball-frame.js";
   const YOUTUBE = /(^|\.)(youtube\.com|youtube-nocookie\.com)$/;
 

@@ -50,8 +50,8 @@
 /* The whole panel is semi-transparent, like the colour square, with a light frost behind it.
    shortcut: the blur needs the OS to allow translucent popups; without it the panel is only see-through. */
 #PanelUI-zen-gradient-generator[zcp] {
-  --panel-background: light-dark(rgba(249, 249, 251, 0.72), rgba(28, 27, 34, 0.72)) !important;
-  --arrowpanel-background: var(--panel-background) !important;
+  --panel-background-color: light-dark(rgba(249, 249, 251, 0.72), rgba(28, 27, 34, 0.72)) !important;
+  --arrowpanel-background: var(--panel-background-color) !important;
 
   &::part(content) {
     backdrop-filter: blur(18px) saturate(1.2);
@@ -224,33 +224,6 @@
   background: color-mix(in srgb, currentColor 6%, transparent);
 }
 
-.zcp-button {
-  appearance: none;
-  font: inherit;
-  color: inherit;
-  border: none;
-  border-radius: 10px;
-  padding: 4px 10px;
-  cursor: pointer;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, currentColor 14%, transparent);
-  }
-  &[selected] {
-    background: color-mix(in srgb, currentColor 22%, transparent);
-    font-weight: 600;
-  }
-  &:disabled {
-    opacity: 0.4;
-  }
-}
-
-.zcp-segment {
-  display: flex;
-  gap: 4px;
-}
-
 /* On/off switch: a pill track with a sliding knob. */
 .zcp-switch {
   appearance: none;
@@ -342,24 +315,6 @@
 
   &[hidden] {
     display: none;
-  }
-}
-
-/* Colour of the selected stop: a round swatch that opens the colour picker. */
-.zcp-stop {
-  appearance: none;
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
-  padding: 0;
-  background: none;
-  cursor: pointer;
-
-  &::-moz-color-swatch {
-    border: none;
-    border-radius: 50%;
   }
 }
 

@@ -24,7 +24,7 @@ controls.
 - **Zen's other icons in that field (reader mode, zoom level, tracking shield and the like) are not
   shown.** During a permission request Zen's own field comes back.
 
-With the sidebar's single toolbar, this part changes nothing.
+With the sidebar's single toolbar, and in Zen's little windows, this part changes nothing.
 
 ## Install
 
@@ -35,6 +35,15 @@ Manual install: with Zen closed, copy this folder to `<profile>\chrome\sine-mods
 `mods.json`, add an entry under `"zen-center-bar"` (the contents of `theme.json` plus `"enabled": true` and
 `"no-updates": true`), then start Zen.
 
+## Changes
+
+**0.3.7**, checked against the Zen 1.28b sources:
+- Zen's little windows keep their own address, and the one that is only an address bar is left alone.
+- Opened from a split pane's toolbar, the bar keeps its normal width instead of the pane's.
+- Suggestions: one highlight on hover instead of two, readable labels on the highlighted row in light mode,
+  and the small gap between rows is back.
+- A blank home page no longer shows "browser" as its site name.
+
 ## Tested
 
 Headless on Zen 1.24.3b:
@@ -44,6 +53,6 @@ Headless on Zen 1.24.3b:
 - the site-controls button
 
 Not tested: the "Not secure" label, permission requests, copy link from the toolbar, compact mode, light
-theme and small windows.
+theme and small windows, and the 0.3.7 changes in a running Zen 1.28.
 
 MIT licence.

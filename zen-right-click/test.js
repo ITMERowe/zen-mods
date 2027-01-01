@@ -19,7 +19,6 @@ class El {
   append(...n) { this.children.push(...this.take(n)); }
   prepend(...n) { this.children.unshift(...this.take(n)); }
   querySelectorAll(selector) { if (selector === "menu, menuitem") return this.children; return this.children.filter(c => c.className === "zarc-sep"); }
-  querySelector() { return this.workspaces ? {} : null; }
 }
 
 const menu = new El("menupopup", "tabContextMenu");
@@ -39,7 +38,6 @@ global.TabContextMenu = { contextTabs: [new El("tab")], contextTab: new El("tab"
 const onWindow = {}; // the handlers that roll menus open and shut
 global.addEventListener = (type, fn) => (onWindow[type] = fn);
 eval(fs.readFileSync(path.join(__dirname, "tab-menu.uc.js"), "utf8"));
-find("context_moveTabOptions").workspaces = true;
 
 const visible = () => menu.children
   .filter(c => !c.hidden && !cssHidden.includes(c.id) && !(c.localName === "menuseparator" && c.className !== "zarc-sep"))

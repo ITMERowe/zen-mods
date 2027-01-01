@@ -8,7 +8,7 @@
   {"property": "zarc.show.reopen", "label": "Reopen Closed Tab", "type": "checkbox"},
   {"id": "zarc-section-1", "type": "separator", "label": "Pinning and organizing"},
   {"property": "zarc.show.pin", "label": "Pin and Unpin", "type": "checkbox"},
-  {"property": "zarc.show.essentials", "label": "Add to Essentials", "type": "checkbox"},
+  {"property": "zarc.show.essentials", "label": "Move to Essentials (inside Move to)", "type": "checkbox"},
   {"property": "zarc.show.resetpinned", "label": "Reset Pinned Tab", "type": "checkbox"},
   {"property": "zarc.show.groups", "label": "Tab group actions", "type": "checkbox"},
   {"property": "zarc.show.ungroup", "label": "Ungroup", "type": "checkbox"},

@@ -42,7 +42,7 @@ to the same panel when SponsorBlock shows it on a video.
 ## Skip button
 
 SponsorBlock's skip popup becomes one YouTube-style button at the bottom right of the video. On hover,
-SponsorBlock's default colour for the category fills it from the left; a custom colour shows green. The label stays
+the category's colour, your own included, fills it from the left. The label stays
 "Skip (Enter)" because CSS cannot edit text.
 
 ## Progress ball
@@ -62,7 +62,8 @@ If a video has its own sponsor chapter (titles starting like "Sponsor", "Sponsor
 of a SponsorBlock *sponsor* segment, the chapter wins:
 
 - the green progress-bar mark covers the whole chapter;
-- SponsorBlock's skip (button, key or auto skip) lands at the chapter's end.
+- SponsorBlock's skip (button, key or auto skip) lands at the chapter's end. If the chapter ends before
+  SponsorBlock's segment does, skipping again from there goes to the segment's end (fixed in 0.9.1).
 
 The Skip popup still appears when SponsorBlock's own segment starts. Sponsor chapters longer than 6
 minutes are ignored. Other videos and other categories are unchanged. Nothing is sent to the

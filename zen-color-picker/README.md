@@ -72,6 +72,15 @@ The noise texture over the colour, 0–100 %. Zen's grain style is kept.
 Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add
 `https://github.com/ITMERowe/zen-mods/tree/main/zen-color-picker`.
 
+## Changes
+
+**1.1.6**, checked against the Zen 1.28b sources:
+- Grain works again on a space whose texture is set to "none".
+- No script error in private and blank windows, which have no theme panel.
+- The panel background uses Zen's current colour variable, and unused styles are gone.
+
+Not yet tried in a running Zen 1.28.
+
 ## Test
 
 ```

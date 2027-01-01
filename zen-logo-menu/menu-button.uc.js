@@ -7,6 +7,10 @@
     const menu = document.getElementById(ID);
     const toggle = document.getElementById("zen-toggle-compact-mode");
     if (!menu || !toggle) return;
+    // Customise mode wraps both buttons, and a narrow sidebar moves the toggle into the overflow panel: wait.
+    if ([menu, toggle].some(el => el.closest("toolbarpaletteitem, #widget-overflow-list"))) return;
+    menu.setAttribute("overflows", "false"); // the main menu must not vanish when the sidebar is narrow
+    menu.setAttribute("skipintoolbarset", "true"); // keeps it out of the saved toolbar layout
     if (toggle.previousElementSibling !== menu) toggle.before(menu);
     menu.setAttribute("zlm-moved", "true");
   };

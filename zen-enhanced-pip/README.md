@@ -17,6 +17,11 @@ offers for that video.
 Everything in the list above except moving, resizing and the LIVE label, which come from Natsumi. These
 changes are in the last section of `chrome.css`.
 
+## What changed in 0.3.5
+
+Checked against the Zen 1.28b sources. On live streams the play button is full size and centred, with the LIVE label
+to its left. Tab no longer stops on the hidden captions panel.
+
 ## Install
 
 Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add

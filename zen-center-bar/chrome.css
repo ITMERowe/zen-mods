@@ -1,17 +1,20 @@
 /* Zen Center Bar: Zen's floating address bar sits in the middle of the window (not of the page area),
    with the same surface as the right-click menus. Only the floating bar is touched; the address field
-   in the toolbar is unchanged. */
+   in the toolbar is unchanged. Zen's little window that is nothing but an address bar is left alone. */
 
-:root #urlbar#urlbar[open][zen-floating-urlbar="true"] {
+:root:not([zen-little-window-urlbar-only]) #urlbar#urlbar[open][zen-floating-urlbar="true"] {
   /* The typing row lands on the middle line; suggestions open below it, so it never jumps. */
   position: fixed !important;
   top: calc(50vh - 31px) !important;
   left: 50vw !important;
   translate: -50% 0 !important;
+  /* Opened from a split pane's own toolbar, Zen makes it as narrow as the pane: keep the normal width. */
+  min-width: var(--zen-urlbar-floating-min-width) !important;
+  width: var(--zen-urlbar-width, var(--zen-urlbar-floating-min-width)) !important;
   margin: 0 !important;
 }
 
-#urlbar[open][zen-floating-urlbar="true"] {
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] {
   /* The right-click menu's neutral surface. The real menu uses Windows' Mica, which a bar inside the
      window cannot use, so this is a solid match for it. */
   --zcb-bg: light-dark(rgba(249, 249, 250, 0.8), rgba(37, 40, 44, 0.8));
@@ -23,7 +26,7 @@
   font-size: 13px !important;
 }
 
-#urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
   background: var(--zcb-bg) !important;
   border: 1px solid var(--zcb-line) !important;
   border-radius: 10px !important;
@@ -32,60 +35,67 @@
   backdrop-filter: blur(28px) saturate(1.8) !important; /* the frosted glass */
 }
 
-#urlbar[open][zen-floating-urlbar="true"] .urlbar-input {
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbar-input {
   font-size: 13px !important;
 }
 
 /* The line between the typing row and the suggestions is a menu separator. */
-#urlbar[open][zen-floating-urlbar="true"] .urlbarView {
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView {
   border-top-color: var(--zcb-line) !important;
 }
 
 /* Suggestion rows are menu rows: 30px or more, 13px, 6px corners, the same faint highlight. */
-#urlbar[open][zen-floating-urlbar="true"] .urlbarView-row {
-  --urlbarView-row-gutter: 1px;
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row {
+  --urlbarview-row-gutter: 1px;
   font-size: 13px;
 }
 
-#urlbar[open][zen-floating-urlbar="true"] .urlbarView-row-inner {
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row-inner {
   min-height: 30px;
   border-radius: 6px !important;
 }
 
 @media not (forced-colors) {
-  #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row:is(:hover, [selected]) > .urlbarView-row-inner {
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row:is(:hover, [selected]) > .urlbarView-row-inner {
     background-color: var(--zcb-hover) !important;
     color: var(--zcb-text) !important;
   }
 
   /* Zen also tints the row itself and the layers under it. */
-  #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected],
-  #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] .urlbarView-no-wrap {
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row:is(:hover, [selected]),
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row:hover .urlbarView-favicon,
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] .urlbarView-no-wrap {
     background: transparent !important;
   }
 
-  #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] > .urlbarView-row-inner {
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] > .urlbarView-row-inner {
     background-image: none !important;
   }
 
   /* No accent colouring left on the highlighted row's text or icons. */
-  #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] :is(.urlbarView-title, .urlbarView-action, .urlbarView-url, .urlbarView-title-separator, .urlbarView-favicon) {
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] :is(.urlbarView-title, .urlbarView-action, .urlbarView-url, .urlbarView-title-separator, .urlbarView-favicon) {
     color: var(--zcb-text) !important;
     fill: var(--zcb-text) !important;
     background-color: transparent !important;
+  }
+
+  /* Zen writes these in white, which is unreadable on the light theme's grey highlight. */
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] :is(.urlbarView-tags, .urlbarView-prettyName, .urlbarView-tabGroup, .urlbarView-shortcutContent),
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbarView-row[selected] .urlbarView-title-separator::before {
+    color: var(--zcb-text) !important;
   }
 }
 
 /* Zen draws these as squircles (superellipse 2.3), which look nearly square at this size. The menus'
    corners are plain circles. */
-#urlbar[open][zen-floating-urlbar="true"],
-#urlbar[open][zen-floating-urlbar="true"] :is(.urlbar-background, .urlbar-input-container, .urlbarView, .urlbarView-row, .urlbarView-row-inner) {
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"],
+:root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] :is(.urlbar-background, .urlbar-input-container, .urlbarView, .urlbarView-row, .urlbarView-row-inner) {
   corner-shape: round !important;
 }
 
 /* A quick drop, like the menus. */
 @media (prefers-reduced-motion: no-preference) {
-  #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
     animation: zcb-drop 220ms cubic-bezier(0.2, 0, 0, 1);
   }
 }
@@ -101,14 +111,14 @@
 
 /* If transparency is switched off in Windows, use the solid colour. */
 @media (prefers-reduced-transparency: reduce) {
-  #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
     background: light-dark(rgb(249, 249, 250), rgb(37, 40, 44)) !important;
     backdrop-filter: none !important;
   }
 }
 
 @media (forced-colors) {
-  #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
+  :root:not([zen-little-window-urlbar-only]) #urlbar[open][zen-floating-urlbar="true"] .urlbar-background {
     background: Canvas !important;
     border-color: CanvasText !important;
     backdrop-filter: none !important;
@@ -121,9 +131,10 @@
 }
 
 /* With the sidebar's single toolbar the field lives elsewhere, so this is for the top toolbar only.
+   Zen's little windows keep their own address, which also holds their space label and close button.
    While Zen is asking for a permission (camera, location...), its own field is shown instead, because the
    prompt and its icon belong to it. */
-:root[zcb-top]:not([zen-single-toolbar="true"]):not([zsc-split]) #urlbar-container:not(:has(#notification-popup-box:not([hidden]))) {
+:root[zcb-top]:not([zen-single-toolbar="true"]):not([zsc-split]):not([zen-little-window]) #urlbar-container:not(:has(#notification-popup-box:not([hidden]))) {
   position: relative !important;
   background: transparent !important;
   -moz-window-dragging: drag !important;
@@ -214,7 +225,7 @@
 }
 
 .zcb-row > .zcb-site {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='4.5' cy='4.5' r='2'/%3E%3Cpath d='M6.5 4.5H13'/%3E%3Ccircle cx='11.5' cy='11.5' r='2'/%3E%3Cpath d='M3 11.5H9.5'/%3E%3C/svg%3E");
+  background-image: url("chrome://sine/content/zen-center-bar/icons/sliders.svg");
 }
 
 .zcb-row > button:focus-visible {

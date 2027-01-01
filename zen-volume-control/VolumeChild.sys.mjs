@@ -137,32 +137,47 @@ export class ZenVolumeChild extends JSWindowActorChild {
     return !mono && !normalize;
   }
 
-  // Normalising puts a level meter, an automatic gain and a limiter between the media and the volume.
+  // Normalising: source -> automatic gain -> volume -> limiter, so that a boost is limited too. The level is
+  // measured beside that path, weighted roughly as the ear hears it: less bass, more treble.
   #level(route, wanted) {
     if (wanted === !!route.leveller) return;
     const context = this.#context;
-    route.source.disconnect();
+    const { source, gain } = route;
+    source.disconnect();
+    gain.disconnect();
     if (!wanted) {
       route.leveller.auto.disconnect();
       route.leveller.limiter.disconnect();
       route.leveller = null;
-      route.source.connect(route.gain);
+      source.connect(gain);
+      gain.connect(context.destination);
       return;
     }
+    const highpass = context.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = 100;
+    highpass.Q.value = 0.7;
+    const shelf = context.createBiquadFilter();
+    shelf.type = "highshelf";
+    shelf.frequency.value = 1500;
+    shelf.gain.value = 4;
     const meter = context.createAnalyser();
-    meter.fftSize = 2048;
+    meter.fftSize = 4096;
+    source.connect(highpass);
+    highpass.connect(shelf);
+    shelf.connect(meter);
     const auto = context.createGain();
     const limiter = context.createDynamicsCompressor();
-    limiter.threshold.value = -6;
-    limiter.knee.value = 6;
-    limiter.ratio.value = 12;
-    limiter.attack.value = 0.003;
-    limiter.release.value = 0.25;
-    route.source.connect(meter);
-    route.source.connect(auto);
-    auto.connect(limiter);
-    limiter.connect(route.gain);
-    route.leveller = { meter, auto, limiter, db: 0, samples: new Float32Array(meter.fftSize) }; // our own array: reading the page's is not allowed
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.1;
+    source.connect(auto);
+    auto.connect(gain);
+    gain.connect(limiter);
+    limiter.connect(context.destination);
+    route.leveller = { meter, auto, limiter, level: null, db: 0, time: context.currentTime, samples: new Float32Array(meter.fftSize) }; // our own array: reading the page's is not allowed
   }
 
   // Measures every normalised element about ten times a second; stops when none is left.
@@ -177,18 +192,15 @@ export class ZenVolumeChild extends JSWindowActorChild {
     }
     if (this.#timer) return;
     this.#timer = window.setInterval(() => {
+      const now = this.#context.currentTime;
       for (const { leveller } of active()) {
         leveller.meter.getFloatTimeDomainData(leveller.samples);
         let sum = 0;
-        let peak = 0;
-        for (let i = 0; i < leveller.samples.length; i++) {
-          const value = leveller.samples[i];
-          sum += value * value;
-          peak = Math.max(peak, Math.abs(value));
-        }
-        const toDb = v => (v > 0 ? 20 * Math.log10(v) : -Infinity);
-        leveller.db = this.#math.nextAutoGain(leveller.db, toDb(Math.sqrt(sum / leveller.samples.length)), toDb(peak));
-        leveller.auto.gain.value = this.#math.gainOf(leveller.db);
+        for (const value of leveller.samples) sum += value * value;
+        const blockDb = 10 * Math.log10(sum / leveller.samples.length); // -Infinity in silence
+        Object.assign(leveller, this.#math.stepLevel(leveller, blockDb, now - leveller.time));
+        leveller.time = now;
+        leveller.auto.gain.setTargetAtTime(this.#math.gainOf(leveller.db), now, 0.1);
       }
     }, 100);
   }

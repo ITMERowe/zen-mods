@@ -24,6 +24,12 @@ that the playing site supplies.
 - The progress bar and its knob are white instead of the accent colour (last section of `chrome.css`).
 - Always dark, and the lift above the downloads stack.
 
+## What changed in 0.4.5
+
+Checked against the Zen 1.28b sources. The seek bar shows the time as soon as the player appears, a track without
+artwork no longer keeps the previous picture, very long live streams hide the seek bar, and tabs in every space are
+covered.
+
 ## Install
 
 Needs [Sine](https://github.com/CosmoCreeper/Sine) with unsafe JavaScript allowed. In Sine, add

@@ -1,0 +1,23 @@
+{
+  "id": "zen-shorts-scroll",
+  "name": "Zen Shorts Scroll",
+  "description": "An Auto button on YouTube Shorts: when a Short ends, the next one starts.",
+  "author": "ITMERowe",
+  "version": "0.1.0",
+  "scripts": {
+    "shorts-scroll.uc.mjs": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "readme": "README.md",
+  "tags": [
+    "video"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "homepage": "https://github.com/ITMERowe/zen-mods/tree/main/zen-shorts-scroll",
+  "ai": "yes"
+}

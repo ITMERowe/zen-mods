@@ -1,5 +1,5 @@
 // Split Controls: an Arc-style "Add Split" toolbar menu, plus a control bar on every split pane.
-// It relies on a few private Zen/Firefox internals (named where used). Tested on Zen 1.24.3b.
+// It relies on a few private Zen/Firefox internals (named where used). Checked against the Zen 1.28b sources.
 (() => {
   const ID = "zen-split-menu-button";
   const parent = document.getElementById("nav-bar-customization-target");
@@ -43,12 +43,12 @@
     );
   // Icons from qumeqa/zen-icons; names it lacks fall back to Zen's own files. Colour comes from CSS fill.
   const PACK_ICONS = {
-    back: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9.75 13L7.01274 10.2627C6.22071 9.47071 5.82469 9.07469 5.67631 8.61803C5.5458 8.21635 5.5458 7.78365 5.67631 7.38197C5.82469 6.92531 6.22071 6.52929 7.01274 5.73726L9.75 3' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-    forward: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6.25 13L8.98726 10.2627C9.77929 9.47071 10.1753 9.07469 10.3237 8.61803C10.4542 8.21635 10.4542 7.78365 10.3237 7.38197C10.1753 6.92531 9.77929 6.52929 8.98726 5.73726L6.25 3' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-    reload: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 13.5C4.96243 13.5 2.5 11.0376 2.5 8C2.5 4.96243 4.96243 2.5 8 2.5C11.0376 2.5 13.5 4.96243 13.5 8C13.5 9.51878 12.8844 10.8938 11.8891 11.8891L8.5 8.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-    close: "url(\"data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9 9L4 4M9 9L14 14M9 9L14 4M9 9L4 14' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-    link: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.46424 8.70709L3.40358 7.64643C2.84097 7.08382 2.5249 6.32076 2.5249 5.52511C2.5249 4.72946 2.84097 3.9664 3.40358 3.40379C3.96619 2.84118 4.72925 2.52511 5.5249 2.52511C6.32055 2.52511 7.08361 2.84118 7.64622 3.40379L8.70688 4.46445M11.5353 7.29288L12.596 8.35354C13.1586 8.91615 13.4746 9.67921 13.4746 10.4749C13.4746 11.2705 13.1586 12.0336 12.596 12.5962C12.0334 13.1588 11.2703 13.4749 10.4746 13.4749C9.679 13.4749 8.91594 13.1588 8.35333 12.5962L7.29267 11.5355M6.07888 6.07909L9.96487 9.96508' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-    sliders: "url(\"data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6.5 4.5C6.5 5.60457 5.60457 6.5 4.5 6.5C3.39543 6.5 2.5 5.60457 2.5 4.5C2.5 3.39543 3.39543 2.5 4.5 2.5C5.60457 2.5 6.5 3.39543 6.5 4.5ZM6.5 4.5H12.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M9.5 11.5C9.5 12.6046 10.3954 13.5 11.5 13.5C12.6046 13.5 13.5 12.6046 13.5 11.5C13.5 10.3954 12.6046 9.5 11.5 9.5C10.3954 9.5 9.5 10.3954 9.5 11.5ZM9.5 11.5H3.5' stroke='context-fill' stroke-opacity='context-fill-opacity' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E\")",
+    back: "url(\"chrome://sine/content/zen-split-controls/icons/back.svg\")",
+    forward: "url(\"chrome://sine/content/zen-split-controls/icons/forward.svg\")",
+    reload: "url(\"chrome://sine/content/zen-split-controls/icons/reload.svg\")",
+    close: "url(\"chrome://sine/content/zen-split-controls/icons/close.svg\")",
+    link: "url(\"chrome://sine/content/zen-split-controls/icons/link.svg\")",
+    sliders: "url(\"chrome://sine/content/zen-split-controls/icons/sliders.svg\")",
   };
   const zenIcon = name => PACK_ICONS[name] || `url("chrome://browser/skin/zen-icons/${name}.svg")`;
   const items = [
@@ -72,11 +72,14 @@
   // get round that (so a playing video plays twice). Do it the other way round: an unloaded copy takes the
   // pinned tab's exact place for good, and the live tab becomes a normal tab and joins the split.
   const live = t => t && !t.closing && !t.hidden && !t.hasAttribute("zen-empty-tab");
-  // While the tab picker is open, Zen holds the starting tab in a temporary split with an empty tab.
+  const isEmpty = t => t.hasAttribute("zen-empty-tab");
+  // While the tab picker is open, Zen adds its empty tab: to a temporary split with the starting tab, or
+  // to the split that tab is already in. Only the second is a real split.
   const inRealSplit = tab => {
     const group = gZenViewSplitter._data?.find(d => d.tabs.includes(tab));
-    return !!group && !group.tabs.some(t => t.hasAttribute("zen-empty-tab"));
+    return !!group && group.tabs.filter(t => !isEmpty(t)).length > 1;
   };
+  const pickerOpen = () => !!gZenViewSplitter._data?.some(g => g.tabs.some(isEmpty));
   const safely = fn => {
     try {
       fn();
@@ -152,14 +155,20 @@
     const joined = gZenViewSplitter._data?.find(d => tabs.some(t => t.splitView && d.tabs.includes(t)));
     const total = new Set([...(joined?.tabs ?? []), ...tabs].filter(live)).size;
     if (gZenViewSplitter.canSplit === false || total > (gZenViewSplitter.MAX_TABS ?? 4)) return;
-    for (const tab of tabs) replaceSlot(tab);
+    // A pinned split takes another tab of its own kind as it is; converting that one would leave a copy.
+    const host = joined?.tabs.find(t => t.pinned && inRealSplit(t));
+    for (const tab of tabs) {
+      if (host && tab.hasAttribute("zen-essential") === host.hasAttribute("zen-essential")) continue;
+      replaceSlot(tab);
+    }
   };
   // Every way of making a split ends here (tab picker, tab menu, dropping a tab on a page).
   const patchSplit = () => {
     if (typeof gZenViewSplitter?.splitTabs !== "function") return;
     const split = gZenViewSplitter.splitTabs;
     gZenViewSplitter.splitTabs = function (tabs, ...rest) {
-      safely(() => matchUp(tabs));
+      // Index -1: Zen itself is copying a split from another window, device or session, pins and all.
+      if (rest[1] !== -1) safely(() => matchUp(tabs));
       return split.call(this, tabs, ...rest);
     };
     // Dropping a tab on a page copies it before splitTabs is reached: hand back the live tab instead.
@@ -183,7 +192,7 @@
   // Runs before Zen's own listener (registered later), so it can fix up the selection first.
   window.addEventListener("ZenURLBarClosed", e => {
     try {
-      if (pending && e.detail.onElementPicked) {
+      if (pending && pickerOpen() && e.detail.onElementPicked) {
         if (pickedExisting?.linkedBrowser) {
           // The pick opened a second copy of a page that is already open: swap it for the existing tab.
           const copy = gBrowser.selectedTab;
@@ -233,7 +242,7 @@
         originTab = gBrowser.selectedTab;
         gZenViewSplitter.createEmptySplit(side);
         // Zen returns silently at the pane limit: then no picker opened and nothing is pending.
-        pending = !!gZenViewSplitter._data?.some(g => g.tabs.some(t => t.hasAttribute("zen-empty-tab")));
+        pending = pickerOpen();
       } catch (err) {
         pending = false; // no picker opened, so a later new-tab pick is not a split pick
         fail(err);
@@ -325,7 +334,7 @@
   // changed, so disabling this mod brings it back, and a value you set in about:config still wins.
   Services.prefs.getDefaultBranch("").setBoolPref("media.videocontrols.picture-in-picture.video-toggle.enabled", false);
   // Lucide's picture-in-picture-2 shape (ISC license), redrawn on the grid and line weight of Zen's split icon.
-  const PIP_ICON = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'18\' height=\'18\' viewBox=\'0 0 18 18\' fill=\'none\'%3E%3Cpath d=\'M15.375 7V4.75a2.125 2.125 0 0 0-2.125-2.125h-8.5A2.125 2.125 0 0 0 2.625 4.75v7c0 1.17.955 2.125 2.125 2.125H6.5\' stroke=\'context-fill\' stroke-opacity=\'context-fill-opacity\' stroke-width=\'1.25\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3Crect x=\'9.125\' y=\'9.625\' width=\'6.25\' height=\'5.75\' rx=\'1.4\' stroke=\'context-fill\' stroke-opacity=\'context-fill-opacity\' stroke-width=\'1.25\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E")';
+  const PIP_ICON = 'url("chrome://sine/content/zen-split-controls/icons/pip.svg")';
   // Closes this page's PiP window if it has one. Otherwise sends the request Firefox's keyboard shortcut
   // sends, to this page only: it picks the focused or playing video.
   const togglePip = browser => {

@@ -8,7 +8,7 @@ Turns Firefox's full-width find toolbar into one compact row floating over the p
   hover, in light or dark mode.
 - **One bar per pane:** it floats at the top right of the pane being searched, so each split pane keeps
   its own.
-- **A 180ms drop** when opening and closing, off if your system asks for reduced motion.
+- **A 220ms drop** when opening and closing, off if your system asks for reduced motion.
 
 **Removed:** Highlight All, Match Case, Match Diacritics, Whole Words and the "reached end of page"
 messages. To change those searches, use `findbar.highlightAll`, `findbar.matchdiacritics` and
@@ -32,6 +32,11 @@ Manual install: close Zen, copy this folder to `<profile>\chrome\sine-mods\zen-f
 `"no-updates": true`), then start Zen.
 
 Do not enable it together with another find bar mod.
+
+## Changes
+
+**0.1.3**, checked against the Zen 1.28b sources: the bar opens below Zen's new pane toolbar (split view,
+localhost pages) instead of covering it. Not yet tried in a running Zen 1.28.
 
 ## Tested
 

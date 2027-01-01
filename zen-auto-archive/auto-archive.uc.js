@@ -7,56 +7,14 @@
 // (typed form text, sound even when muted, picture-in-picture, capture or a call) is left alone.
 (() => {
   "use strict";
-  const HOUR = 3600e3;
-
-  // ---- The decision, with no browser objects in it (see test.js). --------------------------------
-  // `tabs` are plain descriptions. Tabs in one split share a `split` id and are treated as one: used
-  // as recently as the most recent of them, and left alone if any one must be.
-  const decide = (tabs, now, { maxAge, installedAt, archive = true, reset = true }) => {
-    const groups = new Map();
-    for (const t of tabs) {
-      const key = t.split ?? t;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(t);
-    }
-    const out = { archive: [], reset: [] };
-    for (const group of groups.values()) {
-      if (group.some(t => t.busy)) continue;
-      // Never older than the day the mod was installed, so existing tabs get a full 8 hours first.
-      const used = Math.max(installedAt, ...group.map(t => t.lastUsed));
-      if (!(now - used > maxAge)) continue; // strictly longer, as in Arc
-      for (const t of group) {
-        if (!t.pinned) {
-          if (archive) out.archive.push(t);
-        } else if (reset && t.pinnedUrl && !t.atPinnedUrlUnloaded) {
-          out.reset.push(t);
-        }
-      }
-    }
-    return out;
-  };
-  // The setting is text: a number of hours, or "never".
-  const hoursFrom = text => {
-    if (text === "never") return Infinity;
-    const n = parseFloat(text);
-    return n > 0 ? n : 12;
-  };
-  // When every existing tab's time started. It starts over after a week without the mod running, so
-  // switching it back on later does not archive everything at once.
-  // shortcut: a week with Zen closed looks the same and also starts over; fine, it only delays.
-  const installTime = (installed, lastRun, now) =>
-    !installed || (lastRun && now - lastRun > 168 * HOUR) ? now : installed;
-  if (typeof module !== "undefined") {
-    module.exports = { decide, hoursFrom, installTime };
-    return;
-  }
+  // Sine can run this before the window is ready, or twice. Two sweeps at once would overwrite the archive file.
+  if (document.readyState !== "complete" || window.zenAutoArchive) return;
+  const BASE = "chrome://sine/content/zen-auto-archive/";
+  // The rules, and the hiding of old tabs at start-up.
+  const { decide, dropWithSplit, installTime, settings, windows, describe: describeTab, reveal } =
+    ChromeUtils.importESModule(BASE + "ArchiveStartup.sys.mjs");
 
   const fail = (...args) => console.error("[zen-auto-archive]", ...args);
-  const pref = {
-    bool: (name, fallback) => Services.prefs.getBoolPref("zaa." + name, fallback),
-    // Hours may be typed as text in about:config (for example "0.5").
-    hours: () => hoursFrom(Services.prefs.getStringPref("zaa.hours", "12")),
-  };
   const time = (name, fallback) => Number(Services.prefs.getStringPref("zaa." + name, "")) || fallback;
   const setTime = (name, value) => Services.prefs.setStringPref("zaa." + name, String(value));
   setTime("installed-at", installTime(time("installed-at", 0), time("last-run", 0), Date.now()));
@@ -64,11 +22,12 @@
 
   // Rich-text drafts (mail, chat) are not in Firefox's saved form data, so the page is asked.
   const ACTOR = "ZenAutoArchive";
-  const BASE = "chrome://sine/content/zen-auto-archive/";
   try {
     ChromeUtils.registerWindowActor(ACTOR, {
       parent: { esModuleURI: BASE + "DraftParent.sys.mjs" },
       child: { esModuleURI: BASE + "DraftChild.sys.mjs" },
+      // Without this, Zen allows no actor in web pages. Safe: the browser side takes no requests.
+      safeForUntrustedWebProcess: true,
       allFrames: true,
       matches: ["http://*/*", "https://*/*"],
       messageManagerGroups: ["browsers"],
@@ -85,7 +44,9 @@
       } catch {
         continue; // not a web page
       }
-      if (actor && (await actor.sendQuery("HasDraft"))) return true;
+      // A hung page never answers: treat it as holding a draft, or archiving stops for the session.
+      const timeout = new Promise(r => setTimeout(r, 2000, true));
+      if (actor && (await Promise.race([actor.sendQuery("HasDraft"), timeout]))) return true;
     }
     return false;
   };
@@ -94,11 +55,6 @@
   const KEEP = 500; // archived tabs remembered in the file
 
   // ---- Reading Zen -------------------------------------------------------------------------------
-  const windows = () =>
-    [...Services.wm.getEnumerator("navigator:browser")].filter(
-      w => !w.closed && w.gZenWorkspaces && w.gBrowser && !w.gZenWorkspaces.privateWindowOrDisabled && w.toolbar?.visible !== false
-    );
-
   // With window sync, each tab has a copy in every window (same id). Group them: the one showing the
   // page is the real one.
   const allTabs = async () => {
@@ -114,26 +70,17 @@
     return [...byId.values()];
   };
 
-  const FLAGS = ["multiselected", "zen-empty-tab", "zen-glance-tab", "glance-id", "zen-live-folder-item-id",
-    "customizemode", "undiscardable", "soundplaying", "muted", "pictureinpicture"];
-
   const describe = copies => {
     const real = copies.find(c => c.tab._zenContentsVisible && c.tab.linkedPanel) || copies.find(c => c.tab.linkedPanel) || copies[0];
     const { tab, win } = real;
     // "Leave page?" guards are ignored: sites like GitHub set them on every page. Typed text is checked below.
-    let busy = copies.some(({ tab: t }) =>
-      t.selected || t.closing || FLAGS.some(a => t.hasAttribute(a)) ||
-      (t.linkedPanel && t.linkedBrowser?._sharingState?.webRTC));
+    const info = describeTab([tab, ...copies.map(c => c.tab)]);
+    info.busy ||= copies.some(({ tab: t }) => t.linkedPanel && t.linkedBrowser?._sharingState?.webRTC);
     const pinnedUrl = tab._zenPinnedInitialState?.entry?.url || "";
     const loaded = !!tab.linkedPanel;
     const currentUrl = loaded ? tab.linkedBrowser.currentURI.spec : win.SessionStore.getLazyTabValue(tab, "url") || tab.linkedBrowser?.currentURI?.spec;
-    const group = tab.group?.hasAttribute("split-view-group") ? tab.group : null;
     return {
-      copies, win, tab, state: null, busy, pinnedUrl,
-      pinned: tab.pinned,
-      split: group?.id || group, // synced windows hold their own element for one group
-      // An unknown last-used time counts from the install date (see decide), so the tab still ages.
-      lastUsed: Math.max(...copies.map(c => (Number.isFinite(c.tab.lastAccessed) ? c.tab.lastAccessed : 0))),
+      ...info, copies, win, tab, state: null, pinnedUrl,
       atPinnedUrlUnloaded: !loaded && currentUrl === pinnedUrl,
       url: currentUrl || "",
       title: tab.label,
@@ -171,9 +118,24 @@
     }
   };
 
+  // Takes a whole split apart before its tabs are closed. Closing them one at a time would make Zen lay
+  // out the panes that are left.
+  const unsplit = ({ copies }) => {
+    for (const { win, tab } of copies) {
+      try {
+        const splitter = win.gZenViewSplitter;
+        const index = splitter._data.findIndex(g => g.tabs.includes(tab));
+        if (index >= 0) splitter.removeGroup(index);
+      } catch (err) {
+        fail("could not take a split apart", err); // Zen still removes each tab from it on close
+      }
+    }
+  };
+
   const archiveTabs = async items => {
     if (!items.length) return;
-    items = items.slice(0, KEEP); // never close more than the file holds; the rest go next minute
+    // Never close more than the file holds; the rest go next minute.
+    items = dropWithSplit(items, (_, i) => i >= KEEP);
     const now = Date.now();
     const saved = items.map(i => ({
       closedAt: new Date(now).toISOString(), title: i.title, url: i.url,
@@ -183,11 +145,17 @@
     const older = await readArchive();
     const write = list => IOUtils.writeJSON(FILE, [...list, ...older].slice(0, KEEP), { tmpPath: FILE + ".tmp" });
     await write(saved);
+    // A tab may have been opened while the file was being written: then it, and the split it is in, stay
+    // open and off the list.
+    const closing = new Set(dropWithSplit(items, i => {
+      const now = describeTab(i.copies.map(c => c.tab)); // used or started playing since it was planned
+      return now.busy || now.lastUsed !== i.lastUsed;
+    }));
+    for (const item of closing) if (item.split) unsplit(item);
     const kept = new Set();
     for (const [i, item] of items.entries()) {
       try {
-        // It may have been opened while the file was being written: then it stays open and off the list.
-        if (item.copies.some(c => c.tab.selected || c.tab.closing)) {
+        if (!closing.has(item)) {
           kept.add(i);
           continue;
         }
@@ -199,6 +167,7 @@
     }
     if (kept.size) await write(saved.filter((_, i) => !kept.has(i)));
     // Copies in other windows can survive when the event is missed.
+    if (!items.some(i => i.copies.length > 1)) return;
     await new Promise(r => setTimeout(r, 500));
     for (const item of items) {
       if (!item.tab.closing && item.tab.isConnected) continue;
@@ -234,12 +203,8 @@
     try {
       const items = (await allTabs()).map(describe);
       const now = Date.now();
-      const options = {
-        maxAge: pref.hours() * HOUR,
-        installedAt: time("installed-at", now),
-        archive: pref.bool("archive", true),
-        reset: reset && pref.bool("reset-pinned", true),
-      };
+      const options = settings(now);
+      options.reset = reset && Services.prefs.getBoolPref("zaa.reset-pinned", true);
       let plan = decide(items, now, options);
       const candidates = [...plan.archive, ...plan.reset];
       await Promise.all(candidates.map(readState));
@@ -253,6 +218,7 @@
       return null;
     } finally {
       running = false;
+      reveal(); // tabs hidden at start-up that had to be kept
     }
   };
 
@@ -285,7 +251,7 @@
 
   // shortcut: Arc's timer interval is unknown, one minute is our own choice.
   SessionStore.promiseAllWindowsRestored.then(() => {
-    soon(10e3);
+    soon(0); // at once: the old tabs are already hidden
     every = setInterval(tick, 60e3);
   });
 
