@@ -36,7 +36,7 @@ Written for Zen on Windows; last checked against Zen 1.28b. Each mod's README sa
 | [Zen Picture-in-Picture](zen-enhanced-pip) | 0.3.5 | Restyled, always-dark Picture-in-Picture window, without the speed and captions buttons | GPL-3.0; from Natsumi by greeeen-dev |
 | [Zen Volume Control](zen-volume-control) | 0.5.0 | Per-tab volume in dB, boost, mute, mono, normalize; the button shows the level and active switches | ISC; based on Volume Control by Dustin Fechner and Chaython Meredith |
 | [Zen X Scroll](zen-x-scroll) | 0.2.4 | Full-screening a video on X opens X's TikTok-style video feed, with a smooth transition both ways. Also a userscript: [ITMERowe/x-scroll](https://github.com/ITMERowe/x-scroll) | MIT; based on x-scroll-mode by maiki74 |
-| [Zen Shorts Scroll](zen-shorts-scroll) | 0.1.0 | On/off button that moves to the next YouTube Short when one finishes | MIT |
+| [Zen Shorts Scroll](zen-shorts-scroll) | 0.1.1 | On/off button that moves to the next YouTube Short when one finishes | MIT |
 | [Zen SponsorBlock Bonus](zen-sponsorblock-bonus) | 0.9.1 | Restyled SponsorBlock pages with a live YouTube preview, Skip button in the category colour, and YouTube progress bar; needs the SponsorBlock extension | MIT |
 
 ## Install

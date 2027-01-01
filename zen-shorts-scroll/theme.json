@@ -3,7 +3,7 @@
   "name": "Zen Shorts Scroll",
   "description": "An Auto button on YouTube Shorts: when a Short ends, the next one starts.",
   "author": "ITMERowe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "scripts": {
     "shorts-scroll.uc.mjs": {
       "include": [

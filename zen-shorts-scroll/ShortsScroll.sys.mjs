@@ -46,7 +46,7 @@ export class ZenShortsScrollChild extends JSWindowActorChild {
       for (const [name, value] of Object.entries({ viewBox: "0 0 24 24", width: 24, height: 24, fill: "currentColor", "aria-hidden": true }))
         svg.setAttribute(name, value);
       const path = doc.createElementNS(SVG, "path");
-      path.setAttribute("d", "M9 2v8l6.5-4zM11 12h2v5.2l2.6-2.6L17 16l-5 5-5-5 1.4-1.4 2.6 2.6z");
+      path.setAttribute("d", "M18 6.4 16.6 5 12 9.6 7.4 5 6 6.4l6 6zm0 6.6-1.4-1.4-4.6 4.6-4.6-4.6L6 13l6 6z");
       svg.style.flexShrink = 0;
       svg.append(path);
       button.append(svg);
