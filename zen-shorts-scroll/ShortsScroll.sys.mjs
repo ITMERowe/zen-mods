@@ -71,7 +71,6 @@ export class ZenShortsScrollChild extends JSWindowActorChild {
       label.style.paddingBottom = "8px"; // the gap YouTube keeps under each button
       button = doc.createElement("button");
       button.className = `${like.className} ${KEY}`; // YouTube's own look
-      button.title = "Auto-scroll: go to the next Short when this one ends";
       button.setAttribute("aria-label", "Auto-scroll");
       const svg = doc.createElementNS(SVG, "svg");
       for (const [name, value] of Object.entries({ viewBox: "0 0 24 24", width: 24, height: 24, fill: "currentColor", "aria-hidden": true }))
@@ -84,7 +83,18 @@ export class ZenShortsScrollChild extends JSWindowActorChild {
       const text = doc.createElement("div");
       text.className = "ytSpecButtonShapeWithLabelLabel";
       text.textContent = "Auto";
-      label.append(button, text);
+      // YouTube's tooltip, measured on its Like button: 16px under the button, over the label.
+      const tip = doc.createElement("div");
+      tip.textContent = "Auto-scroll";
+      tip.setAttribute("aria-hidden", true);
+      tip.hidden = true;
+      tip.style.cssText =
+        "position:absolute;top:64px;left:50%;translate:-50%;z-index:1;padding:8px;border-radius:4px;background:#606060;" +
+        "color:#fff;opacity:.9;font:12px/18px Roboto,Arial,sans-serif;white-space:nowrap;pointer-events:none";
+      label.style.position = "relative";
+      for (const [type, hidden] of [["mouseenter", false], ["mouseleave", true], ["focus", false], ["blur", true]])
+        button.addEventListener(type, () => (tip.hidden = hidden));
+      label.append(button, text, tip);
       bar.prepend(label); // on top: YouTube adds its own buttons at the end
       button.addEventListener("click", () => {
         const next = button.getAttribute("aria-pressed") !== "true";
