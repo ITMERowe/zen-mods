@@ -15,9 +15,40 @@ export class ZenShortsScrollChild extends JSWindowActorChild {
     const on = this.contentWindow.localStorage.getItem(KEY) === "on";
     this.showButton(doc, on);
     const now = { src: video.src, time: video.currentTime, duration: video.duration };
-    const ended = wrapped(this.before, now);
+    const drawn = this.drawn(doc, video);
+    // YouTube may not have set a Short it could not draw to loop: that one stops at its end.
+    const ended = wrapped(this.before, now) || (!drawn && video.ended);
     this.before = now;
-    if (on && ended && !this.busy(doc)) doc.querySelector("#navigation-button-down button")?.click();
+    const list = doc.querySelector("#shorts-container");
+    const auto = on && list && !this.busy(doc);
+    if (!auto || now.src !== this.leaving?.src) this.leaving = null;
+    if (!auto) return;
+    // Kept until the next Short is playing: if that one loads slowly and this one loops again, none is skipped.
+    if (ended) this.leaving ??= { src: now.src, top: list.scrollTop + list.clientHeight };
+    if (!this.leaving) return;
+    if (!drawn) this.jump(list);
+    else if (ended) doc.querySelector("#navigation-button-down button")?.click();
+  }
+
+  // YouTube's button glides, which needs Zen to draw the page. Zen doesn't when the tab is in the background or the
+  // window is minimised or covered. Picture-in-picture makes such a tab count as visible, and so does picking it while
+  // its window is covered: then a requested frame never comes.
+  drawn(doc, video) {
+    const late = this.asked && Date.now() - this.asked > 200;
+    if (!this.asked) {
+      this.asked = Date.now();
+      this.contentWindow.requestAnimationFrame(() => (this.asked = 0));
+    }
+    return !late && !doc.hidden && !video.isCloningElementVisually;
+  }
+
+  // Goes to the next Short without gliding. YouTube's player follows only when the page is drawn, so this also runs one
+  // drawing step by hand, in this page only.
+  jump(list) {
+    list.scrollTo({ top: this.leaving.top, behavior: "instant" });
+    const { windowUtils } = this.contentWindow;
+    windowUtils.advanceTimeAndRefresh(0);
+    windowUtils.restoreNormalRefresh();
   }
 
   // Typing anywhere, or a side panel (comments, description) is open: the Short loops instead.
